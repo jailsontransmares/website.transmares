@@ -6,7 +6,53 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
 
-const MODELS = ["gpt-6-luna", "gpt-5.6-luna"] as const;
+// Preferências de OCR, sem limitar os demais IDs retornados pela API.
+const preferred = ["gpt-4.1-mini", "gpt-4o-mini", "gpt-4.1", "gpt-4o"];
+let lastWorkingModel = "";
+
+function priority(id: string) {
+  if (id === lastWorkingModel) return -1;
+  const rank = preferred.indexOf(id);
+  if (rank >= 0) return rank;
+  if (/audio|realtime|embed|whisper|tts|transcrib|moderation|image|codex|search|dall-e|video/i.test(id)) return 10;
+  if (/^gpt-.*-mini$/.test(id)) return 4;
+  if (/^gpt-[4-9]/.test(id) && !/-\d{4}-\d\d-\d\d$/.test(id)) return 5;
+  return 6;
+}
+
+async function availableModels(apiKey: string) {
+  const catalog = await fetch("https://api.openai.com/v1/models", {
+    headers: { Authorization: `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!catalog.ok) {
+    await catalog.body?.cancel();
+    console.warn("OpenAI model catalog HTTP", catalog.status);
+    // Algumas chaves permitem chamadas de chat sem permitir listar modelos.
+    if (catalog.status === 403) {
+      const configured = Deno.env.get("OPENAI_OCR_MODEL")?.trim() || "";
+      return [...new Set([configured, lastWorkingModel, ...preferred].filter(Boolean))];
+    }
+    throw new Error("Não foi possível consultar os modelos da OpenAI.");
+  }
+  const { data } = await catalog.json();
+  const ids = new Set<string>();
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      if (typeof item?.id === "string" && item.id.trim()) ids.add(item.id.trim());
+    }
+  }
+  return [...ids].sort((a, b) => priority(a) - priority(b));
+}
+
+function modelRejected(status: number, error?: { code?: string; message?: string; param?: string }) {
+  if (![400, 403, 404, 422].includes(status)) return false;
+  if (error?.code === "model_not_found" || error?.param === "model") return true;
+  const message = error?.message ?? "";
+  return /does not have access to model|not a chat model|only supported by certain models/i.test(message) ||
+    (/model|image_url|response_format|json_schema|max_completion_tokens|chat\/completions/i.test(message) &&
+      /unsupported|not support|doesn't support|not compatible|not available/i.test(message));
+}
 const MAX_IMAGE_BASE64_LENGTH = 5_500_000;
 const OPENAI_MAX_ATTEMPTS = 3;
 const OPENAI_RETRYABLE_STATUSES = new Set([500, 502, 503, 504]);
@@ -106,24 +152,23 @@ Deno.serve(async request => {
       max_completion_tokens: 1800
     };
 
-    for (const model of MODELS) {
+    const models = await availableModels(apiKey);
+    const deadline = Date.now() + 45_000;
+    let selectedModel = "";
+    candidates: for (const model of models) {
       for (let attempt = 1; attempt <= OPENAI_MAX_ATTEMPTS; attempt++) {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 45_000);
-        try {
-          response = await fetch(openAiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({ model, ...openAiRequestBody }),
-            signal: controller.signal
-          });
-        } finally {
-          clearTimeout(timeout);
-        }
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) throw new DOMException("Timeout", "TimeoutError");
+        response = await fetch(openAiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({ model, ...openAiRequestBody }),
+          signal: AbortSignal.timeout(remaining)
+        });
 
         if (response.ok) {
-          console.info(`OpenAI plan OCR completed with ${model}.`);
-          break;
+          selectedModel = model;
+          break candidates;
         }
 
         if (OPENAI_RETRYABLE_STATUSES.has(response.status) && attempt < OPENAI_MAX_ATTEMPTS) {
@@ -134,16 +179,15 @@ Deno.serve(async request => {
           continue;
         }
 
-        const providerError = await response.text().catch(() => "");
-        console.error(`OpenAI plan OCR (${model}) failed with HTTP ${response.status}`, providerError.slice(0, 1000));
-        break;
+        const failure = await response.json().catch(() => null);
+        console.warn("OpenAI plan OCR", model, response.status, failure?.error?.code);
+        if (!modelRejected(response.status, failure?.error)) break candidates;
+        if (model === lastWorkingModel) lastWorkingModel = "";
+        continue candidates;
       }
-
-      if (response?.ok || response?.status === 401 || response?.status === 403) break;
-      console.warn(`OpenAI plan OCR is switching from ${model} to the next configured model.`);
     }
 
-    if (!response) throw new Error("A OpenAI não retornou uma resposta.");
+    if (!response) throw new Error("A OpenAI não retornou modelos disponíveis.");
 
     if (!response.ok) {
       if (response.status === 429) return json({ ok: false, message: "O limite de consultas da OpenAI foi atingido. Tente novamente em instantes." }, 429);
@@ -163,9 +207,11 @@ Deno.serve(async request => {
     if (!responseText) return json({ ok: false, message: "A OpenAI não retornou valores para esta imagem." }, 502);
     const parsed = JSON.parse(responseText);
     const prices = normalizeRows(parsed);
+    lastWorkingModel = selectedModel;
+    console.info(`OpenAI plan OCR completed with ${selectedModel}.`);
     return json({ ok: true, prices, count: Object.keys(prices).length });
   } catch (error) {
-    const message = error instanceof DOMException && error.name === "AbortError"
+    const message = error instanceof DOMException && ["AbortError", "TimeoutError"].includes(error.name)
       ? "A análise da imagem pela OpenAI excedeu o tempo limite."
       : error instanceof Error ? error.message : "Não foi possível analisar a imagem pela OpenAI.";
     console.error("OpenAI plan OCR error:", message);
