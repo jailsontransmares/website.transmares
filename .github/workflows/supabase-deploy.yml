@@ -22,7 +22,7 @@ jobs:
       - name: Configurar Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.111.0
 
       - name: Aplicar migrations
         env:
@@ -43,3 +43,4 @@ jobs:
           supabase functions deploy cartas-assinatura --project-ref "$SUPABASE_PROJECT_REF" --yes
           supabase functions deploy ar-crm --project-ref "$SUPABASE_PROJECT_REF" --yes
           supabase functions deploy clickup-sync-worker --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy gemini-plan-price-ocr --project-ref "$SUPABASE_PROJECT_REF" --yes
