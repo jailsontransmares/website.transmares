@@ -1,0 +1,148 @@
+.saude-status-filter {
+  position: relative;
+  min-width: 170px;
+}
+
+.saude-status-filter > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 28px 0 10px;
+  background: white;
+  border: 1px solid #c7d9ea;
+  border-radius: 10px;
+  color: #243e5e;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  position: relative;
+}
+
+.saude-status-filter > summary::-webkit-details-marker {
+  display: none;
+}
+
+.saude-status-filter > summary::after {
+  content: '';
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid #435977;
+  border-bottom: 2px solid #435977;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.saude-status-filter > summary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saude-status-filter[open] > summary {
+  border-color: #085cc5;
+}
+
+.saude-status-filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  min-width: 220px;
+  padding: 8px;
+  background: white;
+  border: 1px solid #c7d9ea;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(36, 62, 94, 0.14);
+}
+
+.saude-status-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: #243e5e;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.saude-status-filter-option:hover {
+  background: #eef5fc;
+}
+
+.saude-status-filter-option input {
+  margin: 0;
+}
+
+.saude-status-filter-clear {
+  margin-top: 4px;
+  min-height: 30px;
+  border: 0;
+  border-top: 1px solid #d1e0ef;
+  border-radius: 0;
+  background: transparent;
+  color: #085cc5;
+  font-size: 13px;
+  text-align: left;
+  padding: 6px 6px 0;
+  cursor: pointer;
+}
+
+/* Variante só com ícone (cabeçalho do Simulador Saúde). */
+.saude-status-filter--icon {
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.saude-status-filter--icon > summary {
+  justify-content: center;
+  width: var(--hub-ds-control-height-sm, 36px);
+  height: var(--hub-ds-control-height-sm, 36px);
+  padding: 0;
+  overflow: visible;
+  background: var(--hub-ds-control, white);
+  border-color: var(--hub-ds-control-border, #c7d9ea);
+  border-radius: var(--hub-ds-radius-sm, 10px);
+  color: var(--hub-ds-text, #243e5e);
+}
+
+.saude-status-filter--icon > summary::after {
+  content: none;
+}
+
+.saude-status-filter--icon > summary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.saude-status-filter--icon[open] > summary {
+  border-color: var(--hub-ds-accent, #085cc5);
+}
+
+.saude-status-filter-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--hub-ds-selected, #085cc5);
+  color: var(--hub-ds-on-selected, white);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.saude-status-filter-count[hidden] {
+  display: none;
+}

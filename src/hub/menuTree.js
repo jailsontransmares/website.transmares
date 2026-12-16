@@ -2,6 +2,8 @@
 // Fase 5: o menu passa a ser renderizado como navegação em árvore.
 // Itens planejados podem aparecer desabilitados até que tenham tela/rota própria.
 
+import { HOME_SUBMODULES } from './homeSubmodules.js';
+
 export const HUB_MENU_TREE_VERSION = '2026-07-menu-v1';
 
 export const HUB_MENU_TREE = [
@@ -40,13 +42,24 @@ export const HUB_MENU_TREE = [
       {
         id: 'operacoes-ar-transmares',
         label: 'AR Transmares',
-        type: 'route',
+        type: 'group',
         route: '/operacoes/ar-transmares',
         legacyRoute: '/painel-ar',
         moduleId: 'painel-ar',
         permission: { resource: 'painel_ar', action: 'view' },
-        status: 'alias-required',
-        note: 'Substitui visualmente o item Painel AR, mantendo /painel-ar como rota legada.'
+        status: 'active',
+        note: 'Substitui visualmente o item Painel AR, mantendo /painel-ar como rota legada.',
+        // Mesmas telas da navegação interna do painel; as subpáginas do CRM 2.0 ficam dentro dele.
+        children: HOME_SUBMODULES
+          .filter(item => item.parent === 'painel-ar' && !item.group)
+          .map(item => ({
+            id: `operacoes-ar-${item.key}`,
+            label: item.label,
+            type: 'route',
+            route: item.route,
+            permission: { resource: item.permission, action: 'view' },
+            status: 'active'
+          }))
       },
       {
         id: 'operacoes-simulador-saude',

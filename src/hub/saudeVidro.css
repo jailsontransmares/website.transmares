@@ -1,0 +1,93 @@
+.hub-ds .saude-vidro > .admin-panel.hub-ds-panel {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:16px;
+  width:100%; max-width:none; margin:0; padding:20px; border-radius:var(--hub-ds-panel-radius);
+  background:var(--hub-ds-surface); border:1px solid var(--hub-ds-border); box-shadow:var(--hub-ds-shadow-overlay);
+}
+.saude-vidro :is(.saude-home-header,.saude-quote-header) {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:0; margin:0; border:0; background:none; box-shadow:none;
+}
+.saude-vidro :is(.saude-home-title,.saude-quote-title) {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.saude-vidro :is(.saude-home-title,.saude-quote-title) h2 {font-size:var(--hub-ds-text-title-s);letter-spacing:-.8px;margin:0;color:var(--hub-ds-text)}
+.saude-vidro :is(.saude-home-title-icon,.saude-title-icon) {
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:var(--hub-ds-radius-sm);background:var(--hub-ds-selected);color:var(--hub-ds-on-selected)
+}
+.saude-count {font-size:var(--hub-ds-text-caption);font-weight:600;padding:4px 9px;background:var(--hub-ds-selected);color:var(--hub-ds-on-selected);border-radius:var(--hub-ds-radius-pill)}
+.saude-vidro :is(.saude-home-actions,.saude-quote-header-actions) {margin-left:auto;gap:8px}
+.saude-vidro :is(.saude-home-search,.saude-status-select,.secondary-btn,.saude-quote-field input,.saude-quote-field select,.saude-quote-filters select,.saude-home-actions .icon-btn) {
+  background:var(--hub-ds-control);border:1px solid var(--hub-ds-control-border);border-radius:var(--hub-ds-radius-sm);min-height:var(--hub-ds-control-height-sm);color:var(--hub-ds-text);transition:var(--hub-ds-transition);font-size:var(--hub-ds-text-label)
+}
+.saude-vidro .saude-status-select {padding:0 8px}
+.saude-vidro .saude-home-search {width:clamp(245px,24vw,420px)}
+.saude-vidro .save-btn {display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--hub-ds-accent);color:var(--hub-ds-on-accent);border:0;border-radius:var(--hub-ds-radius-sm);padding:0 13px;min-height:var(--hub-ds-control-height-sm);transition:var(--hub-ds-transition);font-size:var(--hub-ds-text-label)}
+.saude-vidro .save-btn svg {width:16px;height:16px}
+.saude-vidro .save-btn:hover {background:var(--hub-ds-accent-hover)}
+.saude-vidro :is(.saude-home-table-wrap,.saude-quote-table-wrap,.saude-quote-empty) {border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-md);background:var(--hub-ds-control);max-width:100%}
+.saude-vidro :is(.saude-home-table,.saude-quote-lives-table) :is(td,th) {padding:5px 12px;font-size:var(--hub-ds-text-label);height:40px;border-color:var(--hub-ds-border)}
+.saude-vidro :is(.saude-home-table,.saude-quote-lives-table) th {height:35px;background:var(--hub-ds-subtle);color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption)}
+.saude-vidro .saude-home-client-open + small {display:inline-block;margin-left:9px;color:var(--hub-ds-muted)}
+.saude-vidro .saude-home-table th:last-child {text-align:right}
+.saude-vidro .saude-home-row-actions {justify-content:flex-end}
+.saude-vidro .saude-quote-card {border:none;background:none;box-shadow:none;border-radius:0}
+.saude-vidro :is(.saude-quote-card > header,.saude-quote-result-tools) {padding:0 0 10px;border:none;background:none}
+.saude-vidro .saude-quote-card h3 {font-size:16px}
+.saude-vidro .saude-quote-card h3 svg {color:var(--hub-ds-accent)}
+.saude-vidro .saude-quote-company-grid {padding:0}
+.saude-vidro .saude-quote-company-grid > * {min-width:0}
+.saude-vidro .saude-quote-results th.saude-plan-heading {background:var(--hub-ds-subtle);min-width:220px;padding:12px;border-left:1px solid var(--hub-ds-border)}
+.saude-vidro .saude-plan-total > b:not(.is-incomplete) {font-size:20px;color:var(--hub-ds-accent)}
+.saude-vidro .saude-quote-modal {background:var(--hub-ds-glass-strong);border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-lg);box-shadow:var(--hub-ds-shadow-floating);color:var(--hub-ds-text);max-height:calc(100dvh - 32px);overflow:auto;gap:10px}
+.saude-vidro .saude-quote-modal > footer {flex-wrap:wrap}
+@media(max-width:1000px){
+  .saude-vidro .saude-home-actions {width:100%}
+  .saude-vidro .saude-home-search {flex:1}
+  .saude-vidro .saude-quote-company-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .saude-vidro .saude-quote-company-grid > :first-child {grid-column:1/-1}
+}
+@media(max-width:700px){
+  .hub-ds .saude-vidro > .admin-panel.hub-ds-panel {padding:12px;gap:14px;border-radius:var(--hub-ds-radius-md)}
+  .saude-vidro :is(.saude-home-title,.saude-quote-title) {gap:6px}
+  .saude-vidro :is(.saude-home-title,.saude-quote-title) h2 {font-size:var(--hub-ds-text-heading)}
+  .saude-vidro .saude-home-search {flex:1 1 100%;min-width:0}
+  .saude-vidro :is(.saude-home-actions,.saude-quote-header-actions,.saude-quote-actions,.saude-quote-filters) {display:flex;flex-wrap:wrap;gap:5px;margin:0;min-width:0}
+  .saude-vidro :is(.save-btn,.secondary-btn,.saude-status-select) {font-size:var(--hub-ds-text-caption);padding:0 7px}
+  .saude-vidro :is(.saude-home-table,.saude-home-table tbody) {display:block;width:100%;min-width:0}
+  .saude-vidro .saude-home-table thead {display:none}
+  .saude-vidro .saude-home-table tr:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px;border-bottom:1px solid var(--hub-ds-border)}
+  .saude-vidro .saude-home-table td {width:auto;min-width:0;padding:0;border:none;height:auto;text-align:left;white-space:normal}
+  .saude-vidro .saude-home-table td:nth-child(2) {grid-area:1/1;overflow-wrap:anywhere}
+  .saude-vidro .saude-home-client-open {max-width:100%;white-space:normal;text-align:left}
+  .saude-vidro .saude-home-client-open + small {display:block;margin:2px 0}
+  .saude-vidro .saude-home-table td:nth-child(3) {grid-area:2/2;text-align:right}
+  .saude-vidro .saude-life-unit {display:inline}
+  .saude-vidro .saude-home-table td:last-child {grid-column:1/-1}
+}
+
+.saude-life-unit {display:none}
+.saude-vidro .hub-native-select-native {left:0!important;max-width:100%!important}
+.saude-vidro .saude-home-actions .hub-native-select-shell {min-width:106px;padding:0;border:0}
+@media(max-width:960px){
+  .saude-vidro .saude-quote-lives-table, .saude-vidro .saude-quote-lives-table tbody {display:block;width:100%;min-width:0}
+  .saude-vidro .saude-quote-lives-table :is(colgroup,thead) {display:none}
+  .saude-vidro .saude-quote-lives-table tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px;border-bottom:1px solid var(--hub-ds-border)}
+  .saude-vidro .saude-quote-lives-table td {display:block;width:auto;min-width:0;height:auto;padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+  .saude-vidro .saude-quote-lives-table td:is([colspan],:nth-child(3)) {grid-column:1/-1}
+  .saude-vidro .saude-quote-lives-table td:not([colspan]):first-child::before {content:'Grupo '}
+  .saude-vidro .saude-quote-lives-table td:nth-child(4)::before {content:'Nascimento';display:block}
+  .saude-vidro .saude-quote-lives-table td:nth-child(5)::before {content:'Idade';display:block}
+  .saude-vidro .saude-quote-lives-table td:nth-child(6)::before {content:'Faixa '}
+  .saude-vidro .saude-quote-lives-table td::before {color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption)}
+}
+@media(max-width:370px){
+  .saude-vidro .saude-quote-company-grid {grid-template-columns:minmax(0,1fr)}
+  .saude-vidro .saude-home-actions .save-btn {width:100%}
+}
+
+.saude-scroll-tip {display:none}
+@media(max-width:700px){
+  .saude-vidro .saude-scroll-tip {display:block;color:var(--hub-ds-muted);margin:0 0 8px;font-size:var(--hub-ds-text-caption)}
+  .saude-vidro .saude-quote-results {min-width:100%;table-layout:auto}
+  .saude-vidro .saude-quote-results .saude-result-stub {min-width:116px;width:116px;white-space:normal;padding:6px!important}
+  .saude-vidro .saude-quote-results th.saude-plan-heading {min-width:165px}
+  .saude-vidro .saude-quote-results tr > :first-child {white-space:normal;overflow-wrap:anywhere}
+  .saude-vidro .saude-plan-total > b:not(.is-incomplete) {font-size:17px}
+}

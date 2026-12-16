@@ -104,30 +104,13 @@ export async function carregarParceirosAtivos() {
   return data || [];
 }
 
-export async function carregarHistoricoLinksAR() {
-  const supabase = exigirSupabaseConfigurado();
-  const { data, error } = await supabase
-    .from('historico_links')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(50);
-
-  if (error) {
-    console.warn('Histórico de links não carregado:', error);
-    return [];
-  }
-
-  return data || [];
-}
-
 export async function carregarDadosAR() {
-  const [produtos, parceiros, historico] = await Promise.all([
+  const [produtos, parceiros] = await Promise.all([
     carregarProdutosAR(),
-    carregarParceirosAtivos(),
-    carregarHistoricoLinksAR()
+    carregarParceirosAtivos()
   ]);
 
-  return { produtos, parceiros, historico };
+  return { produtos, parceiros };
 }
 
 export async function atualizarProdutosGrupoAR({ grupo, produtos }) {

@@ -19,14 +19,10 @@
 .simsaude-table-wrap { border: 1px solid color-mix(in srgb, var(--cor-principal) 10%, transparent); border-radius: 14px; overflow-x: auto; }
 .simsaude-table-card + .hub-data-table-component { margin-top: 10px; }
 .simsaude-table-wrap .simsaude-catalog-table { min-width: 1200px; }
-.simsaude-status-pill { border-radius: 999px; display: inline-flex; font-size: 11px; font-weight: 700; line-height: 1.2; padding: 5px 9px; white-space: nowrap; }
-.simsaude-status-pill.is-current { background: color-mix(in srgb, #16a34a 13%, var(--card)); color: #15803d; }
-.simsaude-status-pill.is-review { background: color-mix(in srgb, #2563eb 12%, var(--card)); color: #1d4ed8; }
-.simsaude-status-pill.is-inactive { background: color-mix(in srgb, #64748b 14%, var(--card)); color: #64748b; }
-.simsaude-status-pill.is-expired { background: color-mix(in srgb, #d97706 14%, var(--card)); color: #a35a00; }
+.simsaude-table-wrap .hub-ds-status { white-space: nowrap; }
 .simsaude-table-wrap table { border-collapse: collapse; min-width: 1120px; width: 100%; }
 .simsaude-table-wrap td { border-top: 1px solid var(--borda); padding: 8px; vertical-align: middle; }
-.simsaude-table-wrap td small { color: var(--texto-suave); display: block; margin-top: 2px; }
+.simsaude-table-wrap td small { color: var(--texto-suave); display: block; font-size: var(--hub-ds-text-caption); margin-top: 2px; }
 .simsaude-table-card > header { align-items: center; gap: 12px; }
 .simsaude-plan-list-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 .simsaude-bulk-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
@@ -35,19 +31,17 @@
 .simsaude-select-row { accent-color: var(--cor-principal); cursor: pointer; height: 15px; width: 15px; }
 .simsaude-select-row:disabled { cursor: not-allowed; }
 .simsaude-row:hover { background: color-mix(in srgb, var(--cor-principal) 3%, var(--card)); }
-.simsaude-table-name-link { align-items: center; background: transparent; border: 0; color: var(--cor-principal); cursor: pointer; display: inline-flex; font: inherit; font-weight: 700; gap: 6px; padding: 2px 0; text-align: left; }
-.simsaude-table-name-static { align-items: center; display: inline-flex; gap: 6px; }
-.simsaude-table-name-link svg, .simsaude-table-name-static svg { color: var(--cor-principal); flex: 0 0 14px; height: 14px; width: 14px; }
-.simsaude-table-name-link:hover { text-decoration: underline; }
-.simsaude-table-name-link:focus-visible { border-radius: 3px; outline: 2px solid color-mix(in srgb, var(--cor-principal) 45%, transparent); outline-offset: 3px; }
-.simsaude-table-name-link:disabled { cursor: wait; opacity: .6; }
+/* Nome de identificação da linha: segue .admin-user-name-link do padrão global, quebrando linha em vez de cortar. */
+.simsaude-name-link { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.simsaude-name-link:disabled { cursor: wait; opacity: .6; }
+.simsaude-name-static { color: var(--texto); font-size: var(--hub-ds-text-control); font-weight: 700; }
 .simsaude-link { background: none; border: 0; color: var(--cor-principal); cursor: pointer; font-size: 11px; font-weight: 650; padding: 3px; }
 .simsaude-delete-link { color: #b42318; }
 .simsaude-delete-link:disabled { cursor: wait; opacity: .6; }
 .simsaude-plan-row-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 5px; }
 .simsaude-plan-row-action { flex: 0 0 28px; height: 28px; min-height: 28px; padding: 0; width: 28px; }
 .simulador-saude-page .simsaude-plan-row-action svg { height: 14px; width: 14px; }
-.simsaude-plan-inactive { background: #ffebed; border-radius: 99px; color: #b52c39; display: inline-block; font-size: 9px; font-weight: 700; margin-left: 6px; padding: 3px 7px; vertical-align: middle; }
+.simsaude-plan-inactive { margin-left: 8px; vertical-align: middle; }
 .simsaude-empty { color: var(--texto-suave); height: 110px; text-align: center; }
 .simsaude-editor { padding: 13px; }
 .simsaude-editor-fields { border: 0; margin: 0; min-width: 0; padding: 0; }
@@ -169,9 +163,6 @@
 .simsaude-card > header h3 svg { color: var(--cor-principal); height: 16px; width: 16px; }
 .simsaude-table-wrap table { min-width: 1050px; }
 .simsaude-table-wrap td { padding: 7px; }
-.simsaude-operator-name-link { max-width: 100%; white-space: normal; }
-.simsaude-operator-name-link > span { display: block; min-width: 0; }
-.simsaude-operator-name-link small { color: var(--texto-suave); display: block; font-size: 11px; font-weight: 400; margin-top: 2px; }
 .simsaude-operator-cell { align-items: center; display: inline-flex; gap: 7px; white-space: nowrap; }
 .simsaude-operator-mark { align-items: center; background: var(--cor-principal); border-radius: 50%; color: #fff; display: inline-flex; flex: 0 0 25px; font-size: 10px; font-weight: 800; height: 25px; justify-content: center; width: 25px; }
 .simsaude-operator-mark.is-unimed { background: #078d48; }

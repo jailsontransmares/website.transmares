@@ -15,12 +15,13 @@ export function renderHubDataTable({
   wrapperClass = 'admin-table-wrap',
   itemLabel = 'registros',
   ariaLabel = 'Paginação',
+  scrollLabel = '',
   className = ''
 } = {}) {
   const classes = ['hub-data-table-component', className].filter(Boolean).join(' ');
   return `
     <section class="${escapeHtml(classes)}" data-hub-data-table-component data-hub-pagination-item-label="${escapeHtml(itemLabel)}" data-hub-pagination-label="${escapeHtml(ariaLabel)}">
-      <div class="${escapeHtml(wrapperClass)}">${tableHtml || ''}</div>
+      <div class="${escapeHtml(wrapperClass)}"${scrollLabel ? ` role="region" tabindex="0" aria-label="${escapeHtml(scrollLabel)}"` : ''}>${tableHtml || ''}</div>
       ${renderHubPagination({ itemLabel, ariaLabel, totalItems: 0, hidden: true })}
     </section>
   `;

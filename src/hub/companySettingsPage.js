@@ -616,12 +616,10 @@ function renderFormulario() {
   const r = registroAtual || {};
 
   return `
-    <main class="dashboard hub-layout company-settings-page ${escapeAttr(window.hubObterClassesLayoutPadrao?.() || 'is-sidebar-collapsed')}" >
+    <main class="dashboard hub-layout hub-ds hub-vidro-operacional hub-vidro-layout company-settings-page">
       ${renderTopo()}
       <div class="hub-shell">
-        ${window.hubRenderizarSidebarPadrao?.() || ''}
         <section class="hub-page-content company-settings-shell">
-          ${window.hubRenderizarBreadcrumbPadrao?.() || ''}
           <section class="hub-page-intro">
             <div class="company-settings-heading">
               <span class="hub-page-kicker">Configurações</span>
@@ -696,12 +694,10 @@ function renderErro(mensagemErro) {
   const app = document.getElementById('app');
   app.dataset.companySettingsPage = 'true';
   app.innerHTML = `
-    <main class="dashboard hub-layout company-settings-page ${escapeAttr(window.hubObterClassesLayoutPadrao?.() || 'is-sidebar-collapsed')}" >
+    <main class="dashboard hub-layout hub-ds hub-vidro-operacional hub-vidro-layout company-settings-page">
       ${renderTopo()}
       <div class="hub-shell">
-        ${window.hubRenderizarSidebarPadrao?.() || ''}
         <section class="hub-page-content company-settings-shell">
-          ${window.hubRenderizarBreadcrumbPadrao?.() || ''}
           <section class="error-card">
             <h1>Dados da corretora indisponíveis</h1>
             <p>${escapeHtml(mensagemErro || 'Não foi possível carregar esta área.')}</p>

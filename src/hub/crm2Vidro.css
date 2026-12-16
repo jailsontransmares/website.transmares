@@ -1,0 +1,503 @@
+/*
+ * CRM 2.0 no padrão Vidro.
+ * Carregado depois das folhas do CRM 2.0. Converte as variáveis legadas para os
+ * tokens --hub-ds-* e aplica os componentes do Design System às telas e subtelas
+ * (Oportunidades, Cadastro PF/PJ/Vínculos, Pedidos, Comunicação e Automações).
+ * O escopo fica no body para alcançar também os modais movidos para fora do #app.
+ */
+body:has(> #app > .hub-vidro-crm2) {
+  --cor-principal: var(--hub-ds-accent);
+  --color-primary: var(--hub-ds-accent);
+  --azul-primario: var(--hub-ds-accent);
+  --link-color: var(--hub-ds-accent);
+  --color-primary-dark: var(--hub-ds-accent-hover);
+  --color-primary-soft: var(--hub-ds-selected);
+  --texto: var(--hub-ds-text);
+  --text-color: var(--hub-ds-text);
+  --color-text: var(--hub-ds-text);
+  --color-navy: var(--hub-ds-text);
+  --texto-suave: var(--hub-ds-muted);
+  --muted-text: var(--hub-ds-muted);
+  --hub-muted: var(--hub-ds-muted);
+  --color-text-muted: var(--hub-ds-muted);
+  --borda: var(--hub-ds-border);
+  --border-color: var(--hub-ds-border);
+  --hub-border: var(--hub-ds-border);
+  --color-border: var(--hub-ds-border);
+  --border-subtle: 1px solid var(--hub-ds-control-border);
+  --glass-border-subtle: 1px solid var(--hub-ds-border);
+  --card: var(--hub-ds-control);
+  --fundo-card: var(--hub-ds-control);
+  --surface: var(--hub-ds-control);
+  --surface-color: var(--hub-ds-control);
+  --color-surface: var(--hub-ds-control);
+  --hub-surface: var(--hub-ds-control);
+  --surface-glass-strong: var(--hub-ds-surface);
+  --surface-muted: var(--hub-ds-subtle);
+  --color-surface-muted: var(--hub-ds-subtle);
+  --glass-blue-bg: var(--hub-ds-subtle);
+  --radius-card: var(--hub-ds-radius-lg);
+  --radius-card-compact: var(--hub-ds-radius-md);
+  --radius-input: var(--hub-ds-radius-sm);
+  --radius-control: var(--hub-ds-radius-sm);
+  --radius-button-primary: var(--hub-ds-radius-sm);
+  --radius-button-secondary: var(--hub-ds-radius-sm);
+  --shadow-card: var(--hub-ds-shadow-overlay);
+  --shadow-button: var(--hub-ds-shadow-raised);
+  --transition-fast: var(--hub-ds-duration-fast) var(--hub-ds-ease);
+  --color-success: var(--hub-ds-success-text);
+  --color-warning: var(--hub-ds-warning-text);
+  --color-danger: var(--hub-ds-danger-text);
+  --color-error: var(--hub-ds-danger-text);
+}
+
+/* Painel de cada tela: superfície opaca, raio lg e sombra de sobreposição. */
+.hub-vidro-crm2 > main > .hub-ds-nav { margin-block: 15px 18px; }
+.hub-vidro-crm2 :is(.admin-panel, .hub-form-screen):is([class*="crm2-"], .ar-crm-client-screen) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-panel-radius);
+  box-shadow: var(--hub-ds-shadow-overlay);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.hub-vidro-crm2 .crm2-cadastro-module > [role="tabpanel"] > :is(.admin-panel, .hub-form-screen) { margin-top: 0; }
+
+/* Cabeçalhos: rótulo, título e descrição. */
+.hub-vidro-crm2 .admin-panel-header {
+  border-bottom-color: var(--hub-ds-border);
+}
+.hub-vidro-crm2 :is(.admin-panel-header, .crm2-opp-heading, .hub-form-screen-header) :is(h2, h3) {
+  margin: 0;
+  color: var(--hub-ds-text);
+  font: 700 var(--hub-ds-text-title-s)/1.2 var(--hub-ds-font);
+  letter-spacing: -.03em;
+}
+.hub-vidro-crm2 .ar-crm-phase1-kicker {
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+.hub-vidro-crm2 :is(.admin-panel-header p, .crm2-opp-subtitle, .crm2-comm-subtitle, .crm2-auto-subtitle) {
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-control);
+}
+.hub-vidro-crm2 .crm2-opp-avatar {
+  background: var(--hub-ds-selected);
+  color: var(--hub-ds-on-selected);
+  border-radius: var(--hub-ds-radius-sm);
+  box-shadow: none;
+}
+
+/* Botões: principal, padrão e ícone. */
+.hub-vidro-crm2 .save-btn,
+body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related-view-modal) .save-btn,
+body:has(> #app > .hub-vidro-crm2) .crm2-opp-filter-modal-reference .crm2-opp-filter-apply {
+  min-height: var(--hub-ds-control-height-sm);
+  border: 1px solid var(--hub-ds-accent);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-accent);
+  color: var(--hub-ds-on-accent);
+  font-family: var(--hub-ds-font);
+  font-weight: 650;
+  box-shadow: none;
+  transition: var(--hub-ds-transition);
+}
+.hub-vidro-crm2 .save-btn:hover:not(:disabled),
+body:has(> #app > .hub-vidro-crm2) .crm2-opp-filter-modal-reference .crm2-opp-filter-apply:hover:not(:disabled) {
+  background: var(--hub-ds-accent-hover);
+  border-color: var(--hub-ds-accent-hover);
+  box-shadow: none;
+  transform: none;
+}
+.hub-vidro-crm2 :is(.secondary-btn, .add-small-btn),
+body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related-view-modal) .secondary-btn {
+  min-height: var(--hub-ds-control-height-sm);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  font-weight: 600;
+  box-shadow: none;
+  transition: var(--hub-ds-transition);
+}
+.hub-vidro-crm2 :is(.secondary-btn, .add-small-btn):hover:not(:disabled) {
+  background: var(--hub-ds-subtle);
+  box-shadow: none;
+  transform: none;
+}
+.hub-vidro-crm2 .icon-btn {
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  box-shadow: none;
+  transition: var(--hub-ds-transition);
+}
+.hub-vidro-crm2 .icon-btn:hover:not(:disabled) { background: var(--hub-ds-subtle); box-shadow: none; }
+.hub-vidro-crm2 :is(.icon-btn, .secondary-btn).is-active {
+  background: var(--hub-ds-selected);
+  border-color: var(--hub-ds-selected);
+  color: var(--hub-ds-on-selected);
+}
+.hub-vidro-crm2 :is(.save-btn, .secondary-btn, .icon-btn, .add-small-btn):disabled { opacity: .62; cursor: not-allowed; }
+.hub-vidro-crm2 :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
+body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related-view-modal) :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--hub-ds-focus);
+  outline-offset: 2px;
+}
+
+/* Campos. */
+.hub-vidro-crm2 :is(.config-input, .crm2-pf-select-trigger, .hub-native-select-shell),
+.hub-vidro-crm2 .admin-panel :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="color"]), select, textarea),
+body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related-view-modal) :is(.config-input, .crm2-pf-select-trigger) {
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background-color: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  transition: var(--hub-ds-transition);
+}
+.hub-vidro-crm2 .crm2-opp-search-control.is-expanded input,
+.hub-vidro-crm2 :is(.crm2-cadastro-search, .crm2-opp-search-control) input[type="search"]:not(.config-input) {
+  border: 0;
+  background: transparent;
+}
+.hub-vidro-crm2 :is(.config-input, input, select, textarea)::placeholder { color: var(--hub-ds-muted); }
+.hub-vidro-crm2 :is(.config-input, input, select, textarea)[aria-invalid="true"] { border-color: var(--hub-ds-danger-text); }
+.hub-vidro-crm2 label > span:first-child,
+.hub-vidro-crm2 :is(.crm2-opp-data-field, .crm2-pedido-form-grid label, .crm2-vinculo-form-grid label) > span {
+  color: var(--hub-ds-muted);
+}
+.hub-vidro-crm2 :is(.crm2-opp-search-control, .crm2-cadastro-search) {
+  border-color: var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+}
+
+/* Abas internas no formato de cápsula do Design System. */
+.hub-vidro-crm2 :is(.crm2-cadastro-tabs, .crm2-settings-nav, .crm2-comm-section-tabs, .crm2-auto-section-tabs, .crm2-comm-tabs, .crm2-opp-module-nav) {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--hub-ds-space-1);
+  width: max-content;
+  max-width: 100%;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border: 0;
+  border-radius: var(--hub-ds-radius-pill);
+  background: var(--hub-ds-menu);
+  box-shadow: inset 0 0 0 1px var(--hub-ds-border);
+}
+.hub-vidro-crm2 .crm2-cadastro-tabs { margin: 0 0 var(--hub-ds-space-4); }
+.hub-vidro-crm2 :is(.crm2-settings-nav, .crm2-comm-section-tabs, .crm2-auto-section-tabs, .crm2-comm-tabs) { margin-block: 0 var(--hub-ds-space-4); }
+.hub-vidro-crm2 :is(.crm2-cadastro-tabs, .crm2-settings-nav, .crm2-comm-section-tabs, .crm2-auto-section-tabs, .crm2-comm-tabs, .crm2-opp-module-nav) > :is(button, a) {
+  flex: none;
+  min-height: var(--hub-ds-control-height-sm);
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--hub-ds-radius-pill);
+  background: transparent;
+  color: var(--hub-ds-text);
+  font: 500 var(--hub-ds-text-control) var(--hub-ds-font);
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition: var(--hub-ds-transition);
+}
+.hub-vidro-crm2 :is(.crm2-cadastro-tabs, .crm2-settings-nav, .crm2-comm-section-tabs, .crm2-auto-section-tabs, .crm2-comm-tabs, .crm2-opp-module-nav) > :is(button, a):is(:hover, .active, .is-active, [aria-selected="true"], [aria-current]) {
+  background: var(--hub-ds-selected);
+  color: var(--hub-ds-on-selected);
+  box-shadow: none;
+}
+
+/* Tabelas: cabeçalho suave, linhas de 40 px e bordas do sistema. */
+.hub-vidro-crm2 :is(.admin-table-wrap, .crm2-cadastro-table, .crm2-opp-table-wrap) {
+  border-color: var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
+  box-shadow: none;
+}
+.hub-vidro-crm2 :is(.admin-table, .hub-data-table, .crm2-opp-table, .crm2-cadastro-table table) {
+  color: var(--hub-ds-text);
+  font-variant-numeric: tabular-nums;
+}
+.hub-vidro-crm2 :is(.admin-table, .hub-data-table, .crm2-opp-table, .crm2-cadastro-table table) th {
+  background: var(--hub-ds-subtle);
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: 700;
+  border-color: var(--hub-ds-border);
+}
+.hub-vidro-crm2 :is(.admin-table, .hub-data-table, .crm2-opp-table, .crm2-cadastro-table table) td {
+  border-color: var(--hub-ds-border);
+  font-size: var(--hub-ds-text-label);
+}
+.hub-vidro-crm2 :is(.admin-table, .hub-data-table, .crm2-opp-table, .crm2-cadastro-table table) tbody tr {
+  background: var(--hub-ds-control);
+  transition: var(--hub-ds-transition);
+}
+.hub-vidro-crm2 :is(.admin-table, .hub-data-table, .crm2-opp-table, .crm2-cadastro-table table) tbody tr:is(:hover, :focus-within) :is(td, th) {
+  background: var(--hub-ds-subtle);
+}
+.hub-vidro-crm2 :is(.admin-table, .hub-data-table, .crm2-opp-table) tbody tr:has(:checked) :is(td, th) {
+  background: var(--hub-ds-selected);
+}
+
+/* Indicadores, colunas e cards do pipeline. */
+.hub-vidro-crm2 :is(.crm2-opp-summary-metric, .crm2-comm-detail-summary article, .crm2-auto-summary > *, .crm2-opp-detail-summary > *) {
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  box-shadow: none;
+}
+.hub-vidro-crm2 .crm2-opp-summary-metric-icon {
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-selected);
+  color: var(--hub-ds-on-selected);
+}
+.hub-vidro-crm2 .crm2-opp-summary-metric.is-green .crm2-opp-summary-metric-icon {
+  background: var(--hub-ds-success-bg);
+  color: var(--hub-ds-success-text);
+}
+.hub-vidro-crm2 :is(.crm2-opp-summary-metric small, .crm2-comm-detail-summary span) { color: var(--hub-ds-muted); }
+.hub-vidro-crm2 .crm2-opp-kanban-column {
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-subtle);
+  box-shadow: none;
+}
+.hub-vidro-crm2 .crm2-opp-kanban-column.is-drag-over { background: var(--hub-ds-selected); border-color: var(--hub-ds-accent); }
+.hub-vidro-crm2 .crm2-opp-card {
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  box-shadow: var(--hub-ds-shadow-raised);
+  transition: var(--hub-ds-transition);
+}
+.hub-vidro-crm2 .crm2-opp-card:hover { border-color: var(--hub-ds-control-border); box-shadow: var(--hub-ds-shadow-overlay); }
+
+/* Blocos de leitura: seções, anexos, histórico e linha do tempo. */
+.hub-vidro-crm2 :is(
+  .crm2-pf-detail-sections > section,
+  .crm2-pf-related-sections > section,
+  .crm2-pf-attachments-container,
+  .crm2-pf-observations-container,
+  .crm2-pedido-history-section,
+  .crm2-pedido-attachments-container,
+  .crm2-vinculo-data-card,
+  .crm2-vinculo-notes-card,
+  .crm2-vinculo-history-card,
+  .crm2-comm-version-list article,
+  .crm2-auto-rule,
+  .crm2-auto-test-panel,
+  .crm2-auto-recent-logs,
+  .crm2-cadastro-step,
+  .crm2-cadastro-review,
+  .crm2-cadastro-existing-summary,
+  .crm2-opp-attachments-section,
+  .crm2-opp-items-sheet,
+  .crm2-unified-timeline-composer
+) {
+  border-color: var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  box-shadow: none;
+}
+.hub-vidro-crm2 :is(.crm2-unified-timeline-marker, .crm2-pedido-timeline-marker) {
+  background: var(--hub-ds-selected);
+  color: var(--hub-ds-on-selected);
+  border-color: var(--hub-ds-control);
+}
+.hub-vidro-crm2 :is(.crm2-unified-timeline-content, .crm2-vinculo-timeline-item) { border-color: var(--hub-ds-border); }
+.hub-vidro-crm2 .crm2-cadastro-draft-banner {
+  border: 1px solid transparent;
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-info-bg);
+  color: var(--hub-ds-info-text);
+}
+
+/* Mensagens e estados de carregamento, vazio e erro. */
+.hub-vidro-crm2 .admin-message {
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-info-bg);
+  color: var(--hub-ds-info-text);
+}
+.hub-vidro-crm2 :is(.crm2-pessoas-state, .crm2-pedidos-state, .crm2-cadastro-state, .crm2-vinculos-state, .crm2-timeline-state, .crm2-opp-state, .crm2-communication-state, .crm2-auto-state) {
+  border: 1px dashed var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-subtle);
+  color: var(--hub-ds-text);
+}
+.hub-vidro-crm2 .crm2-pessoas-state.is-error {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--hub-ds-danger-bg);
+  color: var(--hub-ds-danger-text);
+}
+
+/* Status: par de cores do Design System, ponto antes do texto. */
+.hub-vidro-crm2 :is(.crm2-opp-pill, .crm2-pedidos-status, .crm2-pedidos-financial, .crm2-comm-status, .crm2-comm-integration-status, .crm2-auto-status, .crm2-pf-status-pill, .crm2-opp-detail-badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 0;
+  border-radius: var(--hub-ds-radius-pill);
+  background: var(--hub-ds-neutral-bg);
+  color: var(--hub-ds-neutral-text);
+  font: 700 var(--hub-ds-text-caption)/1.2 var(--hub-ds-font);
+}
+.hub-vidro-crm2 :is(.crm2-pedidos-status, .crm2-comm-status, .crm2-auto-status, .crm2-pf-status-pill, .crm2-comm-integration-status)::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* Sucesso ou ativo. */
+.hub-vidro-crm2 :is(
+  .crm2-opp-pill.is-ganha,
+  .crm2-opp-pill.is-negociacao,
+  .crm2-opp-pill.is-stage-negociacao,
+  .crm2-opp-pill.is-stage-pedido-validado,
+  .crm2-opp-pill.is-stage-pedido-emitido,
+  .crm2-pedidos-status.is-ativo,
+  .crm2-pedidos-status.is-pedido-emitido,
+  .crm2-pedidos-financial.is-pago,
+  .crm2-comm-status.is-ativo,
+  .crm2-comm-integration-status.is-conectada,
+  .crm2-auto-status.is-ativa,
+  .crm2-pf-status-pill:is(.is-cliente-ativo, .is-empresa-ativa)
+) {
+  background: var(--hub-ds-success-bg);
+  color: var(--hub-ds-success-text);
+}
+/* Atenção ou pendência. */
+.hub-vidro-crm2 :is(
+  .crm2-opp-pill.is-proposta,
+  .crm2-opp-pill.is-stage-aguardando-pagamento,
+  .crm2-pedidos-status:is(.is-em-validacao, .is-em-cadastro, .is-aguardando-documentacao, .is-novo, .is-em-qualificacao, .is-em-negociacao, .is-aguardando-pagamento, .is-aguardando-validacao),
+  .crm2-pedidos-financial.is-pendente,
+  .crm2-comm-status.is-rascunho,
+  .crm2-auto-status.is-rascunho,
+  .crm2-pf-status-pill.is-novo-cadastro
+) {
+  background: var(--hub-ds-warning-bg);
+  color: var(--hub-ds-warning-text);
+}
+/* Erro, perda ou revogação. */
+.hub-vidro-crm2 :is(
+  .crm2-opp-pill:is(.is-perdida, .is-perdido),
+  .crm2-pedidos-status:is(.is-vencido, .is-revogado),
+  .crm2-pedidos-financial.is-estornado
+) {
+  background: var(--hub-ds-danger-bg);
+  color: var(--hub-ds-danger-text);
+}
+/* Informação: etapas iniciais e validação concluída. */
+.hub-vidro-crm2 :is(
+  .crm2-opp-pill:is(.is-novo, .is-qualificacao, .is-stage-novo, .is-stage-qualificacao, .is-stage-aguardando-validacao),
+  .crm2-pedidos-status:is(.is-concluido, .is-pedido-validado),
+  .crm2-auto-status.is-pausada,
+  .crm2-opp-detail-badge:is(.is-origin, .is-stage)
+) {
+  background: var(--hub-ds-info-bg);
+  color: var(--hub-ds-info-text);
+}
+/* Inativo ou arquivado. */
+.hub-vidro-crm2 :is(
+  .crm2-comm-status.is-arquivado,
+  .crm2-comm-integration-status.is-desconectada,
+  .crm2-auto-status.is-arquivada,
+  .crm2-pf-status-pill:is(.is-cliente-inativo, .is-empresa-inativa)
+) {
+  background: var(--hub-ds-neutral-bg);
+  color: var(--hub-ds-neutral-text);
+}
+.hub-vidro-crm2 .crm2-pessoas-status.is-cliente-ativo { color: var(--hub-ds-success-text); }
+.hub-vidro-crm2 .crm2-pedidos-pending { color: var(--hub-ds-warning-text) !important; }
+.hub-vidro-crm2 .crm2-auto-log-status.is-simulada-com-sucesso { color: var(--hub-ds-success-text); }
+.hub-vidro-crm2 .crm2-auto-log-status.is-bloqueada-por-condicao { color: var(--hub-ds-warning-text); }
+
+/* Rodapé de ações dos formulários. */
+.hub-vidro-crm2 .hub-form-screen-actions,
+body:has(> #app > .hub-vidro-crm2) .crm2-pf-form-footer {
+  gap: var(--hub-ds-space-2);
+  border-top: 1px solid var(--hub-ds-border);
+  background: var(--hub-ds-glass-strong);
+}
+
+/* Diálogos: fundo desfocado, raio lg e sombra flutuante. */
+body:has(> #app > .hub-vidro-crm2) :is(
+  .crm2-opp-filter-modal-backdrop,
+  .crm2-pj-unsaved-backdrop,
+  .crm2-pf-unsaved-backdrop,
+  .crm2-pf-confirm-backdrop,
+  .crm2-opp-table-settings-backdrop,
+  .crm2-opp-kanban-settings-backdrop
+),
+.hub-vidro-crm2 .modal-backdrop {
+  background: var(--hub-ds-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related-view-modal),
+.hub-vidro-crm2 .small-modal {
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
+  background: var(--hub-ds-glass-strong);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  box-shadow: var(--hub-ds-shadow-floating);
+}
+body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal-header, .crm2-opp-filter-modal-actions),
+.hub-vidro-crm2 :is(.small-modal-header, .small-modal-actions) {
+  border-color: var(--hub-ds-border);
+  background: transparent;
+}
+body:has(> #app > .hub-vidro-crm2) .crm2-opp-filter-modal-header :is(h2, h3),
+.hub-vidro-crm2 .small-modal-header :is(h2, h3) {
+  color: var(--hub-ds-text);
+  font: 700 var(--hub-ds-text-heading)/1.25 var(--hub-ds-font);
+}
+
+/* Menus suspensos e listas de seleção do CRM 2.0. */
+body:has(> #app > .hub-vidro-crm2) :is(.crm2-pf-status-filter-menu, .crm2-pj-status-filter-menu, .crm2-cadastro-pf-status-filter-menu, .crm2-vinculos-filter-menu, .crm2-parceiros-filter-menu, .crm2-parceiros-action-menu) {
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  box-shadow: var(--hub-ds-shadow-floating);
+}
+
+@media (max-width: 700px) {
+  .hub-vidro-crm2 :is(.admin-panel, .hub-form-screen):is([class*="crm2-"], .ar-crm-client-screen) {
+    padding: var(--hub-ds-space-4);
+    border-radius: var(--hub-ds-radius-md);
+  }
+  .hub-vidro-crm2 :is(.admin-panel-header, .crm2-opp-heading, .hub-form-screen-header) :is(h2, h3) {
+    font-size: var(--hub-ds-text-heading);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal-backdrop, .modal-backdrop) { backdrop-filter: none; }
+}

@@ -359,16 +359,17 @@ function tratarTecladoPainelNotificacoes(event) {
   else if (!event.shiftKey && document.activeElement === ultimo) { event.preventDefault(); primeiro.focus(); }
 }
 
-export function renderHubNotificationBell() {
+export function renderHubNotificationBell({ usarIconeLucide = false } = {}) {
   return `
     <button class="hub-notification-bell" type="button" onclick="abrirPainelNotificacoesHub()" aria-label="Notificações" title="Notificações">
-      <span aria-hidden="true">🔔</span>
-      <span class="hub-notification-count" data-hub-notification-count hidden>0</span>
+      ${usarIconeLucide ? renderizarIcone('bell') : '<span aria-hidden="true">🔔</span>'}
+      <span class="hub-notification-count" data-hub-notification-count ${state.contador < 1 ? 'hidden' : ''}>${state.contador > 99 ? '99+' : state.contador}</span>
     </button>
   `;
 }
 
 export async function inicializarNotificacoesHub() {
+  state.contador = 0;
   await carregarContador();
   iniciarRealtimeNotificacoes();
   registrarServiceWorkerHub();
@@ -532,15 +533,11 @@ export function renderizarPagina() {
   const app = document.getElementById('app');
   if (!app) return;
   const topbar = window.hubRenderizarTopbarPadrao?.() || '';
-  const sidebar = window.hubRenderizarSidebarPadrao?.() || '';
-  const classes = window.hubObterClassesLayoutPadrao?.() || '';
   app.innerHTML = `
-    <main class="dashboard hub-layout hub-notifications-page-layout ${classes}">
+    <main class="dashboard hub-layout hub-ds hub-vidro-operacional hub-vidro-layout hub-notifications-page-layout">
       ${topbar}
       <div class="hub-shell">
-        ${sidebar}
         <section class="hub-page-content">
-          ${window.hubRenderizarBreadcrumbPadrao?.() || ''}
           <div class="hub-notifications-page">
             <section class="hub-page-intro">
               <span class="hub-page-kicker">Central de atualizações</span>

@@ -1,0 +1,74 @@
+/* Página admin/modulos no Design System do HUB. */
+.hub-vidro-layout .hub-page-content:has(> .home-modules-page) { padding: 0; border: 0; background: none; box-shadow: none; backdrop-filter: none; overflow: visible; }
+.hub-vidro-layout .home-modules-page { display: grid; align-content: start; gap: var(--hub-ds-space-4); overflow: visible; font-family: var(--hub-ds-font); color: var(--hub-ds-text); }
+.hub-vidro-layout .home-modules-page .home-modules-page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--hub-ds-space-4); margin: 0; padding: 0; border: 0; background: none; }
+.hub-vidro-layout .home-modules-page-header h1 { margin: 0 0 4px; }
+.hub-vidro-layout .home-modules-page-header p { margin: 0; }
+.hub-vidro-layout .home-modules-page-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hub-vidro-layout .home-modules-page .home-modules-toolbar { display: flex; width: auto; margin: 0; justify-content: flex-start; flex-wrap: wrap; align-items: center; gap: var(--hub-ds-space-3); padding: 12px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-lg); background: var(--hub-ds-glass-strong); }
+.hub-vidro-layout .home-modules-page .home-modules-search { flex: 1 1 220px; width: auto; max-width: none; margin: 0; }
+.hub-vidro-layout .home-modules-page .home-modules-search { min-height: 40px; border: 1px solid var(--hub-ds-control-border); border-radius: var(--hub-ds-radius-sm); background: var(--hub-ds-control); color: var(--hub-ds-text); }
+.hub-vidro-layout .home-modules-page .filter-btn { border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-pill); background: transparent; color: var(--hub-ds-muted); box-shadow: none; }
+.hub-vidro-layout .home-modules-page .filter-btn.active { border-color: transparent; background: var(--hub-ds-selected); color: var(--hub-ds-on-selected); }
+.hub-vidro-layout .home-modules-page .home-modules-list-heading { display: none; }
+.hub-vidro-layout .home-modules-page .home-modules-modal-row { min-height: 52px; border-color: var(--hub-ds-border); background: transparent; }
+.hub-vidro-layout .home-modules-page .home-modules-modal-row:hover { background: var(--hub-ds-subtle); }
+.hub-vidro-layout .home-modules-page .home-modules-modal-row.is-alterado { background: var(--hub-ds-warning-bg); box-shadow: inset 3px 0 0 var(--hub-ds-warning-text); color: var(--hub-ds-warning-text); }
+.hub-vidro-layout .home-modules-page .home-modules-visibility { cursor: pointer; }
+.hub-vidro-layout .home-modules-page .home-modules-visibility.is-disabled { cursor: not-allowed; }
+.hub-vidro-layout .home-modules-page input:checked + .home-modules-switch { background: var(--hub-ds-accent); border-color: var(--hub-ds-accent); }
+.hub-vidro-layout .home-modules-page input:focus-visible + .home-modules-switch { outline: 3px solid var(--hub-ds-focus); outline-offset: 2px; }
+
+/* Barra de salvar: só existe quando há alteração, sempre à mão. */
+.hub-vidro-layout .home-modules-page .home-modules-page-actions { position: fixed; right: 12px; bottom: 12px; z-index: 900; max-width: calc(100vw - 24px); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 0; padding: 12px 16px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-lg); background: var(--hub-ds-glass-strong); box-shadow: var(--hub-ds-shadow-floating); backdrop-filter: blur(18px); }
+.hub-vidro-layout .home-modules-page .home-modules-page-actions[hidden] { display: none; }
+.hub-vidro-layout .home-modules-page-actions strong { margin-right: auto; }
+.hub-vidro-layout .home-modules-page select.hub-native-select-native { left: 0; }
+@media (max-width: 900px) {
+  .hub-vidro-layout .home-modules-page .home-modules-row-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+}
+.hub-vidro-layout .home-modules-page:has(> [data-home-modules-savebar]:not([hidden])) { padding-bottom: 130px; }
+.hub-vidro-layout .home-modules-page :is(.home-modules-area-select-label, .home-modules-profile-select-label) { display: flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+@media (max-width: 700px) {
+  .hub-vidro-layout .home-modules-page :is(.home-modules-area-select-label, .home-modules-profile-select-label) { flex: 1 1 100%; }
+  .hub-vidro-layout .home-modules-page .hub-native-select-shell { flex: 1; min-width: 0; }
+}
+/* O campo do select é um span: não pode herdar o estilo do rótulo. */
+.hub-vidro-layout .home-modules-page :is(.home-modules-area-select-label, .home-modules-profile-select-label) > span.hub-native-select-shell { position: relative; clip: auto; clip-path: none; overflow: visible; width: 100%; height: auto; min-height: 40px; }
+
+/* Grade compacta: uma linha por módulo, um controle por linha. */
+.hub-vidro-layout .home-modules-page .hm-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-sm); }
+.hub-vidro-layout .home-modules-page .hm-tab { min-height: 30px; margin: 0; padding: 4px 10px; border: 0; border-radius: var(--hub-ds-radius-sm); background: transparent; color: var(--hub-ds-muted); box-shadow: none; font: inherit; font-size: 13px; cursor: pointer; }
+.hub-vidro-layout .home-modules-page .hm-tab[aria-pressed="true"] { background: var(--hub-ds-selected); color: var(--hub-ds-on-selected); }
+.hub-vidro-layout .home-modules-page .hm-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); column-gap: 12px; padding: 4px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-lg); background: var(--hub-ds-glass-strong); }
+.hub-vidro-layout .home-modules-page .hm-name svg { width: 14px; height: 14px; flex: none; }
+.hub-vidro-layout .home-modules-page .hm-menu { position: relative; font-size: 12px; }
+.hub-vidro-layout .home-modules-page .hm-menu summary { padding: 3px 8px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-sm); cursor: pointer; }
+.hub-vidro-layout .home-modules-page .hm-menu > div { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: grid; width: 220px; padding: 4px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-sm); background: var(--hub-ds-control); color: var(--hub-ds-text); box-shadow: var(--hub-ds-shadow-floating); }
+.hub-vidro-layout .home-modules-page .hm-menu button { margin: 0; padding: 6px 8px; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hub-vidro-layout .home-modules-page .hm-menu button:hover { background: var(--hub-ds-subtle); }
+.hub-vidro-layout .home-modules-page .hm-menu small { padding: 6px 8px 2px; color: var(--hub-ds-muted); }
+.hub-vidro-layout .home-modules-page .hm-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 3px 10px; border-bottom: 1px solid var(--hub-ds-border); font-size: 13px; }
+.hub-vidro-layout .home-modules-page .hm-row:hover { background: var(--hub-ds-subtle); }
+.hub-vidro-layout .home-modules-page .hm-row:not(.is-submodule) { font-weight: 600; }
+.hub-vidro-layout .home-modules-page .hm-row.is-context .hm-name { opacity: .6; }
+.hub-vidro-layout .home-modules-page .hm-row.is-alterado { background: var(--hub-ds-warning-bg); box-shadow: inset 3px 0 0 var(--hub-ds-warning-text); }
+.hub-vidro-layout .home-modules-page .hm-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.hub-vidro-layout .home-modules-page .hm-name small { color: var(--hub-ds-muted); font-weight: 400; font-size: 11px; }
+.hub-vidro-layout .home-modules-page .hm-controles { display: flex; flex: none; align-items: center; gap: 14px; }
+.hub-vidro-layout .home-modules-page .hm-switch { position: relative; display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+.hub-vidro-layout .home-modules-page .hm-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; }
+.hub-vidro-layout .home-modules-page .hm-switch span { position: relative; width: 30px; height: 16px; flex: none; border-radius: 999px; background: var(--hub-ds-control-border); }
+.hub-vidro-layout .home-modules-page .hm-switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+.hub-vidro-layout .home-modules-page .hm-switch input:checked + span { background: var(--hub-ds-accent); }
+.hub-vidro-layout .home-modules-page .hm-switch input:checked + span::after { left: 16px; }
+.hub-vidro-layout .home-modules-page .hm-switch input:focus-visible + span { outline: 3px solid var(--hub-ds-focus); outline-offset: 2px; }
+.hub-vidro-layout .home-modules-page .hm-switch input:disabled ~ * { opacity: .5; cursor: not-allowed; }
+.hub-vidro-layout .home-modules-page .hm-switch em { width: 78px; font-style: normal; font-weight: 400; font-size: 12px; }
+.hub-vidro-layout .home-modules-page .hm-access { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 400; cursor: pointer; }
+.hub-vidro-layout .home-modules-page .hm-access input { width: 16px; height: 16px; min-height: 0; margin: 0; }
+.hub-vidro-layout .home-modules-page .hm-access:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.hub-vidro-layout .home-modules-page .hm-na { color: var(--hub-ds-muted); }
+@media (max-width: 520px) {
+  .hub-vidro-layout .home-modules-page .hm-row { flex-wrap: wrap; }
+}

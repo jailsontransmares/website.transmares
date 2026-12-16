@@ -49,11 +49,12 @@ import {
   salvarVisibilidadeModulosHomeAdmin,
   salvarConfiguracaoSubmodulosHomeAdmin
 } from './services/adminService.js';
-import { carregarDadosIniciaisSupabase } from './services/hubService.js';
+import { carregarDadosIniciaisSupabase, salvarPreferenciasHome } from './services/hubService.js';
 import {
   alternarFavoritoLink,
   carregarLinksData,
-  salvarLinkItem
+  salvarLinkItem,
+  excluirLinkItem
 } from './services/linksService.js';
 import {
   carregarPasswordsData,
@@ -333,8 +334,10 @@ export async function chamarApi(action, payload = {}) {
       saveConfig: () => salvarConfig(payload),
       restoreDefaultColors: () => restaurarCoresPadrao(),
       saveUserTheme: () => salvarTemaUsuario(payload),
+      saveHomePreferences: () => salvarPreferenciasHome(payload),
       getLinksData: () => carregarLinksData(payload),
       saveLinkItem: () => salvarLinkItem(payload),
+      deleteLinkItem: () => excluirLinkItem(payload),
       toggleFavoriteLink: () => alternarFavoritoLink(payload),
       getPasswordsData: () => carregarPasswordsData(payload),
       deletePasswordItem: () => excluirPasswordItem(payload),

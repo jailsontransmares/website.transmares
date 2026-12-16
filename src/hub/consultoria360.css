@@ -10,7 +10,7 @@
 
 .consultoria360-loading {
   align-items: center;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: flex;
   gap: 10px;
   min-height: 140px;

@@ -175,10 +175,10 @@ function deveExibirModuloNaHome(item) {
   return normalizarStatus(item.status || 'ativo') !== 'inativo' && !ocultoNaHome;
 }
 
-function normalizarCards(registros, usuario, permissoes) {
+function normalizarCards(registros, usuario, permissoes, incluir = deveExibirModuloNaHome) {
   const idsLinksLegados = new Set(['links-corretora', 'links-ar', 'links-gestao']);
   const ativos = registros
-    .filter(deveExibirModuloNaHome)
+    .filter(incluir)
     .filter(item => !idsLinksLegados.has(normalizarSlugModulo(item.slug || item.modulo_id || item.id_modulo || item.titulo || item.id)));
   const cards = ativos
     .map(item => {
@@ -325,6 +325,28 @@ async function carregarPermissoesEfetivas(supabase, usuario) {
   return normalizarPermissoes(data || []);
 }
 
+// null = preferências indisponíveis (tabela ainda não criada ou erro de leitura).
+async function carregarPreferenciasHome(supabase, authUserId) {
+  if (!authUserId) return null;
+  const { data, error } = await supabase
+    .from('hub_home_preferencias')
+    .select('escolhas')
+    .eq('auth_user_id', authUserId)
+    .maybeSingle();
+  return error ? null : (data?.escolhas || {});
+}
+
+export async function salvarPreferenciasHome({ escolhas = {} } = {}) {
+  const supabase = exigirSupabaseConfigurado();
+  const { data: authData } = await supabase.auth.getUser();
+  if (!authData?.user?.id) throw new Error('Sessão expirada. Entre novamente.');
+  const { error } = await supabase
+    .from('hub_home_preferencias')
+    .upsert({ auth_user_id: authData.user.id, escolhas, updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.message || 'Não foi possível salvar sua Home.');
+  return { escolhas };
+}
+
 export async function carregarDadosIniciaisSupabase() {
   const supabase = exigirSupabaseConfigurado();
   const { data: authData } = await supabase.auth.getUser();
@@ -397,6 +419,8 @@ export async function carregarDadosIniciaisSupabase() {
     config,
     permissions,
     cards: normalizarCards(moduloItens, usuario, permissions),
+    homeModulos: normalizarCards(moduloItens, usuario, permissions, item => normalizarStatus(item.status || 'ativo') !== 'inativo'),
+    homePreferencias: await carregarPreferenciasHome(supabase, authData?.user?.id),
     homeModuleSettings: {
       modules: normalizarConfiguracaoModulosHome(itens),
       submodules: obterSubmodulosHomeConfigurados(recursosSubmodulos)

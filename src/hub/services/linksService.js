@@ -176,6 +176,24 @@ export async function salvarLinkItem(payload = {}) {
   return { link: data };
 }
 
+export async function excluirLinkItem({ id } = {}) {
+  const supabase = exigirSupabaseConfigurado();
+  if (!id) throw new Error('Link não encontrado.');
+
+  // Sem permissão, o banco não devolve erro: apenas não apaga nenhuma linha.
+  const { data, error } = await supabase
+    .from('itens')
+    .delete()
+    .eq('id', id)
+    .eq('dados->>tipo', 'link')
+    .select('id');
+
+  if (error) throw new Error(error.message || 'Não foi possível excluir o link.');
+  if (!data?.length) throw new Error('Link não excluído. Verifique a permissão “Central de Senhas: excluir”.');
+
+  return { id };
+}
+
 export async function alternarFavoritoLink({ id, favorito }) {
   const supabase = exigirSupabaseConfigurado();
   const [usuario, apoio] = await Promise.all([carregarUsuarioAtual(), carregarApoio()]);

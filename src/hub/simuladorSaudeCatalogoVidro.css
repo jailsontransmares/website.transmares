@@ -1,0 +1,348 @@
+/*
+ * Catálogo de Planos e Preços no padrão Vidro.
+ * Carregado depois de simuladorSaudeCatalogo.css e saudeVidro.css. Converte as variáveis
+ * legadas para os tokens --hub-ds-* e aplica painel, cabeçalho, botões, campos, tabelas,
+ * status e diálogos do Design System às telas e subtelas do Catálogo (lista de tabelas,
+ * operadoras, planos da operadora, editores de operadora, plano e tabela de preços).
+ */
+.simsaude-vidro {
+  --cor-principal: var(--hub-ds-accent);
+  --color-primary: var(--hub-ds-accent);
+  --cor-destaque: var(--hub-ds-warning-text);
+  --texto: var(--hub-ds-text);
+  --texto-suave: var(--hub-ds-muted);
+  --borda: var(--hub-ds-border);
+  --card: var(--hub-ds-control);
+  --fundo: var(--hub-ds-subtle);
+  --radius-card: var(--hub-ds-radius-lg);
+  --radius-input: var(--hub-ds-radius-sm);
+  --shadow-card: var(--hub-ds-shadow-overlay);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+}
+
+/* Cabeçalho: voltar, ícone, título, contagem e ações na mesma linha. */
+.simsaude-vidro .simsaude-page-head.hub-record-header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.simsaude-vidro .simsaude-page-title { display: flex; flex: 0 1 auto; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.simsaude-vidro .simsaude-page-title :is(h2, .saude-count) { white-space: nowrap; }
+.simsaude-vidro .simsaude-page-title h2 {
+  margin: 0;
+  color: var(--hub-ds-text);
+  font: 700 var(--hub-ds-text-title-s)/1.2 var(--hub-ds-font);
+  letter-spacing: -.8px;
+}
+.simsaude-vidro .simsaude-page-title p { margin: 2px 0 0; color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); }
+.simsaude-vidro :is(.simsaude-header-actions, .simsaude-page-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.simsaude-vidro .simsaude-header-actions { flex: 0 1 auto; margin-left: auto; }
+/* Catálogo: título e ações na mesma linha; o grupo de ações desce inteiro quando falta espaço. */
+.simsaude-vidro .simsaude-catalog-page-head { flex-wrap: wrap; row-gap: 12px; }
+.simsaude-vidro .simsaude-catalog-page-head .simsaude-page-title { flex: 0 1 auto; }
+.simsaude-vidro .simsaude-catalog-page-head .simsaude-page-title h2 { white-space: nowrap; }
+.simsaude-vidro .simsaude-catalog-page-head .simsaude-header-actions { flex: 1 1 auto; justify-content: flex-end; }
+.simsaude-vidro .simsaude-catalog-page-head .simsaude-search-control { width: clamp(180px, 18vw, 300px); }
+
+/* Botões: principal, padrão e ícone. */
+.simsaude-vidro .save-btn {
+  min-height: var(--hub-ds-control-height-sm);
+  border: 1px solid var(--hub-ds-accent);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-accent);
+  color: var(--hub-ds-on-accent);
+  font-family: var(--hub-ds-font);
+  font-size: var(--hub-ds-text-label);
+  font-weight: 650;
+  box-shadow: none;
+  transition: var(--hub-ds-transition);
+}
+.simsaude-vidro .save-btn:hover:not(:disabled) { background: var(--hub-ds-accent-hover); border-color: var(--hub-ds-accent-hover); box-shadow: none; transform: none; }
+.simsaude-vidro .secondary-btn {
+  min-height: var(--hub-ds-control-height-sm);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  font-size: var(--hub-ds-text-label);
+  font-weight: 600;
+  box-shadow: none;
+  transition: var(--hub-ds-transition);
+}
+.simsaude-vidro .secondary-btn:hover:not(:disabled) { background: var(--hub-ds-subtle); box-shadow: none; transform: none; }
+.simsaude-vidro .secondary-btn.simsaude-delete-link { color: var(--hub-ds-danger-text); }
+.simsaude-vidro .icon-btn {
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  box-shadow: none;
+  transition: var(--hub-ds-transition);
+}
+.simsaude-vidro .icon-btn:hover:not(:disabled) { background: var(--hub-ds-subtle); box-shadow: none; transform: none; }
+.simsaude-vidro .icon-btn.danger { color: var(--hub-ds-danger-text); }
+.simsaude-vidro :is(.hub-record-back-button, .simsaude-toolbar-search .icon-btn, .simsaude-filter-close) {
+  flex: 0 0 var(--hub-ds-control-height-sm);
+  width: var(--hub-ds-control-height-sm);
+  height: var(--hub-ds-control-height-sm);
+  min-height: var(--hub-ds-control-height-sm);
+  padding: 0;
+}
+.simsaude-vidro .simsaude-icon-only-btn {
+  position: relative;
+  flex: 0 0 var(--hub-ds-control-height-sm);
+  justify-content: center;
+  width: var(--hub-ds-control-height-sm);
+  min-height: var(--hub-ds-control-height-sm);
+  padding: 0;
+}
+.simsaude-vidro .simsaude-icon-only-btn .simsaude-filter-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 9px;
+}
+.simsaude-vidro :is(.save-btn, .secondary-btn, .icon-btn):disabled { opacity: .62; cursor: not-allowed; }
+.simsaude-vidro .simsaude-filter-count { background: var(--hub-ds-selected); color: var(--hub-ds-on-selected); }
+.simsaude-vidro :is(.simsaude-link, .simsaude-copart-add-row) { color: var(--hub-ds-accent); }
+.simsaude-vidro .simsaude-copart-remove:hover:not(:disabled) { background: var(--hub-ds-danger-bg); color: var(--hub-ds-danger-text); }
+.simsaude-vidro :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--hub-ds-focus);
+  outline-offset: 2px;
+}
+
+/* Busca da lista. */
+.simsaude-vidro .simsaude-toolbar-search { min-width: 0; }
+.simsaude-vidro .simsaude-search-control {
+  width: clamp(220px, 22vw, 360px);
+  height: auto;
+  min-height: var(--hub-ds-control-height-sm);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-muted);
+  transition: var(--hub-ds-transition);
+}
+.simsaude-vidro .simsaude-search-control:focus-within { border-color: var(--hub-ds-accent); outline: 3px solid var(--hub-ds-focus); outline-offset: 0; }
+.simsaude-vidro .simsaude-search-control input { min-height: 0; color: var(--hub-ds-text); font-size: var(--hub-ds-text-label); }
+.simsaude-vidro .simsaude-search-control input:focus-visible { outline: 0; }
+
+/* Campos. */
+.simsaude-vidro :is(.simsaude-field, .simsaude-filters label) > span,
+.simsaude-vidro .simsaude-accommodation-options legend,
+.simsaude-vidro .simsaude-carencia-copy-controls label span {
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: 600;
+}
+.simsaude-vidro .simsaude-field { font-size: var(--hub-ds-text-label); }
+.simsaude-vidro :is(.simsaude-field, .simsaude-filters) :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="color"]), select),
+.simsaude-vidro :is(.simsaude-copart-table input, .simsaude-carencia-copy-controls select) {
+  height: auto;
+  min-height: var(--hub-ds-control-height-sm);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background-color: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  font-size: var(--hub-ds-text-label);
+  transition: var(--hub-ds-transition);
+}
+.simsaude-vidro .simsaude-field textarea {
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  font-size: var(--hub-ds-text-label);
+}
+.simsaude-vidro :is(.simsaude-field, .simsaude-filters, .simsaude-carencia-copy-controls) .hub-native-select-shell {
+  border-color: var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  background-color: var(--hub-ds-control);
+}
+.simsaude-vidro :is(.simsaude-field, .simsaude-filters, .simsaude-carencia-copy-controls) .hub-native-select-shell:focus-within { border-color: var(--hub-ds-accent); }
+.simsaude-vidro :is(.simsaude-field, .simsaude-filters, .simsaude-copart-table) :is(input, select, textarea):focus {
+  border-color: var(--hub-ds-accent);
+  outline: 3px solid var(--hub-ds-focus);
+  outline-offset: 0;
+}
+.simsaude-vidro :is(input, select, textarea)::placeholder { color: var(--hub-ds-muted); }
+.simsaude-vidro :is(input, select, textarea):disabled { background-color: var(--hub-ds-subtle); color: var(--hub-ds-muted); }
+.simsaude-vidro .simsaude-accommodation-options { border-color: var(--hub-ds-control-border); border-radius: var(--hub-ds-radius-sm); }
+.simsaude-vidro :is(.simsaude-plan-select-note, .simsaude-band-note, .simsaude-muted) { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-caption); }
+
+/* Seções dentro do painel: sem caixa própria, com títulos do Design System. */
+.simsaude-vidro .simsaude-card {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.simsaude-vidro .simsaude-card > header { padding: 0 0 10px; border: 0; background: none; }
+.simsaude-vidro :is(.simsaude-card > header h3, .simsaude-card > h3, .simsaude-editor > header h3) {
+  margin: 0;
+  color: var(--hub-ds-text);
+  font: 700 var(--hub-ds-text-heading)/1.25 var(--hub-ds-font);
+}
+.simsaude-vidro .simsaude-editor { padding: 0; border-radius: 0; }
+.simsaude-vidro .simsaude-editor > header p { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); }
+.simsaude-vidro :is(.simsaude-plan-editor h4, .simsaude-band-editor h4) { color: var(--hub-ds-text); font-size: var(--hub-ds-text-control); font-weight: 650; }
+.simsaude-vidro :is(.simsaude-band-editor > div:first-child p, .simsaude-copart-heading p) { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-caption); }
+.simsaude-vidro .simsaude-copart-heading strong { font-size: var(--hub-ds-text-control); }
+.simsaude-vidro :is(.simsaude-band-editor) { border-color: var(--hub-ds-border); }
+.simsaude-vidro .simsaude-operator-summary {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-subtle);
+}
+.simsaude-vidro .simsaude-operator-summary h3 { color: var(--hub-ds-text); font: 700 var(--hub-ds-text-heading)/1.25 var(--hub-ds-font); }
+.simsaude-vidro .simsaude-operator-summary span { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-caption); }
+.simsaude-vidro .simsaude-operator-preview { border-color: var(--hub-ds-border); border-radius: var(--hub-ds-radius-sm); background: var(--hub-ds-subtle); }
+.simsaude-vidro .simsaude-copart-legacy { border-left-color: var(--hub-ds-warning-text); background: var(--hub-ds-warning-bg); color: var(--hub-ds-warning-text); }
+.simsaude-vidro .simsaude-import-errors { border-color: var(--hub-ds-border); border-radius: var(--hub-ds-radius-sm); background: var(--hub-ds-warning-bg); color: var(--hub-ds-warning-text); }
+.simsaude-vidro :is(.simsaude-state, .simsaude-empty) { color: var(--hub-ds-muted); }
+
+/* Tabelas: lista de tabelas, operadoras, planos, faixas de preço, coparticipação e carências. */
+.simsaude-vidro :is(.simsaude-table-wrap, .admin-table-wrap, .simsaude-band-table-wrap, .simsaude-copart-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
+  box-shadow: none;
+}
+.simsaude-vidro .simsaude-table-wrap table:not(.simsaude-catalog-table) { min-width: 720px; }
+.simsaude-vidro .hub-data-table :is(td, th) {
+  height: 40px;
+  padding: 5px 12px;
+  border-color: var(--hub-ds-border);
+  color: var(--hub-ds-text);
+  font-size: var(--hub-ds-text-label);
+}
+.simsaude-vidro .hub-data-table td { border-top: 1px solid var(--hub-ds-border); background: transparent; }
+.simsaude-vidro .hub-data-table th,
+.simsaude-vidro .admin-table.hub-data-table thead th,
+.simsaude-vidro :is(.simsaude-band-table, .simsaude-copart-table) thead th {
+  height: 35px;
+  background: var(--hub-ds-subtle);
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+}
+.simsaude-vidro .hub-data-table tbody tr:is(:hover, :focus-within) :is(td, th) { background: var(--hub-ds-subtle); }
+.simsaude-vidro .simsaude-row:hover { background: none; }
+.simsaude-vidro :is(.simsaude-band-table, .simsaude-copart-table) :is(th, td) { border-color: var(--hub-ds-border); }
+.simsaude-vidro .simsaude-band-table thead tr:first-child th:not(.simsaude-band-age-heading) { color: var(--hub-ds-text); font-size: var(--hub-ds-text-label); }
+.simsaude-vidro .simsaude-band-table :is(.simsaude-band-age-heading, tbody th) {
+  background: var(--hub-ds-control);
+  border-right-color: var(--hub-ds-border);
+  color: var(--hub-ds-text);
+  font-size: var(--hub-ds-text-label);
+}
+.simsaude-vidro .simsaude-band-table tbody tr:hover { background: var(--hub-ds-subtle); }
+.simsaude-vidro .simsaude-select-row { accent-color: var(--hub-ds-accent); }
+
+/* Diálogos: filtros, histórico e importação. */
+.simsaude-vidro .modal-backdrop {
+  background: var(--hub-ds-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.simsaude-vidro .small-modal {
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
+  background: var(--hub-ds-glass-strong);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  box-shadow: var(--hub-ds-shadow-floating);
+}
+.simsaude-vidro :is(.small-modal-header, .small-modal-actions, .simsaude-filter-actions) { border-color: var(--hub-ds-border); background: transparent; }
+.simsaude-vidro .small-modal-header :is(h2, h3) { color: var(--hub-ds-text); font: 700 var(--hub-ds-text-heading)/1.25 var(--hub-ds-font); }
+.simsaude-vidro :is(.small-modal-header p, .simsaude-history-modal article p, .simsaude-history-modal article time) { color: var(--hub-ds-muted); }
+.simsaude-vidro .hub-page-kicker { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-caption); font-weight: 650; letter-spacing: .04em; }
+.simsaude-vidro .simsaude-history-modal article { border-color: var(--hub-ds-border); font-size: var(--hub-ds-text-label); }
+
+@media (prefers-reduced-transparency: reduce) {
+  .simsaude-vidro .small-modal { background: var(--hub-ds-surface); }
+  .simsaude-vidro .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (max-width: 700px) {
+  .simsaude-vidro .simsaude-header-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
+  .simsaude-vidro .simsaude-toolbar-search { flex: 1 1 100%; }
+  .simsaude-vidro .simsaude-search-control { flex: 1; width: auto; }
+  .simsaude-vidro .simsaude-page-title h2 { font-size: var(--hub-ds-text-heading); }
+}
+
+/* Filtros do catálogo: painel suspenso preso ao ícone, sem modal. */
+.simsaude-vidro .simsaude-filter-anchor { position: relative; flex: 0 0 auto; }
+.simsaude-vidro .simsaude-filter-anchor.is-open .simsaude-filter-trigger { border-color: var(--hub-ds-accent); }
+.simsaude-vidro .simsaude-filter-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: min(440px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-glass-strong);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--hub-ds-shadow-floating);
+  color: var(--hub-ds-text);
+  font-family: var(--hub-ds-font);
+  text-align: left;
+}
+.simsaude-vidro .simsaude-filter-popover-head { margin: 0 0 12px; }
+.simsaude-vidro .simsaude-filter-popover-head h3 { margin: 0; color: var(--hub-ds-text); font: 700 var(--hub-ds-text-label)/1.3 var(--hub-ds-font); }
+.simsaude-vidro .simsaude-filter-popover .simsaude-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.simsaude-vidro .simsaude-filter-popover .simsaude-filter-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--hub-ds-border);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .simsaude-vidro .simsaude-filter-popover { background: var(--hub-ds-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (max-width: 700px) {
+  /* No celular o painel ocupa a largura do grupo de ações. */
+  .simsaude-vidro .simsaude-catalog-page-head .simsaude-header-actions { position: relative; }
+  .simsaude-vidro .simsaude-filter-anchor { position: static; }
+  .simsaude-vidro .simsaude-filter-popover { left: 0; right: 0; width: auto; }
+}
+@media (max-width: 420px) {
+  .simsaude-vidro .simsaude-filter-popover .simsaude-filters { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design System · HUB Transmares</title>
+  <link rel="stylesheet" href="../src/hub/design-system.css">
+  <style>
+    body { margin: 0; }
+    main { padding-bottom: 40px; }
+    .catalog-intro { padding: 32px 0 14px; }
+    .catalog-section { margin-top: 32px; scroll-margin-top: 16px; }
+    .catalog-section > h2 { margin: 0 0 14px; letter-spacing: -.035em; }
+    .catalog-section .hub-ds-fields { margin-bottom: 16px; }
+    .catalog-examples { display: grid; gap: 16px; }
+    .catalog-examples > section { min-width: 0; }
+    .catalog-samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .catalog-samples li { padding: 10px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-control-radius); }
+    .catalog-samples span { display: block; height: 44px; border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-xs); margin-bottom: 6px; }
+    .catalog-radii, .catalog-type { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; font-size: var(--hub-ds-text-label); }
+    .catalog-radii li { display: grid; justify-items: center; gap: 6px; }
+    .catalog-radii span { width: 64px; height: 64px; background: var(--hub-ds-selected); border: 1px solid var(--hub-ds-accent); }
+    .catalog-type { display: grid; gap: 4px; line-height: 1.2; }
+    .catalog-table { min-width: 580px; }
+    .catalog-help { margin-block: 8px 0; }
+    .catalog-tabs { margin: 0 0 16px; }
+    .catalog-preview-links { margin: 0; padding-inline-start: 20px; }
+    .catalog-preview-links li + li { margin-top: 5px; }
+    @media (max-width: 480px) {
+      .hub-ds-header-actions .hub-ds-button { padding-inline: 9px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-ds">
+    <header class="hub-ds-header hub-ds-shell">
+      <img src="../public/hub/assets/logo-transmares.png" alt="Transmares">
+      <span class="hub-ds-crumb">HUB / Design System</span>
+      <div class="hub-ds-header-actions">
+        <button class="hub-ds-button" id="theme" type="button" aria-pressed="false">Tema escuro</button>
+      </div>
+    </header>
+    <main class="hub-ds-shell">
+      <header class="catalog-intro">
+        <h1 class="hub-ds-title">Design System do HUB</h1>
+        <p class="hub-ds-muted">Modelo Vidro para as entradas, telas operacionais e formulários do HUB Transmares.</p>
+      </header>
+      <nav class="hub-ds-nav" aria-label="Seções do catálogo">
+        <a href="#fundamentos">Fundamentos</a>
+        <a href="#entrada">Entrada</a>
+        <a href="#operacao">Operação</a>
+        <a href="#cadastro">Cadastro</a>
+        <a href="#modelos">Modelos aprovados</a>
+      </nav>
+
+      <section class="catalog-section" id="fundamentos" aria-labelledby="title-fundamentos">
+        <h2 id="title-fundamentos">Fundamentos</h2>
+        <div class="hub-ds-panel">
+          <ul class="catalog-samples" aria-label="Cores do tema">
+            <li><span style="background: var(--hub-ds-accent)" aria-hidden="true"></span>Ação principal</li>
+            <li><span style="background: var(--hub-ds-selected)" aria-hidden="true"></span>Selecionado</li>
+            <li><span style="background: var(--hub-ds-surface)" aria-hidden="true"></span>Superfície</li>
+            <li><span style="background: var(--hub-ds-success-bg)" aria-hidden="true"></span>Sucesso</li>
+            <li><span style="background: var(--hub-ds-warning-bg)" aria-hidden="true"></span>Atenção</li>
+            <li><span style="background: var(--hub-ds-danger-bg)" aria-hidden="true"></span>Erro</li>
+            <li><span style="background: var(--hub-ds-info-bg)" aria-hidden="true"></span>Informação</li>
+          </ul>
+        </div>
+        <div class="hub-ds-panel" style="margin-top: var(--hub-ds-space-4); display: grid; gap: var(--hub-ds-space-4);">
+          <h3 class="hub-ds-heading">Raios</h3>
+          <ul class="catalog-radii" aria-label="Escala de raio">
+            <li><span style="border-radius: var(--hub-ds-radius-xs)" aria-hidden="true"></span>xs · 6</li>
+            <li><span style="border-radius: var(--hub-ds-radius-sm)" aria-hidden="true"></span>sm · 10</li>
+            <li><span style="border-radius: var(--hub-ds-radius-md)" aria-hidden="true"></span>md · 14</li>
+            <li><span style="border-radius: var(--hub-ds-radius-lg)" aria-hidden="true"></span>lg · 20</li>
+            <li><span style="border-radius: var(--hub-ds-radius-xl)" aria-hidden="true"></span>xl · 28</li>
+            <li><span style="border-radius: var(--hub-ds-radius-pill)" aria-hidden="true"></span>pill</li>
+          </ul>
+          <h3 class="hub-ds-heading">Tipografia</h3>
+          <ul class="catalog-type" aria-label="Escala tipográfica">
+            <li style="font-size: var(--hub-ds-text-display)">Display · 44</li>
+            <li style="font-size: var(--hub-ds-text-title)">Título · 32</li>
+            <li style="font-size: var(--hub-ds-text-title-s)">Título pequeno · 24</li>
+            <li style="font-size: var(--hub-ds-text-heading)">Cabeçalho · 18</li>
+            <li style="font-size: var(--hub-ds-text-body)">Corpo · 15</li>
+            <li style="font-size: var(--hub-ds-text-control)">Controle · 14</li>
+            <li style="font-size: var(--hub-ds-text-label)">Rótulo · 13</li>
+            <li style="font-size: var(--hub-ds-text-caption)">Legenda · 12</li>
+          </ul>
+          <h3 class="hub-ds-heading">Botões e status</h3>
+          <div class="hub-ds-toolbar">
+            <button class="hub-ds-button hub-ds-button--primary" type="button">Primário</button>
+            <button class="hub-ds-button" type="button">Secundário</button>
+            <button class="hub-ds-button hub-ds-button--ghost" type="button">Discreto</button>
+            <button class="hub-ds-button hub-ds-button--danger" type="button">Excluir</button>
+            <button class="hub-ds-button hub-ds-button--primary hub-ds-button--sm" type="button">Pequeno</button>
+            <button class="hub-ds-button hub-ds-button--primary" type="button" aria-busy="true" disabled>Enviando</button>
+          </div>
+          <div class="hub-ds-toolbar">
+            <span class="hub-ds-status hub-ds-status--success">Ativo</span>
+            <span class="hub-ds-status hub-ds-status--warning">Pendente</span>
+            <span class="hub-ds-status hub-ds-status--danger">Erro</span>
+            <span class="hub-ds-status hub-ds-status--info">Informação</span>
+            <span class="hub-ds-status">Inativo</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="entrada" aria-labelledby="title-entrada">
+        <h2 id="title-entrada">Entrada do módulo</h2>
+        <div class="hub-ds-entry-grid">
+          <a href="#gerador" class="hub-ds-entry-card">Gerar links</a>
+          <a href="#lista" class="hub-ds-entry-card">Parceiros de indicação</a>
+          <a href="#cadastro" class="hub-ds-entry-card">Adicionar parceiro</a>
+        </div>
+      </section>
+
+      <section class="catalog-section catalog-examples" id="operacao" aria-labelledby="title-operacao">
+        <h2 id="title-operacao">Telas operacionais</h2>
+        <section aria-labelledby="gerador">
+          <h3 id="gerador">Gerar links</h3>
+          <div class="hub-ds-flow">
+            <section class="hub-ds-panel" aria-labelledby="titulo-produto">
+              <h4 class="hub-ds-heading" id="titulo-produto">Produto</h4>
+              <label class="hub-ds-field">Buscar produto <input type="search" class="hub-ds-input" placeholder="Ex. e-CPF A1"></label>
+            </section>
+            <section class="hub-ds-panel" aria-labelledby="titulo-parceiro">
+              <h4 class="hub-ds-heading" id="titulo-parceiro">Parceiro</h4>
+              <label class="hub-ds-field">Buscar parceiro <input type="search" class="hub-ds-input" placeholder="Digite o nome do parceiro"></label>
+            </section>
+            <section class="hub-ds-panel">
+              <h4 class="hub-ds-heading">Resumo do produto</h4>
+              <div class="hub-ds-message">Selecione um produto para visualizar o orçamento.</div>
+            </section>
+            <section class="hub-ds-panel">
+              <h4 class="hub-ds-heading">Links</h4>
+              <div class="hub-ds-message">Os links aparecem após selecionar produto e parceiro.</div>
+            </section>
+          </div>
+        </section>
+        <section class="hub-ds-panel" aria-labelledby="lista">
+          <h3 class="hub-ds-heading" id="lista">Parceiros de indicação</h3>
+          <div class="hub-ds-toolbar">
+            <label class="hub-ds-field">Filtrar parceiros <input type="search" class="hub-ds-input" id="partner-search" placeholder="Nome ou código"></label>
+            <label class="hub-ds-field"><span id="partner-status-label">Status</span><select class="hub-ds-input" id="partner-status" aria-labelledby="partner-status-label"><option value="">Todos</option><option>Ativo</option><option>Inativo</option><option>Arquivado</option></select></label>
+          </div>
+          <p class="hub-ds-muted catalog-help" role="status" id="partner-count">3 registros de demonstração</p>
+          <div class="hub-ds-table-scroll" tabindex="0" role="region" aria-label="Tabela de parceiros">
+            <table class="hub-ds-table catalog-table" aria-labelledby="lista">
+              <thead><tr><th scope="col">Parceiro</th><th scope="col">Código</th><th scope="col">E-mail para cadastro</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr data-status="Ativo"><td>Parceiro de exemplo A</td><td>EX-101</td><td>parceiro-a@example.invalid</td><td><span class="hub-ds-status hub-ds-status--success">Ativo</span></td></tr>
+                <tr data-status="Arquivado"><td>Parceiro de exemplo B</td><td>EX-102</td><td>parceiro-b@example.invalid</td><td><span class="hub-ds-status">Arquivado</span></td></tr>
+                <tr data-status="Inativo"><td>Parceiro de exemplo C</td><td>EX-103</td><td>parceiro-c@example.invalid</td><td><span class="hub-ds-status">Inativo</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="catalog-section" id="cadastro" aria-labelledby="title-cadastro">
+        <h2 id="title-cadastro">Formulário aberto e diálogo</h2>
+        <form class="hub-ds-panel hub-ds-form" id="partner-form">
+          <h3 class="hub-ds-heading">Adicionar parceiro</h3>
+          <nav class="hub-ds-nav catalog-tabs" aria-label="Seções do cadastro">
+            <button type="button" data-panel="general" aria-current="true">Dados gerais</button>
+            <button type="button" data-panel="company">Empresa e remuneração</button>
+          </nav>
+          <div id="general" class="hub-ds-fields">
+            <label class="hub-ds-field">Nome completo (obrigatório)
+              <input class="hub-ds-input" id="partner-name" type="text" required aria-describedby="partner-name-error">
+              <span class="hub-ds-error" id="partner-name-error" hidden>Informe o nome completo.</span>
+            </label>
+            <label class="hub-ds-field">Código revendedor <input class="hub-ds-input" type="text"></label>
+            <label class="hub-ds-field">E-mail para cadastro <input class="hub-ds-input" type="email"></label>
+          </div>
+          <div id="company" class="hub-ds-fields" hidden>
+            <label class="hub-ds-field">Nome da empresa <input class="hub-ds-input" type="text"></label>
+            <label class="hub-ds-field">Remunerado <select class="hub-ds-input"><option>Não</option><option>Sim</option></select></label>
+            <label class="hub-ds-field">Observações <textarea class="hub-ds-input" rows="2"></textarea></label>
+          </div>
+          <div class="hub-ds-form-actions">
+            <button class="hub-ds-button" type="reset">Limpar exemplo</button>
+            <button class="hub-ds-button hub-ds-button--primary" type="submit">Simular salvamento</button>
+          </div>
+        </form>
+        <dialog class="hub-ds-dialog" id="result" aria-labelledby="title-result">
+          <h3 class="hub-ds-heading" id="title-result">Exemplo concluído</h3>
+          <p>O catálogo simula o estado de confirmação localmente.</p>
+          <form method="dialog"><button class="hub-ds-button hub-ds-button--primary" autofocus>Voltar ao cadastro</button></form>
+        </dialog>
+      </section>
+
+      <section class="catalog-section" id="modelos" aria-labelledby="title-modelos">
+        <h2 id="title-modelos">Modelos aprovados no Superdesign</h2>
+        <div class="hub-ds-panel">
+          <ul class="catalog-preview-links">
+            <li><a href="https://p.superdesign.dev/draft/2883bfca-b6f2-47f4-acf7-28edea58ae53">Entrada do Painel AR</a></li>
+            <li><a href="https://p.superdesign.dev/draft/cfde5c94-b31b-425c-86f8-2425d537442d">Gerar links</a></li>
+            <li><a href="https://p.superdesign.dev/draft/7b2f0a24-6108-4ae6-859f-ae1e849d025b">Parceiros de indicação</a></li>
+            <li><a href="https://p.superdesign.dev/draft/dd91bac5-c049-46e8-98ad-29787d59b07c">Adicionar parceiro</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const theme = document.querySelector('#theme');
+    theme.addEventListener('click', () => {
+      theme.setAttribute('aria-pressed', String(document.body.classList.toggle('dark')));
+    });
+
+    const search = document.querySelector('#partner-search');
+    const status = document.querySelector('#partner-status');
+    const rows = [...document.querySelectorAll('tr[data-status]')];
+    const count = document.querySelector('#partner-count');
+    const normalize = text => text.trim().normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
+    function filterPartners() {
+      const query = normalize(search.value);
+      let visible = 0;
+      for (const row of rows) {
+        row.hidden = !normalize(row.textContent).includes(query) || (status.value !== '' && row.dataset.status !== status.value);
+        if (!row.hidden) visible++;
+      }
+      count.textContent = visible === 0 ? 'Nenhum parceiro encontrado.' : visible === 1 ? '1 registro de demonstração' : visible + ' registros de demonstração';
+    }
+    search.addEventListener('input', filterPartners);
+    status.addEventListener('change', filterPartners);
+
+    const form = document.querySelector('#partner-form');
+    const nameField = document.querySelector('#partner-name');
+    const error = document.querySelector('#partner-name-error');
+    const sections = [...form.querySelectorAll('[data-panel]')];
+    const dialog = document.querySelector('#result');
+    function showPanel(id) {
+      for (const button of sections) {
+        const selected = button.dataset.panel === id;
+        button.toggleAttribute('aria-current', selected);
+        if (selected) button.setAttribute('aria-current', 'true');
+        document.getElementById(button.dataset.panel).hidden = !selected;
+      }
+    }
+    function showNameError(visible) {
+      nameField.setAttribute('aria-invalid', String(visible));
+      error.hidden = !visible;
+    }
+    sections.forEach(button => button.addEventListener('click', () => showPanel(button.dataset.panel)));
+    form.addEventListener('invalid', event => {
+      showPanel('general');
+      if (event.target === nameField) showNameError(true);
+    }, true);
+    nameField.addEventListener('input', () => showNameError(false));
+    form.addEventListener('reset', () => showNameError(false));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      dialog.showModal();
+    });
+  </script>
+</body>
+</html>

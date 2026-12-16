@@ -1,3 +1,4 @@
+import './rhColaboradoresVidro.css';
 import {
   alterarStatusColaboradorRhDp,
   abrirArquivoColaboradorRhDp,
@@ -35,7 +36,6 @@ import {
   limparMenusAcoesGlobais
 } from './actionMenuPortal.js';
 import { obterRotuloStatusHub } from './statusLabels.js';
-import { renderHubStatusDot, renderHubStatusLegend } from './statusIndicators.js';
 import { registerHubRecordShortcutHandler, renderHubRecordHeader, renderHubRecordEditButton, renderHubRecordFormFooter, removeHubRecordWorkflowFooter } from './recordWorkflow.js';
 import { removeHubFormFooterPortals } from './formFooterPortal.js';
 import { renderHubDataTable } from './hubDataTable.js';
@@ -626,8 +626,8 @@ export function criarRhDpController({
 
   function renderFormularioFerias() {
     return `
-      <div class="rh-form-grid">
-        <label><span>Colaborador *</span><select id="rh_ferias_colaborador" class="config-input"><option value="">Selecione</option>${opcoesColaboradores(state.feriasModal.colaboradorId)}</select></label>
+      <div class="rh-form-grid rhv-vacation">
+        <label class="rh-span-2"><span>Colaborador *</span><select id="rh_ferias_colaborador" class="config-input"><option value="">Selecione</option>${opcoesColaboradores(state.feriasModal.colaboradorId)}</select></label>
         <label><span>Início do período aquisitivo *</span><input id="rh_ferias_aquisitivo_inicio" class="config-input" type="date"></label>
         <label><span>Fim do período aquisitivo *</span><input id="rh_ferias_aquisitivo_fim" class="config-input" type="date"></label>
         <label><span>Início do gozo *</span><input id="rh_ferias_inicio" class="config-input" type="date"></label>
@@ -1021,24 +1021,20 @@ export function criarRhDpController({
     }, { total: 0, ativos: 0, inativos: 0 });
   }
 
-  function renderResumo() {
-    const dados = resumo();
-    return `
-      <div class="rh-summary-grid" aria-label="Resumo dos colaboradores">
-        <article class="rh-summary-card">
-          <span>Total cadastrado</span>
-          <strong>${dados.total}</strong>
-        </article>
-        <article class="rh-summary-card">
-          <span>Ativos no cadastro</span>
-          <strong>${dados.ativos}</strong>
-        </article>
-        <article class="rh-summary-card">
-          <span>Inativos no cadastro</span>
-          <strong>${dados.inativos}</strong>
-        </article>
-      </div>
-    `;
+  function telefoneExibicao(valor) {
+    const numero = digitos(valor);
+    return /^[\d\s().-]+$/.test(valor) && [10, 11].includes(numero.length) ? formatarTelefone(numero) : valor;
+  }
+
+  function avatarRh(nome) {
+    const partes = String(nome || '').trim().split(/\s+/);
+    const iniciais = partes[0].slice(0, 1) + (partes.length > 1 ? partes.at(-1).slice(0, 1) : '');
+    return `<span class="rhv-avatar" aria-hidden="true">${escapeHtml(iniciais.toUpperCase())}</span>`;
+  }
+
+  function statusRh(status) {
+    const inativo = status === 'inativo';
+    return `<span class="rhv-status ${inativo ? 'off' : ''}">${inativo ? 'Inativo' : 'Ativo'}</span>`;
   }
 
   function renderTabela() {
@@ -1051,92 +1047,57 @@ export function criarRhDpController({
           <strong>Nenhum colaborador encontrado</strong>
           <p>${state.colaboradores.length ? 'Revise os filtros aplicados.' : 'Inclua o primeiro cadastro pessoal do módulo.'}</p>
         </div>
-        ${renderHubStatusLegend([
-          { status: 'ativo', rotulo: 'Ativo' },
-          { status: 'inativo', rotulo: 'Inativo' }
-        ], 'Legenda de status dos colaboradores')}
       `;
     }
 
     return renderHubDataTable({
-      wrapperClass: 'admin-table-wrap',
+      wrapperClass: 'admin-table-wrap hub-ds-compact-table rhv-table',
       itemLabel: 'colaboradores',
       ariaLabel: 'Paginação de colaboradores',
       tableHtml: `
         <table class="admin-table hub-data-table" aria-label="Colaboradores cadastrados" data-hub-pagination-key="rh-colaboradores">
           <thead>
-            <tr><th scope="col">Colaborador</th><th scope="col">CPF</th><th scope="col">Nascimento</th><th scope="col">Contato</th></tr>
+            <tr><th scope="col">Colaborador</th><th scope="col">CPF</th><th scope="col">Nascimento</th><th scope="col">Contato</th><th scope="col">Status</th><th scope="col" aria-label="Abrir ficha"></th></tr>
           </thead>
           <tbody>${pagina.map(item => renderLinha(item)).join('')}</tbody>
         </table>
       `
-    }) + renderHubStatusLegend([
-        { status: 'ativo', rotulo: 'Ativo' },
-        { status: 'inativo', rotulo: 'Inativo' }
-      ], 'Legenda de status dos colaboradores');
+    });
   }
 
   function renderLinha(item) {
     const idade = calcularIdade(item.data_nascimento);
-    const contato = item.telefone_celular || item.email_contato || '-';
+    const contato = telefoneExibicao(item.telefone_celular) || item.email_contato || '—';
     const status = item.status === 'inativo' ? 'inativo' : 'ativo';
     const colaboradorCodigo = escapeAttr(item.codigo || item.id);
 
     return `
       <tr>
         <td><div class="rh-person-name-row">
-          ${renderHubStatusDot(status, 'do colaborador')}
+          ${avatarRh(item.nome_completo)}
           <button class="rh-person-name" type="button" aria-label="Visualizar cadastro de ${escapeAttr(item.nome_completo || 'colaborador')}" onclick="hubRhDpAbrirCadastro('${colaboradorCodigo}', 'view')">${escapeHtml(item.nome_completo || '-')}</button>
         </div></td>
-        <td>${escapeHtml(formatarCpf(item.cpf_busca || '') || '—')}</td>
-        <td>${escapeHtml(formatarData(item.data_nascimento))}${idade == null ? '' : `<small>${idade} anos</small>`}</td>
-        <td>${escapeHtml(contato)}</td>
+        <td><span class="rhv-mobile-label">CPF </span>${escapeHtml(formatarCpf(item.cpf_busca || '') || '—')}</td>
+        <td><span class="rhv-mobile-label">Nasc. </span>${escapeHtml(formatarData(item.data_nascimento))}${idade == null ? '' : `<small>${idade} anos</small>`}</td>
+        <td><span class="rhv-contact">${contato === '—' ? '' : `<i data-lucide="${item.telefone_celular ? 'contact' : 'at-sign'}" aria-hidden="true"></i>`}${escapeHtml(contato)}</span></td>
+        <td>${statusRh(status)}</td>
+        <td><button class="icon-btn rhv-open" type="button" aria-label="Abrir ficha de ${escapeAttr(item.nome_completo || 'colaborador')}" onclick="hubRhDpAbrirCadastro('${colaboradorCodigo}', 'view')"><i data-lucide="chevron-right" aria-hidden="true"></i></button></td>
       </tr>
     `;
   }
 
   function renderToolbar() {
-    const filtros = [
-      ['todos', 'Todos'],
-      ['ativo', 'Ativos'],
-      ['inativo', 'Inativos']
-    ];
-    const filtroSelecionado = filtros.find(([id]) => id === state.filtroStatus) || filtros[0];
-
+    const dados = resumo();
+    const filtros = [['todos', 'Todos', dados.total], ['ativo', 'Ativos', dados.ativos], ['inativo', 'Inativos', dados.inativos]];
     return `
-      <div class="rh-toolbar">
-        <label class="rh-search">
-          <span>Buscar colaboradores</span>
-          <input
-            id="rh_dp_busca"
-            class="config-input"
-            type="search"
-            value="${escapeAttr(state.busca)}"
-            placeholder="Buscar colaborador(a)"
-            aria-label="Buscar colaborador(a)"
-            oninput="hubRhDpFiltrarBusca(this.value)"
-          >
-        </label>
-        <div class="rh-collaborators-actions">
-          ${podeSincronizarPlanilha() ? `<button class="secondary-btn rh-collaborators-sync" type="button" data-rh-action="sync-spreadsheet" ${state.syncingSpreadsheet || state.loading ? 'disabled' : ''} title="Envia até 20 alterações pendentes do Hub para a planilha">Enviar ao Sheets</button>` : ''}
-          ${podeImportarPlanilha() ? `<button class="secondary-btn rh-collaborators-import" type="button" data-rh-action="import-spreadsheet" ${state.syncingSpreadsheet || state.loading ? 'disabled' : ''} title="Cria no Hub colaboradores com CPF que ainda não existe no cadastro; CPFs já cadastrados não são alterados">${state.syncingSpreadsheet ? 'Importando…' : 'Importar da planilha'}</button>` : ''}
-          <details class="hub-row-actions-menu rh-filter-menu" data-hub-action-menu data-hub-action-min-width="210" data-hub-action-max-width="260" data-hub-action-gap="8" data-hub-action-flip-vertical="true" data-hub-action-keyboard="true" data-hub-action-focus="selected">
-            <summary class="secondary-btn rh-filter-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrar colaboradores por status${state.filtroStatus !== 'todos' ? `: ${filtroSelecionado[1]}` : ''}" title="Filtrar colaboradores">
-              <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
-            </summary>
-            <div class="hub-row-actions-popover rh-filter-popover" data-hub-action-popover role="menu" aria-label="Filtros de colaboradores">
-              <div class="rh-filter-heading" role="presentation"><strong>Status</strong></div>
-              ${filtros.map(([id, nome]) => `
-                <button type="button" role="menuitemradio" aria-checked="${state.filtroStatus === id ? 'true' : 'false'}" class="rh-filter-option ${state.filtroStatus === id ? 'is-selected' : ''}" onclick="hubRhDpFiltrarStatus('${id}')">
-                  <span class="rh-filter-check" aria-hidden="true"></span>
-                  <span>${nome}</span>
-                </button>
-              `).join('')}
-            </div>
-          </details>
+      <div class="rhv-strip">
+        <div class="rhv-filters" role="group" aria-label="Status dos colaboradores">
+          ${filtros.map(([id, nome, total]) => `<button type="button" aria-pressed="${state.filtroStatus === id}" onclick="hubRhDpFiltrarStatus('${id}')">${nome} <b>${total}</b></button>`).join('')}
         </div>
-      </div>
-    `;
+        <label class="rhv-search"><i data-lucide="search" aria-hidden="true"></i>
+          <input id="rh_dp_busca" type="search" value="${escapeAttr(state.busca)}" placeholder="${podeVerSensiveis() ? 'Nome, CPF, contato ou dependente' : 'Nome ou contato'}" aria-label="Buscar colaborador" oninput="hubRhDpFiltrarBusca(this.value)">
+        </label>
+      </div>`;
   }
 
   function render() {
@@ -1151,19 +1112,17 @@ export function criarRhDpController({
       `
       : `
         ${state.secao === 'dashboard' ? renderDashboard() : state.secao === 'demandas' ? renderDemandas() : state.secao === 'fechamentos' ? renderFechamentos() : state.modal.aberto ? `${renderModal()}${renderModalFerias()}${renderModalAfastamento()}${renderModalDesligamento()}` : `
-        <section class="admin-panel rh-panel">
-          <div class="admin-panel-header rh-panel-header rh-collaborators-header">
-            <div class="rh-collaborators-title-row">
-              <div>
-                <h2>Colaboradores</h2>
-                <p>Cadastro pessoal para controle interno da Transmares.</p>
-              </div>
-              ${podeCriar() ? '<button class="save-btn rh-collaborators-add" type="button" data-rh-action="open-create"><i data-lucide="plus" aria-hidden="true"></i> Incluir colaborador</button>' : ''}
+        ${renderMenuRhDp()}
+        <section class="admin-panel hub-ds-panel rhv-panel">
+          <div class="rhv-top">
+            <h2><i data-lucide="users-round" aria-hidden="true"></i>Colaboradores</h2>
+            <div class="rhv-sheets">
+              ${podeSincronizarPlanilha() ? `<button class="secondary-btn rh-collaborators-sync" type="button" data-rh-action="sync-spreadsheet" ${state.syncingSpreadsheet || state.loading ? 'disabled' : ''} title="Envia até 20 alterações pendentes do Hub para a planilha"><i data-lucide="upload-cloud" aria-hidden="true"></i>Enviar ao Sheets</button>` : ''}
+              ${podeImportarPlanilha() ? `<button class="secondary-btn rh-collaborators-import" type="button" data-rh-action="import-spreadsheet" ${state.syncingSpreadsheet || state.loading ? 'disabled' : ''} title="Cria no Hub colaboradores com CPF que ainda não existe no cadastro; CPFs já cadastrados não são alterados"><i data-lucide="download" aria-hidden="true"></i>${state.syncingSpreadsheet ? 'Importando…' : 'Importar da planilha'}</button>` : ''}
             </div>
-            ${renderMenuRhDp()}
+            ${podeCriar() ? '<button class="save-btn" type="button" data-rh-action="open-create"><i data-lucide="plus" aria-hidden="true"></i>Incluir colaborador</button>' : ''}
           </div>
-
-          <div class="rh-collaborators-overview">${renderToolbar()}</div>
+          ${renderToolbar()}
           ${state.message ? `<p class="admin-message ${state.messageType === 'error' ? 'error' : state.messageType === 'warning' ? 'warning' : 'success'}" role="${state.messageType === 'error' ? 'alert' : 'status'}">${escapeHtml(state.message)}</p>` : ''}
           ${state.loading ? (window.hubRenderLoading?.('Carregando colaboradores...') || '<p class="quick-link-empty" role="status">Carregando colaboradores...</p>') : renderTabela()}
         </section>`}
@@ -1174,7 +1133,7 @@ export function criarRhDpController({
     document.getElementById('app').innerHTML = renderShell({
       tituloPagina: 'RH & DP',
       descricaoPagina: 'Cadastro e gestão interna de colaboradores.',
-      classeConteudo: 'rh-dp-page',
+      classeConteudo: state.secao === 'colaboradores' ? 'rh-dp-page rhv' : 'rh-dp-page',
       conteudo
     });
     conectarEventos();
@@ -1327,6 +1286,11 @@ export function criarRhDpController({
     }
   }
 
+  function dadoCadastro(id, rotulo, valor) {
+    const texto = String(valor ?? '').trim();
+    return `<dl class="rhv-field"><dt>${escapeHtml(rotulo)}</dt><dd id="rh_${escapeAttr(id)}">${texto ? escapeHtml(texto) : '<span class="rhv-missing" aria-label="Não informado">—</span>'}</dd></dl>`;
+  }
+
   function campo(id, label, valor, {
     type = 'text',
     required = false,
@@ -1334,10 +1298,21 @@ export function criarRhDpController({
     placeholder = '',
     mask = '',
     maxLength = '',
-    minLength = ''
+    minLength = '',
+    wide = false
   } = {}) {
+    if (readonly) {
+      let texto = valor;
+      if (valor && type === 'date') {
+        texto = formatarData(valor);
+        const idade = id === 'data_nascimento' ? calcularIdade(valor) : null;
+        if (idade != null) texto += ` · ${idade} ${idade === 1 ? 'ano' : 'anos'}`;
+      }
+      if (valor && mask === 'telefone') texto = telefoneExibicao(valor);
+      return dadoCadastro(id, label, texto);
+    }
     return `
-      <label>
+      <label${wide ? ' class="rh-span-2"' : ''}>
         <span>${escapeHtml(label)}${required ? ' *' : ''}</span>
         <input
           id="rh_${escapeAttr(id)}"
@@ -1349,7 +1324,6 @@ export function criarRhDpController({
           ${maxLength ? `maxlength="${escapeAttr(maxLength)}"` : ''}
           ${minLength ? `minlength="${escapeAttr(minLength)}"` : ''}
           ${required ? 'required' : ''}
-          ${readonly ? 'disabled' : ''}
         >
       </label>
     `;
@@ -1384,10 +1358,11 @@ export function criarRhDpController({
   }
 
   function campoSelect(id, label, valor, opcoes, { required = false, readonly = false, className = '' } = {}) {
+    if (readonly) return dadoCadastro(id, label, formatarRotuloOpcaoSelect(valor));
     return `
       <label>
         <span>${escapeHtml(label)}${required ? ' *' : ''}</span>
-        <select id="rh_${escapeAttr(id)}" class="config-input${className ? ` ${escapeAttr(className)}` : ''}" ${required ? 'required' : ''} ${readonly ? 'disabled' : ''}>
+        <select id="rh_${escapeAttr(id)}" class="config-input${className ? ` ${escapeAttr(className)}` : ''}" ${required ? 'required' : ''}>
           <option value="">Selecione</option>
           ${opcoes.map(opcao => `
             <option value="${escapeAttr(opcao)}" ${String(valor || '') === opcao ? 'selected' : ''}>${escapeHtml(formatarRotuloOpcaoSelect(opcao))}</option>
@@ -1435,10 +1410,7 @@ export function criarRhDpController({
           <span>Campos marcados com * são obrigatórios.</span>
         </div>
         <div class="rh-form-grid rh-personal-grid">
-          <label class="rh-span-2">
-            <span>Nome completo *</span>
-            <input id="rh_nome_completo" class="config-input" type="text" value="${escapeAttr(item.nome_completo || '')}" required ${readonly ? 'disabled' : ''}>
-          </label>
+          ${campo('nome_completo', 'Nome completo', item.nome_completo, { required: true, readonly, wide: true })}
           ${campo('data_nascimento', 'Data de nascimento', item.data_nascimento, { type: 'date', required: true, readonly })}
           ${campoSelect('sexo', 'Sexo', item.sexo, ['Feminino', 'Masculino', 'Intersexo', 'Prefere não informar'], { readonly })}
           ${campoSelect('estado_civil', 'Estado civil', item.estado_civil, ['Solteiro(a)', 'Casado(a)', 'União estável', 'Divorciado(a)', 'Viúvo(a)', 'Separado(a)'], { readonly })}
@@ -1448,7 +1420,7 @@ export function criarRhDpController({
           ${campoSelect('escolaridade', 'Escolaridade', item.escolaridade, ['Fundamental incompleto', 'Fundamental completo', 'Médio incompleto', 'Médio completo', 'Superior incompleto', 'Superior completo', 'Pós-graduação', 'Mestrado', 'Doutorado'], { readonly })}
           ${campo('nome_pai', 'Nome completo do pai', item.nome_pai, { readonly })}
           ${campo('nome_mae', 'Nome completo da mãe', item.nome_mae, { readonly })}
-          ${campoSelect('status', 'Status do cadastro', item.status, ['ativo', 'inativo'], { required: true, readonly, className: 'rh-status-input' })}
+          ${campoSelect('status', 'Status do cadastro', item.status, ['ativo', 'inativo'], { required: true, readonly })}
         </div>
       </section>
     `;
@@ -1481,7 +1453,7 @@ export function criarRhDpController({
           <span>Localização residencial com preenchimento automático pelo CEP.</span>
         </div>
         <div class="rh-form-grid rh-address-grid">
-          <label>
+          ${readonly ? dadoCadastro('endereco_cep', 'CEP', formatarCep(item.endereco_cep)) : `<label>
             <span>CEP</span>
             <input
               id="rh_endereco_cep"
@@ -1491,14 +1463,10 @@ export function criarRhDpController({
               placeholder="00000-000"
               data-rh-mask="cep"
               oninput="hubRhDpAplicarMascara(event); hubRhDpBuscarEnderecoCep(event)"
-              ${readonly ? 'disabled' : ''}
             >
-            ${readonly ? '' : '<small id="rh_cep_feedback" class="rh-cep-feedback" aria-live="polite"></small>'}
-          </label>
-          <label class="rh-span-2">
-            <span>Rua / logradouro</span>
-            <input id="rh_endereco_logradouro" class="config-input" type="text" value="${escapeAttr(item.endereco_logradouro || '')}" ${readonly ? 'disabled' : ''}>
-          </label>
+            <small id="rh_cep_feedback" class="rh-cep-feedback" aria-live="polite"></small>
+          </label>`}
+          ${campo('endereco_logradouro', 'Rua / logradouro', item.endereco_logradouro, { readonly, wide: true })}
           ${campo('endereco_numero', 'Número', item.endereco_numero, { readonly })}
           ${campo('endereco_complemento', 'Complemento', item.endereco_complemento, { readonly })}
           ${campo('endereco_bairro', 'Bairro', item.endereco_bairro, { readonly })}
@@ -1736,10 +1704,11 @@ export function criarRhDpController({
   }
 
   function renderSecaoObservacoes(readonly) {
+    if (readonly) return dadoCadastro('observacoes', 'Observações do cadastro', state.modal.colaborador.observacoes);
     return `
       <label class="rh-observations-field">
         <span>Observações do cadastro</span>
-        <textarea id="rh_observacoes" class="config-input rh-textarea" rows="4" ${readonly ? 'disabled' : ''}>${escapeHtml(state.modal.colaborador.observacoes || '')}</textarea>
+        <textarea id="rh_observacoes" class="config-input rh-textarea" rows="4">${escapeHtml(state.modal.colaborador.observacoes || '')}</textarea>
       </label>
     `;
   }
@@ -1780,6 +1749,11 @@ export function criarRhDpController({
 
   function renderBlocoCadastro(id, titulo, conteudo, { className = '' } = {}) {
     const aberto = state.modal.blocosAbertos?.[id] ?? id === 'dados-pessoais';
+    const icones = {
+      'dados-pessoais': 'user-round', endereco: 'house', documentos: 'id-card',
+      bancarios: 'landmark', vinculo: 'briefcase-business', complemento: 'users-round',
+      observacoes: 'file-text', anexos: 'paperclip'
+    };
     return `
       <details
         class="rh-form-section rh-collaborator-accordion ${className}"
@@ -1788,7 +1762,7 @@ export function criarRhDpController({
         ontoggle="hubRhDpAtualizarBlocoCadastro('${escapeAttr(id)}', this.open)"
       >
         <summary class="rh-collaborator-accordion-summary">
-          <strong>${escapeHtml(titulo)}</strong>
+          <strong><i data-lucide="${icones[id] || 'folder'}" aria-hidden="true"></i>${escapeHtml(titulo)}</strong>
           <i data-lucide="chevron-down" aria-hidden="true"></i>
         </summary>
         <div class="rh-collaborator-accordion-content">${conteudo}</div>
@@ -1800,10 +1774,13 @@ export function criarRhDpController({
     const blocos = [
       renderBlocoCadastro(
         'dados-pessoais',
-        'Dados Pessoais',
-        `<div class="rh-personal-data-sections">${renderSecaoDadosPessoais(readonly)}${renderSecaoContatos(readonly)}${renderSecaoEndereco(readonly)}${renderSecaoDocumentos(readonly)}${renderSecaoBancarios(readonly)}</div>`,
+        'Dados pessoais',
+        `<div class="rh-personal-data-sections">${renderSecaoDadosPessoais(readonly)}${renderSecaoContatos(readonly)}</div>`,
         { className: 'rh-personal-data-accordion' }
       ),
+      renderBlocoCadastro('endereco', 'Endereço', renderSecaoEndereco(readonly)),
+      renderBlocoCadastro('documentos', 'Documentos', renderSecaoDocumentos(readonly)),
+      ...(podeVerSensiveis() ? [renderBlocoCadastro('bancarios', 'Dados bancários', renderSecaoBancarios(readonly))] : []),
       renderBlocoCadastro('vinculo', 'Vínculo profissional', renderSecaoVinculo(readonly)),
       ...(podeVerSensiveis() ? [
         renderBlocoCadastro(
@@ -1901,7 +1878,7 @@ export function criarRhDpController({
 
     return acoes.length
       ? `<details class="hub-row-actions-menu rh-record-actions-menu" data-hub-action-menu data-hub-action-min-width="220" data-hub-action-max-width="280" data-hub-action-gap="8" data-hub-action-flip-vertical="true" data-hub-action-keyboard="true" data-hub-action-focus="first">
-          <summary class="hub-quick-actions-trigger rh-record-actions-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="rh-collaborator-record-actions" aria-label="Abrir ações do cadastro" title="Ações do cadastro"><span aria-hidden="true">+</span></summary>
+          <summary class="rh-record-actions-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="rh-collaborator-record-actions" aria-label="Abrir ações do cadastro" title="Ações do cadastro">Ações <i data-lucide="chevron-down" aria-hidden="true"></i></summary>
           <div id="rh-collaborator-record-actions" class="hub-row-actions-popover rh-record-actions-popover" data-hub-action-popover role="menu" aria-label="Ações do cadastro">${acoes.join('')}</div>
         </details>`
       : '';
@@ -2081,47 +2058,42 @@ export function criarRhDpController({
       : state.modal.colaborador.nome_completo || (state.modal.loading ? 'Carregando cadastro...' : state.modal.modo === 'edit' ? 'Editar colaborador' : 'Visualizar colaborador');
     if (!possuiAbaAnotacoes()) state.modal.aba = 'cadastro';
     return `
-      <section class="rh-collaborator-screen ${readonly ? '' : 'is-editing'}" role="region" aria-label="${escapeAttr(titulo)}">
+      ${readonly ? renderMenuRhDp() : ''}
+      <section class="hub-ds-panel rh-collaborator-screen ${readonly ? '' : 'is-editing'}" role="region" aria-label="${escapeAttr(titulo)}">
           ${renderHubRecordHeader({
             onBack: 'hubRhDpFecharCadastro()',
             backAriaLabel: 'Voltar à lista de colaboradores',
             className: 'rh-record-header hub-record-header',
             backClassName: 'icon-btn hub-record-back-button rh-collaborator-back-button',
             contentClassName: 'hub-record-header-content rh-collaborator-header-content',
-            content: `<h3>${escapeHtml(titulo)}</h3><p>Cadastro de colaborador</p>`,
+            content: `${state.modal.id && !state.modal.loading ? avatarRh(titulo) : ''}<h3>${escapeHtml(titulo)}</h3>${state.modal.modo === 'edit' ? '<span class="rhv-mode">Em edição</span>' : ''}${!state.modal.loading && state.modal.id ? statusRh(state.modal.colaborador.status) : ''}`,
             actions: readonly
-              ? `<div class="rh-pdf-actions"><button type="button" class="secondary-btn" onclick="hubRhDpGerarFichaPdf('simplificada')" aria-label="Gerar ficha simplificada em PDF" title="Dados funcionais para compartilhamento">PDF simplificada</button><button type="button" class="secondary-btn" onclick="hubRhDpGerarFichaPdf('completa')" aria-label="Gerar ficha completa em PDF" title="Inclui todos os dados e históricos do cadastro">PDF completa</button>${podeEditar() ? renderHubRecordEditButton({ onClick: 'hubRhDpEditarCadastroAtual()', label: 'Editar', className: 'save-btn hub-record-edit-button' }) : ''}</div>`
-              : '',
+              ? `<div class="rh-pdf-actions"><button type="button" class="secondary-btn" onclick="hubRhDpGerarFichaPdf('simplificada')" aria-label="Gerar ficha simplificada em PDF" title="Dados funcionais para compartilhamento"><i data-lucide="file-text" aria-hidden="true"></i>PDF simplificada</button><button type="button" class="secondary-btn" onclick="hubRhDpGerarFichaPdf('completa')" aria-label="Gerar ficha completa em PDF" title="Inclui todos os dados e históricos do cadastro"><i data-lucide="clipboard-list" aria-hidden="true"></i>PDF completa</button>${podeEditar() ? renderHubRecordEditButton({ onClick: 'hubRhDpEditarCadastroAtual()', label: 'Editar', className: 'save-btn hub-record-edit-button' }) : ''}</div>`
+              : state.modal.loading ? '' : renderHubRecordFormFooter({
+                  flow: 'rh-collaborator',
+                  inline: true,
+                  className: 'rhv-edit-actions',
+                  cancelOnClick: 'hubRhDpCancelarEdicaoCadastro()',
+                  cancelClassName: 'secondary-btn rh-collaborator-cancel-button',
+                  cancelAriaLabel: 'Cancelar edição',
+                  saveOnClick: 'hubRhDpSalvarCadastro()',
+                  saving: state.modal.saving
+                }),
             disabled: state.modal.saving
           })}
 
-          ${state.modal.loading ? '' : renderAcoesCadastro()}
-          ${renderAbasCadastro()}
+          <div class="rhv-strip">${renderAbasCadastro()}${state.modal.loading ? '' : renderAcoesCadastro()}</div>
 
           <div id="rh-record-tab-panel" class="rh-record-content rh-collaborator-content" role="tabpanel" aria-labelledby="rh-record-tab-${state.modal.aba}">
             ${state.modal.loading ? (window.hubRenderLoading?.('Carregando cadastro...') || '<p class="quick-link-empty" role="status">Carregando cadastro...</p>') : state.modal.erros.carregamento ? `
               <p class="admin-message error">${escapeHtml(state.modal.erros.carregamento)}</p>
             ` : `
               ${state.modal.mensagem ? `<p class="admin-message success">${escapeHtml(state.modal.mensagem)}</p>` : ''}
-              ${state.modal.erros.geral ? `<p class="admin-message error">${escapeHtml(state.modal.erros.geral)}</p>` : ''}
+              ${state.modal.erros.geral ? `<p id="rh-erro-cadastro" class="admin-message error" role="alert">${escapeHtml(state.modal.erros.geral)}</p>` : ''}
               ${renderConteudoAbaCadastro(readonly)}
             `}
           </div>
 
-          ${state.modal.loading || readonly ? '' : renderHubRecordFormFooter({
-            flow: 'rh-collaborator',
-            cancelLabel: '×',
-            cancelOnClick: 'hubRhDpCancelarEdicaoCadastro()',
-            cancelClassName: 'icon-btn rh-collaborator-cancel-button',
-            cancelAriaLabel: 'Cancelar edição',
-            showPrevious: false,
-            showNext: false,
-            showSave: true,
-            saveLabel: 'Salvar',
-            saveOnClick: 'hubRhDpSalvarCadastro()',
-            saving: state.modal.saving,
-            className: 'rh-collaborator-workflow-footer'
-          })}
           ${renderModalComplemento()}
       </section>
     `;
@@ -2201,15 +2173,15 @@ export function criarRhDpController({
     }
 
     if (colaborador.endereco_uf && String(colaborador.endereco_uf).trim().length !== 2) {
-      return { mensagem: 'Informe a UF do endereço com duas letras.', blocoId: 'dados-pessoais', campoId: 'rh_endereco_uf' };
+      return { mensagem: 'Informe a UF do endereço com duas letras.', blocoId: 'endereco', campoId: 'rh_endereco_uf' };
     }
 
     if (colaborador.endereco_cep && digitos(colaborador.endereco_cep).length !== 8) {
-      return { mensagem: 'Informe um CEP válido.', blocoId: 'dados-pessoais', campoId: 'rh_endereco_cep' };
+      return { mensagem: 'Informe um CEP válido.', blocoId: 'endereco', campoId: 'rh_endereco_cep' };
     }
 
     if (podeVerSensiveis() && !cpfValido(documentos.cpf)) {
-      return { mensagem: 'Informe um CPF válido.', blocoId: 'dados-pessoais', campoId: 'rh_cpf' };
+      return { mensagem: 'Informe um CPF válido.', blocoId: 'documentos', campoId: 'rh_cpf' };
     }
 
     if (podeVerSensiveis()) {
@@ -3129,8 +3101,18 @@ export function criarRhDpController({
       state.modal.aba = 'cadastro';
       state.modal.erros.geral = erro.mensagem;
       render();
-      if (blocoId) document.querySelector(`[data-rh-block="${blocoId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (erro.campoId) document.getElementById(erro.campoId)?.focus({ preventScroll: true });
+      const campo = erro.campoId && document.getElementById(erro.campoId);
+      if (campo) {
+        const aviso = document.getElementById('rh-erro-cadastro');
+        const rotulo = campo.closest('label');
+        if (aviso && rotulo) rotulo.append(aviso);
+        campo.setAttribute('aria-invalid', 'true');
+        campo.setAttribute('aria-describedby', 'rh-erro-cadastro');
+        campo.focus({ preventScroll: true });
+        campo.scrollIntoView({ block: 'center' });
+      } else {
+        document.getElementById('rh-erro-cadastro')?.scrollIntoView({ block: 'center' });
+      }
       return;
     }
 

@@ -355,30 +355,30 @@ function renderizarModalSenha(usuario) {
             <h3>Alterar senha</h3>
             <p>Por segurança, informe sua senha atual antes de definir uma nova.</p>
           </div>
-          <button class="icon-btn" type="button" onclick="hubPerfilFecharSenha()" aria-label="Fechar">×</button>
+          <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm" type="button" onclick="hubPerfilFecharSenha()" aria-label="Fechar">×</button>
         </div>
 
         <form onsubmit="hubPerfilAlterarSenha(event)">
           <div class="hub-profile-form-grid">
-            <label class="hub-profile-field-full">
+            <label class="hub-ds-field hub-profile-field-full">
               <span>Senha atual</span>
-              <input id="hub_perfil_senha_atual" class="config-input" type="password" autocomplete="current-password" required>
+              <input id="hub_perfil_senha_atual" class="hub-ds-input" type="password" autocomplete="current-password" required>
             </label>
-            <label>
+            <label class="hub-ds-field">
               <span>Nova senha</span>
-              <input id="hub_perfil_senha_nova" class="config-input" type="password" autocomplete="new-password" minlength="6" required>
+              <input id="hub_perfil_senha_nova" class="hub-ds-input" type="password" autocomplete="new-password" minlength="6" required>
             </label>
-            <label>
+            <label class="hub-ds-field">
               <span>Confirmar nova senha</span>
-              <input id="hub_perfil_senha_confirmar" class="config-input" type="password" autocomplete="new-password" minlength="6" required>
+              <input id="hub_perfil_senha_confirmar" class="hub-ds-input" type="password" autocomplete="new-password" minlength="6" required>
             </label>
           </div>
 
-          ${senhaMensagem ? `<p class="hub-profile-message ${escapeAttr(senhaMensagemTipo)}">${escapeHtml(senhaMensagem)}</p>` : ''}
+          ${senhaMensagem ? `<p class="hub-profile-message ${escapeAttr(senhaMensagemTipo)}" ${senhaMensagemTipo === "error" ? "role=\"alert\"" : "role=\"status\""}>${escapeHtml(senhaMensagem)}</p>` : ''}
 
-          <div class="small-modal-actions">
-            <button class="secondary-btn" type="button" onclick="hubPerfilFecharSenha()">Cancelar</button>
-            <button class="save-btn" type="submit">Salvar senha</button>
+          <div class="small-modal-actions hub-ds-form-actions">
+            <button class="hub-ds-button" type="button" onclick="hubPerfilFecharSenha()">Cancelar</button>
+            <button class="hub-ds-button hub-ds-button--primary" type="submit">Salvar senha</button>
           </div>
         </form>
       </section>
@@ -394,13 +394,11 @@ function renderizarPerfil({ usuario }) {
 
   app.dataset.hubProfilePage = 'true';
   app.innerHTML = `
-    <main class="dashboard hub-layout hub-profile-page ${escapeAttr(window.hubObterClassesLayoutPadrao?.() || 'is-sidebar-collapsed')}">
+    <main class="dashboard hub-layout hub-ds hub-vidro-operacional hub-vidro-layout hub-profile-page">
       ${renderizarTopoPerfil(usuario)}
 
       <div class="hub-shell">
-        ${window.hubRenderizarSidebarPadrao?.() || ''}
         <section class="hub-page-content hub-profile-page-content">
-          ${window.hubRenderizarBreadcrumbPadrao?.() || ''}
           <section class="hub-profile-shell">
         <section class="hub-page-intro">
           <span class="hub-page-kicker">Conta do usuário</span>
@@ -487,12 +485,10 @@ function renderizarPerfilErro(mensagem) {
   const app = document.getElementById('app');
   app.dataset.hubProfilePage = 'true';
   app.innerHTML = `
-    <main class="dashboard hub-layout hub-profile-page ${escapeAttr(window.hubObterClassesLayoutPadrao?.() || 'is-sidebar-collapsed')}" >
+    <main class="dashboard hub-layout hub-ds hub-vidro-operacional hub-vidro-layout hub-profile-page">
       ${renderizarTopoPerfil({})}
       <div class="hub-shell">
-        ${window.hubRenderizarSidebarPadrao?.() || ''}
         <section class="hub-page-content hub-profile-page-content">
-          ${window.hubRenderizarBreadcrumbPadrao?.() || ''}
           <section class="error-card">
             <h1>Perfil indisponível</h1>
             <p>${escapeHtml(mensagem || 'Não foi possível carregar seu perfil.')}</p>
@@ -524,12 +520,10 @@ async function renderizarRotaPerfil({ force = false } = {}) {
     injetarEstilosPerfil();
     app.dataset.hubProfilePage = 'loading';
     app.innerHTML = `
-      <main class="dashboard hub-layout hub-profile-page ${escapeAttr(window.hubObterClassesLayoutPadrao?.() || 'is-sidebar-collapsed')}" aria-busy="true" aria-live="polite">
+      <main class="dashboard hub-layout hub-ds hub-vidro-operacional hub-vidro-layout hub-profile-page" aria-busy="true" aria-live="polite">
         ${renderizarTopoPerfil({})}
         <div class="hub-shell">
-          ${window.hubRenderizarSidebarPadrao?.() || ''}
           <section class="hub-page-content hub-profile-page-content">
-            ${window.hubRenderizarBreadcrumbPadrao?.() || ''}
             <section class="admin-panel hub-profile-loading">
               <div class="hub-page-intro">
                 <span class="hub-page-kicker">Conta do usuário</span>

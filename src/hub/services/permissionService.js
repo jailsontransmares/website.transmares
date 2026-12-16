@@ -100,8 +100,18 @@ export function normalizarPermissoes(permissoes = []) {
     listaMapeada.map((item) => [`${item.recurso_chave}:${item.acao}`, item])
   ).values()];
 
+  // O CRM é unificado em painel_ar acima; a Home ainda precisa saber qual atalho foi liberado.
+  const atalhos = [...new Set([
+    ...(permissoes?.atalhos || []),
+    ...listaOriginal
+      .filter(item => (item.acao || 'view') === 'view' && item.permitido !== false)
+      .map(item => String(item.recurso_chave || item.recurso || '').trim())
+      .filter(recurso => ['painel_ar.crm', 'painel_ar.crm_2'].includes(recurso))
+  ])];
+
   return {
     lista,
+    atalhos,
     map: montarMapaPermissoes(lista)
   };
 }

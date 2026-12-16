@@ -1,0 +1,104 @@
+.hub-vidro-produtos .ar-products-content-shell.hub-ds-panel {
+  display:block; width:100%; max-width:none; min-width:0; padding:20px;
+}
+.hub-vidro-produtos .ar-products-content-shell .ar-toolbar {
+  display:flex; width:100%; gap:10px; margin:0 0 16px; align-items:center;
+}
+.hub-vidro-produtos h1 {
+  display:flex; align-items:center; gap:10px; font:700 var(--hub-ds-text-title-s) var(--hub-ds-font);
+  letter-spacing:-.04em; margin:0;
+}
+.hub-vidro-produtos h1 svg {width:38px;height:38px;padding:9px;background:var(--hub-ds-selected);color:var(--hub-ds-on-selected);border-radius:var(--hub-ds-radius-sm)}
+.hub-vidro-produtos .ar-products-search-control {width:clamp(245px,28vw,420px);margin-left:auto;flex:none}
+.hub-vidro-produtos .ar-products-toolbar-actions {display:flex;align-items:center;gap:8px}
+.hub-vidro-produtos .ar-products-toolbar-actions .secondary-btn,
+.hub-vidro-produtos .ar-products-search-control .hub-ds-input {
+  display:flex;align-items:center;gap:6px;width:auto;min-width:0;height:42px;min-height:42px;
+  padding:0 13px;border-radius:var(--hub-ds-control-radius);font:600 var(--hub-ds-text-control) var(--hub-ds-font);
+  background:var(--hub-ds-control);border:1px solid var(--hub-ds-border);color:var(--hub-ds-text);
+}
+.hub-vidro-produtos .ar-products-search-control .hub-ds-input {width:100%;padding-left:40px;font-weight:400}
+.hub-vidro-produtos .ar-products-content-shell .ar-products-table-wrap {width:100%;max-width:none;padding:0;margin:0}
+.hub-vidro-produtos .ar-products-table-wrap .ar-products-group-shell,
+.hub-vidro-produtos .ar-products-table-wrap .ar-products-group,
+.hub-vidro-produtos .ar-products-table {
+  width:100%;min-width:0;overflow:visible;margin:0;padding:0;box-shadow:none;border-radius:0;background:transparent;border:0;
+}
+.hub-vidro-produtos .ar-products-table-wrap .ar-products-group-shell {border-top:1px solid var(--hub-ds-border)}
+.hub-vidro-produtos .ar-products-group summary {padding:4px 205px 4px 16px}
+.hub-vidro-produtos .ar-products-group summary span {white-space:normal;overflow-wrap:anywhere}
+.hub-vidro-produtos .ar-products-group summary::before {flex:0 0 16px;height:22px;width:16px;border:none;font-size:17px;margin:0;background:none;color:inherit}
+.hub-vidro-produtos .ar-products-group-actions:empty {display:none}
+.hub-vidro-produtos .ar-products-group-action-btn svg {width:15px;height:15px}
+.hub-vidro-produtos .ar-products-table.produtos-colunas {position:sticky;top:0;z-index:4;background:var(--hub-ds-subtle)}
+.hub-vidro-produtos .ar-products-row {
+  display:grid;width:100%;min-width:0;grid-template-columns:var(--ar-products-columns);
+  align-items:stretch;gap:0;
+}
+.hub-vidro-produtos .ar-products-table .ar-products-row > span:nth-child(n) {
+  display:flex;align-items:center;min-height:40px;height:auto;padding:6px 12px;
+  font:inherit;color:var(--hub-ds-text);background:transparent;border:0;
+  border-top:1px solid var(--hub-ds-border);justify-content:flex-start;text-align:left;overflow-wrap:anywhere;
+}
+.hub-vidro-produtos .ar-products-table .ar-products-row > span:first-child {justify-content:center}
+.hub-vidro-produtos .ar-products-table .ar-products-row > span:nth-child(3),
+.hub-vidro-produtos .ar-products-table .ar-products-row > span:nth-child(4) {justify-content:flex-end;text-align:right;font-variant-numeric:tabular-nums}
+.hub-vidro-produtos .ar-products-table .ar-products-row > span:nth-child(3) {order:4;color:var(--hub-ds-on-selected);font-weight:650}
+.hub-vidro-produtos .ar-products-row > span:nth-child(4) {order:3}
+.hub-vidro-produtos .ar-products-row > span:nth-child(5) {order:2}
+.hub-vidro-produtos .ar-products-table .ar-products-head > span:nth-child(n) {font:600 var(--hub-ds-text-label) var(--hub-ds-font);min-height:38px;border:0;color:var(--hub-ds-muted)}
+.hub-vidro-produtos input[type=checkbox] {accent-color:var(--hub-ds-accent);height:16px;width:16px;cursor:pointer}
+.hub-vidro-produtos .ar-products-edit-input {min-width:0;width:100%}
+.hub-vidro-produtos .ar-products-new-description-cell {gap:6px;flex-wrap:wrap}
+.hub-vidro-produtos:has(.hub-ds-selection) .hub-ds-compact-table {max-height:max(260px,calc(100dvh - 355px))}
+@media(max-width:1000px){
+  .hub-vidro-produtos .ar-products-search-control {flex:1 1 100%;order:2}
+  .hub-vidro-produtos .ar-products-toolbar-actions {margin-left:auto}
+}
+@media(max-width:900px){
+  .hub-vidro-produtos .ar-products-content-shell.hub-ds-panel {padding:12px}
+  .hub-vidro-produtos h1 {font-size:20px}
+  .hub-vidro-produtos .ar-products-table.produtos-colunas {display:none}
+  .hub-vidro-produtos .ar-products-group summary {padding:5px 152px 5px 8px;gap:4px}
+  .hub-vidro-produtos .hub-ds-group-actions {right:3px;gap:0}
+  .hub-vidro-produtos .hub-ds-group-actions button {padding:0 5px;font-size:var(--hub-ds-text-caption)}
+  .hub-vidro-produtos .ar-products-toolbar-actions {order:3;width:100%;gap:5px;justify-content:space-between}
+  .hub-vidro-produtos .ar-products-toolbar-actions .secondary-btn {font-size:var(--hub-ds-text-caption);padding:0 7px;gap:4px;min-height:36px;height:36px}
+  .hub-vidro-produtos .ar-products-row {grid-template-columns:24px minmax(0,1fr) minmax(95px,auto);padding:8px;border-top:1px solid var(--hub-ds-border)}
+  .hub-vidro-produtos .ar-products-table .ar-products-row > span:nth-child(n) {min-height:24px;padding:2px;border:none;font-size:var(--hub-ds-text-label)}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(1) {grid-area:1/1/3/2}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(2) {grid-area:1/2}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(3) {grid-area:1/3}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(4) {grid-area:2/3}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(5) {grid-area:2/2}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(n+3)::before {font-size:11px;margin-right:5px;color:var(--hub-ds-muted)}
+
+  .hub-vidro-produtos .ar-products-row > span:nth-child(3)::before {content:'Desc.'}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(4)::before {content:'Padrão'}
+  .hub-vidro-produtos .ar-products-row > span:nth-child(5)::before {content:'SKU'}
+  .hub-vidro-produtos .ar-products-row:is(.is-editing,.ar-products-new-row) {grid-template-columns:minmax(0,1fr)}
+  .hub-vidro-produtos .ar-products-row:is(.is-editing,.ar-products-new-row) > span:nth-child(n) {grid-area:auto;justify-content:flex-start}
+  .hub-vidro-produtos .ar-products-filter-dropdown {max-width:calc(100vw - 58px);left:0;right:auto}
+}
+.hub-vidro-produtos .ar-products-search-control {
+  min-height:42px; padding:0 12px; border-radius:var(--hub-ds-control-radius);
+  background:var(--hub-ds-control);color:var(--hub-ds-muted);border-color:var(--hub-ds-border);
+}
+.hub-vidro-produtos .ar-products-search-control .hub-ds-input {border:0;padding:0;height:40px;min-height:40px}
+.hub-vidro-produtos .ar-products-search-control:focus-within {outline:2px solid var(--hub-ds-focus)}
+.hub-vidro-produtos .ar-products-select-cell input {flex:none}
+.hub-vidro-produtos .ar-products-row > span.ar-products-select-cell {padding-inline:0!important}
+.hub-vidro-produtos .ar-products-table .ar-products-head > span:is(:nth-child(3),:nth-child(4)) {justify-content:flex-end}
+.hub-vidro-produtos .produtos-parceiros {margin-top:12px}
+.hub-vidro-produtos #produtos-selecao {display:contents}
+.hub-vidro-produtos .ar-products-group summary .hub-ds-count {background:var(--hub-ds-control)}
+.hub-vidro-produtos .ar-products-toolbar-actions .ar-products-settings-btn {min-width:48px;width:auto}
+.hub-vidro-produtos .ar-products-group-action-btn {display:inline-flex;align-items:center;gap:4px}
+.hub-vidro-produtos .hub-ds-selection button {min-height:38px;font-size:var(--hub-ds-text-control);padding:6px 12px;border-radius:var(--hub-ds-radius-sm)}
+@media(max-width:900px){
+
+  .hub-vidro-produtos .ar-products-group-action-btn svg {width:14px}
+  .hub-vidro-produtos .ar-products-group summary {padding-right:145px}
+  .hub-vidro-produtos .ar-products-toolbar-actions .secondary-btn {width:auto}
+  .hub-vidro-produtos .ar-products-toolbar-actions .ar-products-toggle-btn {flex:0 1 auto}
+}

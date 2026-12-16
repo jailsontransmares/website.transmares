@@ -2,7 +2,6 @@
 // A configuração de status/visibilidade fica em recursos_acesso; esta lista
 // associa cada recurso a uma rota real da aplicação e ao módulo pai.
 export const HOME_SUBMODULES = [
-  { key: 'painel_ar.inicio', parent: 'painel-ar', label: 'Início', route: '/painel-ar#inicio', permission: 'painel_ar' },
   { key: 'painel_ar.gerar_links', parent: 'painel-ar', label: 'Gerar Links', route: '/painel-ar#gerar', permission: 'painel_ar.gerar_links' },
   { key: 'painel_ar.crm_2', parent: 'painel-ar', label: 'CRM 2.0', route: '/painel-ar/200', permission: 'painel_ar' },
   { key: 'painel_ar.crm2.cadastro_pf', parent: 'painel-ar', group: 'painel_ar.crm_2', label: 'Pessoa Física', route: '/painel-ar/201', permission: 'painel_ar' },
@@ -14,7 +13,6 @@ export const HOME_SUBMODULES = [
   { key: 'painel_ar.crm2.automacoes', parent: 'painel-ar', group: 'painel_ar.crm_2', label: 'Automações', route: '/painel-ar/206/automacoes', permission: 'painel_ar' },
   { key: 'painel_ar.produtos', parent: 'painel-ar', label: 'Lista de Produtos', route: '/painel-ar#produtos', permission: 'painel_ar.gerar_links' },
   { key: 'painel_ar.validacoes', parent: 'painel-ar', label: 'Validações', route: '/painel-ar#validacoes/consultar', matchHash: 'validacoes', permission: 'painel_ar.validacoes' },
-  { key: 'painel_ar.historico', parent: 'painel-ar', label: 'Histórico', route: '/painel-ar#historico', permission: 'painel_ar.validacoes' },
   { key: 'painel_ar.crm', parent: 'painel-ar', label: 'CRM', route: '/painel-ar#crm', permission: 'painel_ar' },
 
   { key: 'central_senhas.acessos', parent: 'central-senhas', label: 'Senhas Salvas', route: '/central-senhas/acessos', permission: 'central_senhas' },

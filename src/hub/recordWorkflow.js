@@ -57,6 +57,7 @@ export function renderHubRecordFormFooter({
   showSave = true,
   saveBeforeNext = false,
   saving = false,
+  inline = false,
   className = ''
 }) {
   const disabled = saving;
@@ -65,7 +66,10 @@ export function renderHubRecordFormFooter({
   const save = showSave ? renderButton({ label: escapeAttribute(saving ? 'Salvando...' : saveLabel), onClick: saveOnClick, form: saveForm, className: 'save-btn', type: saveForm ? 'submit' : 'button', disabled, shortcut: 'save' }) : '';
   const actions = [previous, saveBeforeNext ? save : '', next, saveBeforeNext ? '' : save].join('');
 
-  return `<div class="hub-form-screen-actions hub-record-workflow-footer ${escapeAttribute(className)}" data-hub-form-footer data-hub-record-flow="${escapeAttribute(flow)}"><div class="hub-record-footer-start">${renderButton({ label: escapeAttribute(cancelLabel), onClick: cancelOnClick, className: cancelClassName, disabled, ariaLabel: cancelAriaLabel })}</div><div class="hub-record-footer-actions">${actions}</div></div>`;
+  const container = inline
+    ? `class="${escapeAttribute(className)}"`
+    : `class="hub-form-screen-actions hub-record-workflow-footer ${escapeAttribute(className)}" data-hub-form-footer`;
+  return `<div ${container} data-hub-record-flow="${escapeAttribute(flow)}"><div class="hub-record-footer-start">${renderButton({ label: escapeAttribute(cancelLabel), onClick: cancelOnClick, className: cancelClassName, disabled, ariaLabel: cancelAriaLabel })}</div><div class="hub-record-footer-actions">${actions}</div></div>`;
 }
 
 export function removeHubRecordWorkflowFooter(flow) {

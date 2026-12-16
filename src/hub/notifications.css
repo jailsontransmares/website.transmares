@@ -43,7 +43,7 @@
 .hub-notification-action.is-danger:hover, .hub-notification-action.is-danger:focus-visible { color: #b91c1c; }
 .hub-notification-state { display: grid; gap: 6px; padding: 36px 18px; color: var(--text-muted, #64748b); text-align: center; }
 .hub-notification-skeleton { display: grid; gap: 12px; padding: 18px; }
-.hub-notification-skeleton span { display: block; height: 16px; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--border, #d8e0ec) 55%, transparent), color-mix(in srgb, var(--border, #d8e0ec) 25%, transparent), color-mix(in srgb, var(--border, #d8e0ec) 55%, transparent)); background-size: 200% 100%; animation: hub-notification-shimmer 1.2s ease-in-out infinite; }
+.hub-notification-skeleton span { display: block; height: 16px; border-radius: var(--hub-ds-radius-xs); background: linear-gradient(90deg, color-mix(in srgb, var(--border, #d8e0ec) 55%, transparent), color-mix(in srgb, var(--border, #d8e0ec) 25%, transparent), color-mix(in srgb, var(--border, #d8e0ec) 55%, transparent)); background-size: 200% 100%; animation: hub-notification-shimmer 1.2s ease-in-out infinite; }
 .hub-notification-skeleton span:nth-child(1) { width: 64%; }
 .hub-notification-skeleton span:nth-child(2) { width: 92%; }
 .hub-notification-skeleton span:nth-child(3) { width: 78%; }

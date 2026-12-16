@@ -309,8 +309,8 @@ export async function salvarParceiroIndicacaoAdmin(payload = {}) {
     record.nome_chave_pix = limparTexto(payload.nome_chave_pix);
   }
 
-  const codigoAntigo = limparTexto(payload.codigo_revendedor_original).toLocaleUpperCase('pt-BR');
-  const codigoNovo = limparTexto(payload.codigo_revendedor).toLocaleUpperCase('pt-BR');
+  const codigoAntigo = (limparTexto(payload.codigo_revendedor_original) ?? '').toLocaleUpperCase('pt-BR');
+  const codigoNovo = (limparTexto(payload.codigo_revendedor) ?? '').toLocaleUpperCase('pt-BR');
   if (id && normalizarBooleano(payload.principal_codigo_revendedor) && codigoAntigo !== codigoNovo) {
     record.principal_codigo_revendedor = false;
   }

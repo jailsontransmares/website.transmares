@@ -1,4 +1,14 @@
+import { instalarCascataHub } from './menuCascata.js';
+import { atualizarMenuLateral } from './menuLateral.js';
 import './style.css';
+import './design-system.css';
+import './vidroOperational.css';
+import './perfisVidro.css';
+import './homeVidro.css';
+import './centralVidro.css';
+import './produtosVidro.css';
+import './validacoesVidro.css';
+import './configModulosVidro.css';
 import './hubNativeSelects.js';
 import './hubToast.js';
 import './crm2Phase2.css';
@@ -20,6 +30,7 @@ import './crm2Comunicacao.js';
 import './crm2Comunicacao.css';
 import './crm2Automacoes.js';
 import './crm2Automacoes.css';
+import './crm2Vidro.css';
 import { CONSULTORIA360_ROUTE, mountConsultoria360Page, renderCorretoraOperationalPage } from './consultoria360.js';
 import {
   SIMULADOR_SAUDE_COTACAO_ROUTE,
@@ -34,7 +45,6 @@ import { initializeHubResizableTables } from './hubResizableTable.js';
 import { chamarApi } from './api.js';
 import { supabase } from './supabaseClient.js';
 import { obterRotuloStatusHub } from './statusLabels.js';
-import { renderHubStatusDot, renderHubStatusLegend } from './statusIndicators.js';
 import { entrarComSenha, obterSessaoAtual, sairDoHub, trocarSenhaProvisoria } from './services/authService.js';
 import { canAccessModule, hasPermission, normalizarPermissoes, LINK_RESOURCES } from './services/permissionService.js';
 import {
@@ -109,6 +119,7 @@ import {
   Info,
   Italic,
   KeyRound,
+  LockKeyhole,
   Landmark,
   Link2,
   LayoutDashboard,
@@ -137,6 +148,8 @@ import {
   ScrollText,
   ShoppingBag,
   SlidersHorizontal,
+  Crosshair,
+  GripVertical,
   Split,
   Tags,
   Target,
@@ -146,6 +159,7 @@ import {
   RemoveFormatting,
   Search,
   Save,
+  ScanText,
   ShieldCheck,
   Settings,
   Settings2,
@@ -214,6 +228,7 @@ const HUB_LUCIDE_ICONS = {
   Info,
   Italic,
   KeyRound,
+  LockKeyhole,
   Landmark,
   Link2,
   LayoutDashboard,
@@ -242,6 +257,8 @@ const HUB_LUCIDE_ICONS = {
   ScrollText,
   ShoppingBag,
   SlidersHorizontal,
+  Crosshair,
+  GripVertical,
   Split,
   Tags,
   Target,
@@ -251,6 +268,7 @@ const HUB_LUCIDE_ICONS = {
   RemoveFormatting,
   Search,
   Save,
+  ScanText,
   ShieldCheck,
   Settings,
   Settings2,
@@ -345,8 +363,6 @@ const state = {
     aberto: false,
     filtro: 'todos',
     busca: '',
-    area: 'todas',
-    gruposRecolhidos: {},
     modules: [],
     submodules: [],
     profiles: [],
@@ -398,6 +414,7 @@ const state = {
       senhaCopiada: false
     },
     usuarioModalEtapa: 'dados',
+    usuarioDraft: null,
     perfilModalEtapa: 'dados',
     perfilModalDraft: {
       slug: '',
@@ -512,7 +529,6 @@ const state = {
   ar: {
   produtos: [],
   parceiros: [],
-  historico: [],
   busca: '',
   buscaTimer: null,
   listaGrupos: [],
@@ -749,7 +765,7 @@ function obterAssinaturaAcessoAtual() {
     permissoes: Object.keys(mapaPermissoes)
       .filter(chave => Boolean(mapaPermissoes[chave]))
       .sort(),
-    modulos: (state.cards || []).map(item => item?.id || '').filter(Boolean).sort()
+    modulos: state.cards.map(({ id, titulo }) => [id, titulo])
   });
 }
 
@@ -888,6 +904,8 @@ async function iniciarApp(exibirLoadingInicial = true) {
     state.usuario = response.data.usuario;
     state.config = response.data.config;
     state.cards = response.data.cards || [];
+    state.homeModulos = response.data.homeModulos || [];
+    state.homePreferencias = response.data.homePreferencias ?? null;
     state.homeModuleSettings = response.data.homeModuleSettings || { modules: [], submodules: [] };
     state.avisos = response.data.avisos || [];
     state.aniversariantes = response.data.aniversariantes || [];
@@ -915,6 +933,8 @@ function limparDadosSessao() {
   state.usuario = null;
   state.config = null;
   state.cards = [];
+  state.homeModulos = [];
+  state.homePreferencias = null;
   state.homeModuleSettings = { modules: [], submodules: [] };
   state.avisos = [];
   state.aniversariantes = [];
@@ -924,65 +944,73 @@ function limparDadosSessao() {
   limparContextoAcessoHub();
 }
 
-function renderLogin() {
+function renderAcessoVidro(conteudo) {
   document.getElementById('app').innerHTML = `
-    <main class="login-screen">
-      <section class="login-card login-card--entry">
-        <div class="login-logo" aria-label="Transmares Corretora de Seguros">
-          <img src="${obterCaminhoAssetHub('assets/logo-transmares.png')}" alt="Transmares Corretora de Seguros">
-        </div>
-
-        <h1>Hub Transmares</h1>
-
-        <form class="login-form" onsubmit="entrarNoHub(event)">
-          <label>
-            <span>Nome de usuário</span>
-            <input id="login_username" class="config-input" type="text" value="${escapeAttr(state.auth.identificador)}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-          </label>
-
-          <label>
-            <span>Senha</span>
-            <input id="login_password" class="config-input" type="password" autocomplete="current-password" required>
-          </label>
-
-          ${state.auth.message ? `<p class="admin-message">${escapeHtml(state.auth.message)}</p>` : ''}
-
-          <button class="save-btn" type="submit" ${state.auth.loading ? 'disabled' : ''}>
-            ${state.auth.loading ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
-      </section>
+    <main class="hub-acesso">
+      <div class="hub-acesso-vidro">
+        <section class="login-card">
+          <div class="login-logo">
+            <img src="${obterCaminhoAssetHub('assets/logo-transmares.png')}" alt="Transmares Corretora de Seguros">
+          </div>
+          <h1>HUB Transmares</h1>
+          ${conteudo}
+        </section>
+      </div>
     </main>
   `;
 }
 
-function renderLoginLoading() {
-  document.getElementById('app').innerHTML = `
-    <section class="login-loading-screen" aria-live="polite" aria-busy="true">
-      <div class="login-loading-content">
-        ${renderHubLoading('Carregando acesso...')}
+function renderLogin() {
+  renderAcessoVidro(`
+    <p>Entre com seu usuário e senha.</p>
+    <form onsubmit="entrarNoHub(event)">
+      <label for="login_username">Nome de usuário</label>
+      <div class="hub-acesso-campo">
+        <i data-lucide="user-round" aria-hidden="true"></i>
+        <input id="login_username" type="text" placeholder="Digite seu usuário" value="${escapeAttr(state.auth.identificador)}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       </div>
-    </section>
-  `;
+      <label for="login_password">Senha</label>
+      <div class="hub-acesso-campo">
+        <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+        <input id="login_password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
+      </div>
+      ${state.auth.message ? `<p role="alert">${escapeHtml(state.auth.message)}</p>` : ''}
+      <button type="submit" ${state.auth.loading ? 'disabled' : ''}>
+        ${state.auth.loading ? 'Entrando...' : 'Entrar'}
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </button>
+    </form>
+  `);
+}
+
+function renderLoginLoading() {
+  renderLoading('Carregando acesso...');
 }
 
 function renderTrocaSenhaObrigatoria() {
-  document.getElementById('app').innerHTML = `
-    <section class="login-card">
-      <div class="login-logo" aria-label="Transmares Corretora de Seguros">
-        <img src="${obterCaminhoAssetHub('assets/logo-transmares.png')}" alt="Transmares Corretora de Seguros">
+  const salvando = state.auth.loading;
+  renderAcessoVidro(`
+    <h2 class="hub-acesso-subtitulo">Crie sua senha</h2>
+    <p>Este é seu primeiro acesso. Defina uma senha pessoal com pelo menos 8 caracteres.</p>
+    <form onsubmit="concluirTrocaSenhaObrigatoria(event)">
+      <label for="primeiro_acesso_senha">Nova senha</label>
+      <div class="hub-acesso-campo">
+        <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+        <input id="primeiro_acesso_senha" type="password" placeholder="Digite a nova senha" autocomplete="new-password" minlength="8" required>
       </div>
-      <h1>Crie sua senha</h1>
-      <p>Este é seu primeiro acesso. Defina uma senha pessoal para continuar.</p>
-      <form class="login-form" onsubmit="concluirTrocaSenhaObrigatoria(event)">
-        <label><span>Nova senha</span><input id="primeiro_acesso_senha" class="config-input" type="password" autocomplete="new-password" minlength="8" required></label>
-        <label><span>Confirmar nova senha</span><input id="primeiro_acesso_confirmar" class="config-input" type="password" autocomplete="new-password" minlength="8" required></label>
-        ${state.auth.message ? `<p class="admin-message">${escapeHtml(state.auth.message)}</p>` : ''}
-        <button class="save-btn" type="submit" ${state.auth.loading ? 'disabled' : ''}>${state.auth.loading ? 'Salvando...' : 'Salvar senha e continuar'}</button>
-        <button class="secondary-btn" type="button" onclick="sair()">Sair</button>
-      </form>
-    </section>
-  `;
+      <label for="primeiro_acesso_confirmar">Confirmar nova senha</label>
+      <div class="hub-acesso-campo">
+        <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+        <input id="primeiro_acesso_confirmar" type="password" placeholder="Repita a nova senha" autocomplete="new-password" minlength="8" required>
+      </div>
+      ${state.auth.message ? `<p role="alert">${escapeHtml(state.auth.message)}</p>` : ''}
+      <button type="submit" ${salvando ? 'disabled aria-busy="true"' : ''}>
+        ${salvando ? 'Salvando...' : 'Salvar senha e continuar'}
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </button>
+      <button class="hub-acesso-secundario" type="button" onclick="sair()">Sair</button>
+    </form>
+  `);
 }
 
 async function concluirTrocaSenhaObrigatoria(event) {
@@ -1048,6 +1076,7 @@ async function entrarNoHub(event) {
 
     state.auth.email = sessao.user.email;
 
+    renderLoading();
     const carregou = await iniciarApp(false);
 
     if (!carregou) {
@@ -1072,13 +1101,8 @@ async function sair() {
   renderLogin();
 }
 
-function renderLoading() {
-  document.getElementById('app').innerHTML = `
-    <section class="loading-card" aria-live="polite" aria-busy="true">
-      <h1>Hub Transmares</h1>
-      ${renderHubLoading('Carregando sistema...')}
-    </section>
-  `;
+function renderLoading(mensagem = 'Carregando sistema...') {
+  renderAcessoVidro(`<p class="hub-acesso-espera" role="status">${escapeHtml(mensagem)}</p>`);
 }
 
 function renderHubLoading(mensagem = 'Carregando...') {
@@ -1145,143 +1169,299 @@ function alternarTema() {
 }
 
 function renderDashboard() {
-  const nomeSistema = state.config?.nome_sistema || 'PAINEL TRANSMARES';
-  const subtitulo = state.config?.subtitulo_sistema || 'Central operacional da Transmares Corretora de Seguros';
+  renderHomeVidro();
+}
 
-  document.getElementById('app').innerHTML = `
-    <main class="dashboard">
-      <header class="topbar">
-        ${renderHeaderLogo()}
-        <div class="brand">
-          <h1>${escapeHtml(nomeSistema)}</h1>
-          <p>${escapeHtml(subtitulo)}</p>
-        </div>
+// Tudo o que o usuário pode colocar na Home, com o padrão do administrador.
+function obterItensHome() {
+  const padraoModulos = new Set(state.cards.map(card => card.id));
+  const modulos = (state.homeModulos || []).map(card => ({
+    chave: card.id, titulo: card.titulo, padrao: padraoModulos.has(card.id), submodulo: null
+  }));
+  // Sem preferências disponíveis, a Home fica só com os módulos.
+  if (!state.homePreferencias) return modulos;
 
-        <div class="user-box">
-          <strong>${escapeHtml(state.usuario.nome || '')}</strong><br>
-          ${escapeHtml(state.usuario.email || '')}
+  const nomes = new Map([
+    ...(state.homeModuleSettings?.modules || []).map(item => [item.slug, item.nome]),
+    ...(state.homeModulos || []).map(item => [item.id, item.titulo]),
+    ['painel-ar', 'Painel AR'], ['central-senhas', 'Central de Senhas'], ['rh-dp', 'RH/DP'],
+    ['financeiro', 'Financeiro'], ['administracao', 'Administração'],
+    ...Object.entries(HOME_SUBMODULE_PARENT_LABELS)
+  ]);
+  const padraoSubmodulos = new Set((state.homeModuleSettings?.submodules || [])
+    .filter(item => item.exibir_home === true).map(item => item.key));
 
-          <br>
-          <button class="theme-btn icon-only" onclick="alternarTema()" title="${state.temaAtual === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro'}" aria-label="${state.temaAtual === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro'}">
-            <i data-lucide="${state.temaAtual === 'escuro' ? 'sun' : 'moon'}" aria-hidden="true"></i>
-          </button>
-          <button class="secondary-btn logout-btn" type="button" onclick="sair()">Sair</button>
-        </div>
-      </header>
+  return modulos.concat(HOME_SUBMODULES
+    .filter(item => submoduloHomeEstaAtivo(item) && moduloEstaAtivo(item.parent) && podeVisualizarSubmoduloHome(item))
+    .map(item => ({
+      chave: item.key, titulo: item.label, padrao: padraoSubmodulos.has(item.key),
+      submodulo: item, pai: nomes.get(item.parent) || item.parent
+    })));
+}
 
-      <section class="info-grid">
-        <div class="info-card">
-          <div class="info-card-header">
-            <span class="info-icon">📢</span>
-            <h2>Avisos internos</h2>
-          </div>
-          ${renderAvisos()}
-        </div>
+function itemHomeMarcado(item) {
+  return state.homePreferencias?.[item.chave] ?? item.padrao;
+}
 
-        <div class="info-card">
-          <div class="info-card-header">
-            <span class="info-icon">🎂</span>
-            <h2>Aniversariantes</h2>
-          </div>
-          ${renderAniversariantes()}
-        </div>
-      </section>
+function obterCartoesHome() {
+  const marcados = obterItensHome().filter(itemHomeMarcado);
+  // O Painel AR não tem tela própria: se o destino dele já é um cartão, não repete.
+  const destinoAr = obterSubmoduloArPorAba(obterPrimeiraAbaDisponivelAr())?.key;
+  const temDestinoAr = marcados.some(item => item.chave === destinoAr);
+  return marcados.filter(item => !(temDestinoAr && item.chave === 'painel-ar'));
+}
 
-      <section class="quick-links-strip">
-        <div class="quick-links-title">
-          <span>⭐</span>
-          <strong>Links rápidos</strong>
-        </div>
-
-        <div class="quick-links-list">
-          ${renderFavoritos()}
-        </div>
-      </section>
-
-      <div class="section-title">
-        <h2>Módulos ${renderBotaoConfigurarModulosHome()}</h2>
-        <p>Acesse as principais áreas operacionais do painel.</p>
+function abrirPersonalizacaoHome() {
+  const itens = obterItensHome();
+  const dialog = document.createElement('dialog');
+  dialog.className = 'tm-personalizar';
+  dialog.setAttribute('aria-labelledby', 'tm-personalizar-titulo');
+  // Um bloco por módulo: o próprio módulo primeiro, depois os submódulos dele.
+  const grupos = new Map();
+  itens.forEach(item => {
+    const id = item.submodulo?.parent || item.chave;
+    const grupo = grupos.get(id) || { nome: item.pai || item.titulo, itens: [] };
+    grupo.itens.push(item);
+    grupos.set(id, grupo);
+  });
+  const opcao = item => `<label><input type="checkbox" value="${escapeAttr(item.chave)}" ${itemHomeMarcado(item) ? 'checked' : ''}><span>${escapeHtml(item.titulo)}${item.submodulo ? '' : '<small>Módulo</small>'}</span></label>`;
+  dialog.innerHTML = `
+    <header>
+      <div>
+        <h2 id="tm-personalizar-titulo">Personalizar minha Home</h2>
+        <p>Marque os atalhos que você quer ver.</p>
       </div>
+      <button class="tm-personalizar-fechar" type="button" data-acao="cancelar" aria-label="Fechar"><i data-lucide="x" aria-hidden="true"></i></button>
+    </header>
+    <div class="tm-personalizar-campo">
+      <i data-lucide="search" aria-hidden="true"></i>
+      <input class="tm-personalizar-busca" type="search" placeholder="Buscar atalho..." aria-label="Buscar atalho">
+    </div>
+    <div class="tm-personalizar-lista">
+      ${[...grupos.values()].map(grupo => `<section><h3>${escapeHtml(grupo.nome)}</h3><div>${grupo.itens.map(opcao).join('')}</div></section>`).join('')}
+      <p data-vazio hidden>Nenhum atalho encontrado.</p>
+    </div>
+    <p role="alert"></p>
+    <footer>
+      <button class="hub-ds-button" type="button" data-acao="restaurar">Restaurar padrão</button>
+      <span data-contagem role="status"></span>
+      <button class="hub-ds-button hub-ds-button--primary" type="button" data-acao="salvar">Salvar</button>
+    </footer>
+  `;
 
-      <section class="module-grid">
-        ${state.cards.map(card => `
-          <article class="module-card" role="button" tabindex="0" onclick="abrirModulo('${escapeAttr(card.id)}')" onkeydown="acionarCardModulo(event, '${escapeAttr(card.id)}')">
-            <div class="module-card-top">
-              <h3>${escapeHtml(card.titulo)}</h3>
-              <span class="module-card-arrow" aria-hidden="true">›</span>
-            </div>
-          </article>
-        `).join('')}
-      </section>
+  const contar = () => {
+    const total = dialog.querySelectorAll('.tm-personalizar-lista input:checked').length;
+    dialog.querySelector('[data-contagem]').textContent = `${total} ${total === 1 ? 'selecionado' : 'selecionados'}`;
+  };
+  contar();
+  dialog.addEventListener('change', contar);
+  dialog.querySelector('.tm-personalizar-busca').addEventListener('input', event => {
+    const normalizar = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    const busca = normalizar(event.target.value.trim());
+    const rotulos = [...dialog.querySelectorAll('.tm-personalizar-lista label')];
+    // Buscar pelo nome do módulo mostra o bloco inteiro.
+    rotulos.forEach(rotulo => {
+      const modulo = rotulo.closest('section').querySelector('h3').textContent;
+      rotulo.hidden = !normalizar(`${modulo} ${rotulo.textContent}`).includes(busca);
+    });
+    dialog.querySelectorAll('.tm-personalizar-lista section').forEach(secao => {
+      secao.hidden = !secao.querySelector('label:not([hidden])');
+    });
+    dialog.querySelector('[data-vazio]').hidden = rotulos.some(rotulo => !rotulo.hidden);
+  });
 
-      ${renderSubmodulosVisiveisHome()}
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.addEventListener('click', async event => {
+    const acao = event.target.closest('[data-acao]')?.dataset.acao;
+    if (!acao) return;
+    if (acao === 'cancelar') return dialog.close();
 
+    // Guarda só o que difere do padrão, para que padrões novos cheguem ao restante.
+    const escolhas = acao === 'restaurar' ? {} : { ...state.homePreferencias };
+    if (acao === 'salvar') {
+      const marcados = new Set([...dialog.querySelectorAll('input:checked')].map(input => input.value));
+      itens.forEach(item => {
+        if (marcados.has(item.chave) === item.padrao) delete escolhas[item.chave];
+        else escolhas[item.chave] = marcados.has(item.chave);
+      });
+    }
+
+    const botoes = dialog.querySelectorAll('button');
+    botoes.forEach(botao => { botao.disabled = true; });
+    const response = await chamarApi('saveHomePreferences', { escolhas });
+    if (!response.ok) {
+      botoes.forEach(botao => { botao.disabled = false; });
+      dialog.querySelector('[role="alert"]').textContent = obterMensagemApi(response, 'Não foi possível salvar sua Home.');
+      return;
+    }
+    state.homePreferencias = escolhas;
+    dialog.close();
+    renderHomeVidro();
+  });
+
+  document.querySelector('.tm-home').append(dialog);
+  dialog.showModal();
+  dialog.querySelector('.tm-personalizar-busca').focus();
+}
+
+function renderHomeVidro() {
+  const nome = state.usuario?.nome?.trim();
+  const primeiroNome = nome && !nome.includes('@') ? nome.split(/\s+/)[0] : '';
+  const inicio = HUB_MENU_TREE.find(item => item.id === 'inicio');
+  const links = obterCartoesHome().map(item => item.submodulo ? `
+    <a class="hub-ds-entry-card" href="${escapeAttr(`${obterBaseHub(window.location.pathname)}${item.submodulo.route}`)}" data-submodulo="${escapeAttr(item.chave)}">${escapeHtml(item.titulo)}<small>${escapeHtml(item.pai)}</small></a>
+  ` : `
+    <a class="hub-ds-entry-card" href="${escapeAttr(montarCaminhoHub(item.chave))}" data-modulo="${escapeAttr(item.chave)}">${escapeHtml(item.titulo)}</a>
+  `).join('');
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="tm-home tm-hub-home hub-ds hub-vidro-operacional hub-vidro-layout">
+      ${renderHubTopbar([...obterBreadcrumbHub(), inicio], state.homePreferencias ? `
+        <button type="button" data-personalizar-home title="Personalizar minha Home" aria-label="Personalizar minha Home">
+          <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+        </button>` : '')}
+      <main>
+        <div class="tm-conteudo">
+          <h1 class="hub-ds-title">${primeiroNome ? `Olá, ${escapeHtml(primeiroNome)}.` : 'Olá!'}</h1>
+          <nav class="tm-links quick-links-list" aria-label="Links rápidos">${renderFavoritos()}</nav>
+          <div class="tm-grid hub-ds-entry-grid" id="modulos">${links}</div>
+          ${links ? '' : '<p class="tm-vazio" role="status">Nenhum módulo na sua Home.</p>'}
+        </div>
+        <aside class="tm-mural" aria-labelledby="tm-mural-titulo">
+          <h2 id="tm-mural-titulo">Mural</h2>
+          <section><h3>Avisos internos</h3>${renderAvisos()}</section>
+          <section><h3>Aniversariantes</h3>${renderAniversariantes()}</section>
+        </aside>
+      </main>
       ${renderModalConfigurarModulosHome()}
-    </main>
+    </div>
+  `;
+
+  const home = app.querySelector('.tm-home');
+  home.querySelector('[data-personalizar-home]')?.addEventListener('click', abrirPersonalizacaoHome);
+  const abrirCartao = ({ modulo, submodulo }) => (submodulo ? navegarParaSubmoduloHome(submodulo) : abrirModulo(modulo));
+  home.querySelector('.tm-grid').addEventListener('keydown', event => {
+    if (event.key === ' ' && (event.target.dataset.modulo || event.target.dataset.submodulo)) {
+      event.preventDefault();
+      abrirCartao(event.target.dataset);
+    }
+  });
+  home.addEventListener('click', event => {
+    const link = event.target.closest('.tm-grid a, .hub-vidro-menu-global > [data-hub-nav-id="inicio"]');
+    if (!link || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (link.dataset.modulo || link.dataset.submodulo) {
+      abrirCartao(link.dataset);
+      return;
+    }
+    window.scrollTo(0, 0);
+  });
+}
+
+function montarItensMenuLateral(items, rota, modulo, nivel = 0) {
+  return items.map(item => {
+    const filhos = item.children || [];
+    // Grupo com um único filho de mesmo nome vira link direto, como no menu em cascata.
+    if (filhos.length === 1 && filhos[0].label === item.label) item = { ...filhos[0], id: item.id };
+    const base = { id: item.id, label: item.label, icone: nivel === 0 ? obterIconeMenuHub(item) : '' };
+    if (item.type === 'group') {
+      return {
+        ...base,
+        ativo: itemMenuAbrangeRotaVidro(item, rota, modulo),
+        filhos: montarItensMenuLateral(item.children || [], rota, modulo, nivel + 1)
+      };
+    }
+    const disponivel = ['active', 'alias-required'].includes(item.status || 'active');
+    return {
+      ...base,
+      href: disponivel ? obterCaminhoMenuHub(item) : '',
+      ativo: nivel === 0 ? itemMenuAbrangeRotaVidro(item, rota, modulo) : itemMenuEstaAtivoHub(item)
+    };
+  });
+}
+
+function sincronizarMenuLateral() {
+  const { modulo } = obterContextoRotaHub();
+  const itens = montarItensMenuLateral(filtrarMenuHub(), obterRotaRelativaAtualHub(), modulo);
+  atualizarMenuLateral(itens, navegarParaRota);
+}
+
+function renderCabecalhoVidro(breadcrumb, classes = 'hub-ds-header', acoes = '') {
+  sincronizarMenuLateral();
+  return `
+    <header class="topbar tm-bar ${classes}">
+      <button type="button" class="hub-menu-alternar" data-menu-alternar aria-controls="hub-menu" aria-label="Expandir ou recolher menu" title="Expandir ou recolher menu">
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
+      ${renderHeaderLogo()}
+      ${renderHubBreadcrumb(breadcrumb, '/')}
+      <div class="tm-actions">
+        ${acoes}
+        ${podeConfigurarModulosHome() ? `
+        <button type="button" data-config-modulos title="Configurar módulos" aria-label="Configurar módulos">
+          <i data-lucide="settings-2" aria-hidden="true"></i>
+        </button>` : ''}
+        ${renderHubNotificationBell({ usarIconeLucide: true })}
+      </div>
+      ${renderHubUserBox()}
+    </header>
   `;
 }
 
-function renderSubmodulosVisiveisHome() {
-  const visiveis = HOME_SUBMODULES.filter(item => submoduloHomeEstaVisivel(item))
-    .filter(item => moduloEstaAtivo(item.parent))
-    .filter(podeVisualizarSubmoduloHome);
-  if (!visiveis.length) return '';
-
-  const porPai = new Map();
-  for (const item of visiveis) {
-    const lista = porPai.get(item.parent) || [];
-    lista.push(item);
-    porPai.set(item.parent, lista);
-  }
-
-  const nomesModulos = new Map([
-    ...(state.homeModuleSettings?.modules || []).map(item => [item.slug, item.nome]),
-    ['operacoes', 'Operações'],
-    ['operacoes-corretora', 'Operações > Corretora']
-  ]);
-  const grupos = [...porPai.entries()].map(([parent, itens]) => {
-    const porChave = new Map(itens.map(item => [item.key, item]));
-    const elementos = [];
-    const gruposUsados = new Set();
-
-    for (const item of itens) {
-      if (item.group) {
-        if (gruposUsados.has(item.group)) continue;
-        gruposUsados.add(item.group);
-        const paiGrupo = porChave.get(item.group);
-        const definicao = HOME_SUBMODULE_GROUPS[item.group];
-        const filhos = itens.filter(filho => filho.group === item.group);
-        elementos.push(`
-          <div class="home-submodule-group">
-            ${paiGrupo ? `<button type="button" class="home-submodule-link" onclick="navegarParaSubmoduloHome('${escapeAttr(paiGrupo.key)}')">${escapeHtml(paiGrupo.label)} <span aria-hidden="true">›</span></button>` : `<strong class="home-submodule-group-title">${escapeHtml(definicao?.label || item.group)}</strong>`}
-            ${filhos.length ? `<div class="home-submodule-children">${filhos.map(filho => `<button type="button" class="home-submodule-link" onclick="navegarParaSubmoduloHome('${escapeAttr(filho.key)}')">${escapeHtml(filho.label)} <span aria-hidden="true">›</span></button>`).join('')}</div>` : ''}
-          </div>
-        `);
-        continue;
-      }
-
-      if (itens.some(filho => filho.group === item.key)) continue;
-      elementos.push(`<button type="button" class="home-submodule-link" onclick="navegarParaSubmoduloHome('${escapeAttr(item.key)}')">${escapeHtml(item.label)} <span aria-hidden="true">›</span></button>`);
+function renderItensCascataHub(id) {
+  const grupo = encontrarItemMenuHub(id);
+  return grupo?.children.map(item => {
+    const filhos = item.children.filter(filho => ['active', 'alias-required'].includes(filho.status));
+    if (filhos.length === 1 && filhos[0].label === item.label) item = filhos[0];
+    if (item.type === 'group') {
+      return `<button type="button" role="menuitem" data-hub-nav-grupo="${escapeAttr(item.id)}" aria-haspopup="menu" aria-expanded="false">${escapeHtml(item.label)}</button>`;
     }
-
-    return `
-      <section class="home-submodule-parent-group" aria-label="Atalhos de ${escapeAttr(nomesModulos.get(parent) || parent)}">
-        <h3>${escapeHtml(nomesModulos.get(parent) || parent)}</h3>
-        <div class="home-submodule-links">${elementos.join('')}</div>
-      </section>
-    `;
+    if (!['active', 'alias-required'].includes(item.status || 'active')) {
+      return `<button type="button" role="menuitem" disabled>${escapeHtml(item.label)} · Em breve</button>`;
+    }
+    return `<a role="menuitem" data-hub-nav-rota href="${escapeAttr(obterCaminhoMenuHub(item))}" ${itemMenuEstaAtivoHub(item) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
   }).join('');
+}
 
-  return `
-    <section class="home-submodules-section" aria-labelledby="home-submodules-title">
-      <div class="section-title"><h2 id="home-submodules-title">Atalhos visíveis</h2><p>Submódulos disponíveis, organizados pelo módulo principal.</p></div>
-      <div class="home-submodule-parent-grid">${grupos}</div>
-    </section>
+document.getElementById('app').addEventListener('click', event => {
+  if (event.defaultPrevented) return;
+  const botao = event.target.closest('[data-config-modulos], a[data-hub-nav-rota]');
+  const tela = botao?.closest('.tm-home, .hub-vidro-operacional');
+  if (!tela) return;
+
+  if (botao.matches('[data-config-modulos]')) {
+    navegarParaConfiguracaoModulosHome();
+    return;
+  }
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  navegarParaRota(botao.getAttribute('href'));
+});
+
+instalarCascataHub(renderItensCascataHub);
+
+function montarTelaOperacionalVidro({ breadcrumb, menu = '', menuPrincipal = false, conteudo, classe }) {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="hub-layout hub-ds hub-vidro-operacional ${classe}">
+      ${menuPrincipal ? renderHubTopbar(breadcrumb) : renderCabecalhoVidro(breadcrumb, 'hub-ds-header hub-ds-shell')}
+      <main class="hub-ds-shell">
+        ${menu}
+        ${conteudo}
+      </main>
+    </div>
   `;
 }
 
 function podeVisualizarSubmoduloHome(item) {
+  // A visão geral só leva à Consultoria 360°: sem esse acesso, não há o que abrir.
+  if (item?.key === 'operacoes.corretora.visao_geral') return pode('consultoria_360', 'view');
   if (!item?.permission) return true;
+  // Além do acesso à tela, o perfil precisa ter a permissão do próprio atalho.
+  // Exceção: as chaves "operacoes.*" não são concedidas a nenhum perfil; vale a da ferramenta.
+  if (!item.key.startsWith('operacoes.') && !pode(item.key, 'view')
+    && !state.permissions?.atalhos?.includes(item.key)) return false;
   if (item.key === 'central_senhas.links') {
     return pode(item.permission, 'view') || podeAcessarGerenciamentoLinks();
   }
@@ -1290,13 +1470,13 @@ function podeVisualizarSubmoduloHome(item) {
 
 function navegarParaSubmoduloHome(key) {
   const item = HOME_SUBMODULES.find(submodule => submodule.key === key);
-  if (!item || !submoduloHomeEstaVisivel(item) || !moduloEstaAtivo(item.parent)
+  if (!item || !submoduloHomeEstaAtivo(item) || !moduloEstaAtivo(item.parent)
     || !podeVisualizarSubmoduloHome(item)) {
     return renderModuloIndisponivel(item?.parent || '');
   }
 
   const [pathname = '/', hash = ''] = item.route.split('#');
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const url = new URL(window.location.href);
   url.pathname = `${base}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
   url.hash = hash ? `#${hash}` : '';
@@ -1315,12 +1495,12 @@ function renderBotaoConfigurarModulosHome() {
 
   return `
     <button
-      class="icon-btn module-config-edit-btn"
+      class="secondary-btn module-config-edit-btn"
       type="button"
       onclick="navegarParaConfiguracaoModulosHome()"
       title="Configurar módulos"
       aria-label="Configurar módulos"
-    >✏️</button>
+    >Configurar módulos</button>
   `;
 }
 
@@ -1367,36 +1547,53 @@ function renderModalConfigurarModulosHome() {
   `;
 }
 
+function contarAlteracoesModulosHome() {
+  return obterAlteracoesModulosHome().length
+    + obterAlteracoesPermissoesPerfilModulos().reduce((total, item) => total + item.alteracoes.length, 0);
+}
+
+function textoAlteracoesModulosHome(total) {
+  return total === 1 ? '1 alteração não salva' : `${total} alterações não salvas`;
+}
+
+function moduloHomeFoiAlterado(id) {
+  const antes = state.modulosHome.original?.[id];
+  const depois = state.modulosHome.draft?.[id];
+  return Boolean(antes && depois) && (antes.status !== depois.status || antes.exibir_home !== depois.exibir_home);
+}
+
+function descartarAlteracoesModulosHome() {
+  if (state.modulosHome.saving) return;
+  state.modulosHome.draft = { ...state.modulosHome.original };
+  state.modulosHome.profilePermissionDrafts = Object.fromEntries(
+    Object.entries(state.modulosHome.profilePermissionOriginals || {}).map(([perfilId, permissoes]) => [perfilId, { ...permissoes }])
+  );
+  atualizarModalConfigurarModulosHome();
+}
+
 function renderConteudoPaginaConfiguracaoModulosHome() {
-  const resumo = obterResumoVisibilidadeModulosHome();
-  const ativos = [
-    ...(state.modulosHome.modules || []),
-    ...(state.modulosHome.submodules || []).map(item => ({ id: item.key }))
-  ].filter(item => obterStatusModuloHomeDraft(item.id) === 'ativo').length;
+  const alteracoes = contarAlteracoesModulosHome();
+  const erro = state.modulosHome.message.includes('Erro') || state.modulosHome.message.includes('Não foi');
 
   return `
-    <section class="admin-panel home-modules-page" data-home-modules-page-root>
-      <div class="admin-panel-header home-modules-page-header">
+    <section class="home-modules-page" data-home-modules-page-root>
+      <header class="home-modules-page-header">
         <div>
-          <h2>Configurar módulos</h2>
-          <p>Defina status, presença na Home e acesso por perfil em um único lugar.</p>
+          <h1 class="hub-ds-title">Configurar módulos</h1>
+          <p class="hub-ds-muted">Habilite os módulos. <strong>Na Home (padrão)</strong> vale até o usuário personalizar a própria Home.</p>
         </div>
-        <div class="home-modules-page-summary" aria-label="Resumo dos módulos">
-          <span><strong>${ativos}</strong> ativos</span>
-          <span><strong>${resumo.visiveis}</strong> visíveis</span>
+        <div class="home-modules-page-summary">
+          <button class="hub-ds-button hub-ds-button--sm" type="button" onclick="voltarDaPaginaConfiguracaoModulosHome()" ${state.modulosHome.saving ? 'disabled' : ''}><i data-lucide="chevron-left" aria-hidden="true"></i> Voltar</button>
         </div>
-      </div>
-      ${state.modulosHome.message ? `<p class="admin-message ${state.modulosHome.message.includes('Erro') || state.modulosHome.message.includes('Não foi') ? 'error' : ''}" role="status">${escapeHtml(state.modulosHome.message)}</p>` : ''}
+      </header>
+      ${state.modulosHome.message ? `<p class="hub-ds-message ${erro ? 'hub-ds-error' : ''}" role="status">${escapeHtml(state.modulosHome.message)}</p>` : ''}
       <div class="home-modules-page-body">
         ${state.modulosHome.loading ? renderHubLoading('Carregando módulos...') : renderConteudoModalConfigurarModulosHome()}
       </div>
-      <footer class="home-modules-page-actions">
-        <div class="home-modules-footer-actions">
-          <button class="secondary-btn" type="button" data-home-modules-cancel ${!verificarAlteracoesModulosHome() ? 'hidden' : ''} onclick="voltarDaPaginaConfiguracaoModulosHome()" ${state.modulosHome.saving ? 'disabled' : ''}>Cancelar</button>
-          <button class="save-btn" type="button" onclick="salvarConfigModulosHome()" ${state.modulosHome.saving || !verificarAlteracoesModulosHome() ? 'disabled' : ''}>
-            ${state.modulosHome.saving ? 'Salvando...' : 'Salvar'}
-          </button>
-        </div>
+      <footer class="home-modules-page-actions home-modules-footer-actions" data-home-modules-savebar ${alteracoes ? '' : 'hidden'}>
+        <strong data-home-modules-count role="status">${textoAlteracoesModulosHome(alteracoes)}</strong>
+        <button class="hub-ds-button" type="button" onclick="descartarAlteracoesModulosHome()" ${state.modulosHome.saving ? 'disabled' : ''}>Descartar</button>
+        <button class="hub-ds-button hub-ds-button--primary" type="button" data-home-modules-save onclick="salvarConfigModulosHome()" ${state.modulosHome.saving || !alteracoes ? 'disabled' : ''}>${state.modulosHome.saving ? 'Salvando...' : 'Salvar alterações'}</button>
       </footer>
     </section>
   `;
@@ -1411,43 +1608,33 @@ function renderPaginaConfiguracaoModulosHome() {
   });
 }
 
+function obterVistaModulosHome() {
+  return pode('admin.permissoes', 'view') && state.modulosHome.vista === 'acesso' ? 'acesso' : 'situacao';
+}
+
+function renderAbaModulosHome(grupo, valor, label, ativo, acao) {
+  return `<button class="hm-tab" type="button" data-home-module-focus="${grupo}-${valor}" onclick="${acao}('${valor}')" aria-pressed="${ativo}">${escapeHtml(label)}</button>`;
+}
+
 function renderConteudoModalConfigurarModulosHome() {
-  const resumo = obterResumoVisibilidadeModulosHome();
-  const permiteVerPermissoesPerfil = pode('admin.permissoes', 'view');
+  const vista = obterVistaModulosHome();
   return `
     <div class="home-modules-modal-content">
       <div class="home-modules-toolbar">
+        ${pode('admin.permissoes', 'view') ? `
+          <div class="hm-tabs" role="group" aria-label="O que configurar">
+            ${renderAbaModulosHome('vista', 'situacao', 'Situação', vista === 'situacao', 'alterarVistaModulosHome')}
+            ${renderAbaModulosHome('vista', 'acesso', 'Acesso por perfil', vista === 'acesso', 'alterarVistaModulosHome')}
+          </div>` : ''}
+        ${vista === 'acesso' ? renderSeletorPerfilModulosHome() : ''}
         <label class="home-modules-search">
           <i data-lucide="search" aria-hidden="true"></i>
           <input type="search" data-home-modules-search data-home-module-focus="search" value="${escapeAttr(state.modulosHome.busca || '')}" placeholder="Buscar módulo..." aria-label="Buscar módulo ou submódulo" oninput="alterarBuscaModuloHome(this.value)">
         </label>
-        <div class="home-modules-filters" role="group" aria-label="Filtrar por visibilidade">
-          ${renderFiltroModulosHome('todos', 'Todos', resumo.total)}
-          ${renderFiltroModulosHome('visiveis', 'Visíveis', resumo.visiveis)}
-          ${renderFiltroModulosHome('ocultos', 'Ocultos', resumo.ocultos)}
-        </div>
-        <label class="home-modules-area-select-label">
-          <span>Área</span>
-          <select class="home-modules-area-select" data-home-module-focus="area-select" aria-label="Filtrar por área" onchange="alterarAreaModuloHome(this.value)">
-            <option value="todas" ${state.modulosHome.area === 'todas' ? 'selected' : ''}>Todas as áreas</option>
-            ${AREAS_MODULOS_HOME.map(area => `<option value="${area.id}" ${state.modulosHome.area === area.id ? 'selected' : ''}>${escapeHtml(area.label)}</option>`).join('')}
-          </select>
-        </label>
-        ${permiteVerPermissoesPerfil ? renderSeletorPerfilModulosHome() : ''}
+        ${vista === 'situacao' ? renderAcoesLoteModulosHome() : ''}
       </div>
       <div class="home-modules-modal-table-wrap">
         ${renderListaModulosHomeModal()}
-      </div>
-    </div>
-  `;
-}
-
-function renderResumoListaModulosHome() {
-  return `
-    <div class="home-modules-list-heading">
-      <div class="home-modules-availability-legend" aria-label="Legenda de status">
-        <span><i class="is-available" aria-hidden="true"></i>Disponível</span>
-        <span><i class="is-unavailable" aria-hidden="true"></i>Indisponível</span>
       </div>
     </div>
   `;
@@ -1482,46 +1669,6 @@ const HOME_SUBMODULE_PARENT_LABELS = {
   'operacoes-corretora': 'Operações > Corretora'
 };
 
-function renderFiltroModulosHome(filtro, label, total) {
-  const ativo = state.modulosHome.filtro === filtro;
-  const classes = [
-    'filter-btn',
-    filtro === 'visiveis' ? 'filter-status-ativo' : '',
-    filtro === 'ocultos' ? 'filter-status-bloqueados-inativos' : '',
-    ativo ? 'active' : ''
-  ].filter(Boolean).join(' ');
-
-  return `
-    <button class="${classes}" type="button" data-home-module-filter="${filtro}" data-home-module-focus="filter-${filtro}" onclick="selecionarFiltroModulosHome('${filtro}')" aria-pressed="${ativo ? 'true' : 'false'}">
-      ${escapeHtml(label)} <span>${escapeHtml(String(total))}</span>
-    </button>
-  `;
-}
-
-function obterResumoVisibilidadeModulosHome() {
-  const itens = [
-    ...(state.modulosHome.modules || []),
-    ...(state.modulosHome.submodules || []).map(item => ({ id: item.key }))
-  ];
-
-  return itens.reduce((acc, item) => {
-    const visivel = obterVisibilidadeModuloHomeDraft(item.id);
-    acc.total += 1;
-
-    if (visivel) {
-      acc.visiveis += 1;
-    } else {
-      acc.ocultos += 1;
-    }
-
-    return acc;
-  }, {
-    total: 0,
-    visiveis: 0,
-    ocultos: 0
-  });
-}
-
 function obterModuloHomeDraft(id) {
   const draft = state.modulosHome.draft || {};
 
@@ -1533,26 +1680,6 @@ function obterModuloHomeDraft(id) {
     exibir_home: true,
     status: 'ativo'
   };
-}
-
-function obterVisibilidadeModuloHomeDraft(id) {
-  const item = obterModuloHomeDraft(id);
-  if (item.status === 'inativo' || item.exibir_home === false) return false;
-
-  const submodulo = (state.modulosHome.submodules || []).find(registro => registro.key === id);
-  if (!submodulo) return true;
-
-  const moduloPai = (state.modulosHome.modules || []).find(modulo => modulo.slug === submodulo.parent);
-  if (moduloPai && (obterStatusModuloHomeDraft(moduloPai.id) === 'inativo'
-    || obterModuloHomeDraft(moduloPai.id).exibir_home === false)) return false;
-
-  if (submodulo.group) {
-    const grupo = (state.modulosHome.submodules || []).find(registro => registro.key === submodulo.group);
-    if (grupo && (obterStatusModuloHomeDraft(grupo.key) === 'inativo'
-      || obterModuloHomeDraft(grupo.key).exibir_home === false)) return false;
-  }
-
-  return true;
 }
 
 function obterStatusModuloHomeDraft(id) {
@@ -1606,119 +1733,43 @@ function mapearPermissoesVisibilidadePerfilModulo(permissoes = [], perfilId = ''
 
 function renderListaModulosHomeModal() {
   const query = normalizarTextoBuscaModuloHome(state.modulosHome.busca || '');
-  const areaSelecionada = state.modulosHome.area || 'todas';
-  const grupos = AREAS_MODULOS_HOME
-    .filter(area => areaSelecionada === 'todas' || area.id === areaSelecionada)
-    .map(area => ({
-      ...area,
-      modulos: (state.modulosHome.modules || []).filter(modulo => area.slugs.includes(modulo.slug))
+  const submodulosDe = (parent, correspondePai) => (state.modulosHome.submodules || [])
+    .filter(item => item.parent === parent)
+    .filter(item => correspondePai || correspondeBuscaModuloHome(item.label, query));
+
+  // As áreas definem só a ordem; a tela é uma lista única.
+  const linhas = AREAS_MODULOS_HOME.flatMap(area => (state.modulosHome.modules || [])
+    .filter(modulo => area.slugs.includes(modulo.slug))
+    .map(modulo => {
+      const nome = modulo.nome || modulo.slug;
+      const corresponde = correspondeBuscaModuloHome(nome, query);
+      const submodulos = submodulosDe(modulo.slug, corresponde);
+      if (!corresponde && !submodulos.length) return '';
+      return renderLinhaModuloHomeModal({ ...modulo, contexto: !corresponde }) + renderSubmodulosModal(modulo, submodulos);
+    })
+    .concat((area.virtualParents || []).map(parent => {
+      const nome = HOME_SUBMODULE_PARENT_LABELS[parent] || parent;
+      return renderSubmodulosModal({ id: null, slug: parent, nome }, submodulosDe(parent, correspondeBuscaModuloHome(nome, query)));
     }))
-    .map(area => ({
-      ...area,
-      linhas: area.modulos.map(modulo => {
-        const correspondeModulo = correspondeBuscaModuloHome(modulo.nome || modulo.slug, query);
-        const submodulos = (state.modulosHome.submodules || [])
-          .filter(item => item.parent === modulo.slug)
-          .filter(item => passaFiltroVisibilidadeModuloHome(item.key))
-          .filter(item => !query || correspondeModulo || correspondeBuscaModuloHome(item.label, query));
-        const moduloVisivelNoFiltro = passaFiltroVisibilidadeModuloHome(modulo.id);
-        const moduloCorresponde = !query || correspondeModulo || submodulos.length > 0;
-
-        if (!moduloCorresponde || (!moduloVisivelNoFiltro && !submodulos.length)) return null;
-
-        return {
-          modulo,
-          submodulos,
-          moduloContextual: !moduloVisivelNoFiltro || (query && !correspondeModulo)
-        };
-      }).filter(Boolean).concat((area.virtualParents || []).map(parent => {
-        const label = HOME_SUBMODULE_PARENT_LABELS[parent] || parent;
-        const correspondePai = correspondeBuscaModuloHome(label, query);
-        const submodulos = (state.modulosHome.submodules || [])
-          .filter(item => item.parent === parent)
-          .filter(item => passaFiltroVisibilidadeModuloHome(item.key))
-          .filter(item => !query || correspondePai || correspondeBuscaModuloHome(item.label, query));
-
-        if (!submodulos.length) return null;
-        return {
-          modulo: { id: null, slug: parent, nome: label, virtual: true },
-          submodulos,
-          moduloContextual: false
-        };
-      }).filter(Boolean))
-    }))
-    .filter(area => area.linhas.length);
-
-  if (!grupos.length) {
-    return `<div class="home-modules-list">${renderResumoListaModulosHome()}<p class="home-modules-empty">${query ? 'Nenhum item encontrado.' : 'Nenhum módulo encontrado para este filtro.'}</p></div>`;
-  }
+  ).join('');
 
   return `
     <div class="home-modules-list">
-      ${renderResumoListaModulosHome()}
-      <div class="home-modules-area-grid">
-      ${grupos.map(area => {
-        const quantidade = area.linhas.reduce((total, linha) => total + (linha.modulo.virtual ? 0 : 1) + linha.submodulos.length, 0);
-        const unidadeQuantidade = area.virtualParents?.length
-          ? (quantidade === 1 ? 'item' : 'itens')
-          : (quantidade === 1 ? 'módulo' : 'módulos');
-        const recolhido = state.modulosHome.gruposRecolhidos?.[area.id] === true;
-        const idConteudo = `home-modules-area-${area.id}`;
-        const mostraPerfil = pode('admin.permissoes', 'view');
-        return `
-          <section class="home-modules-area-card${recolhido ? ' is-collapsed' : ''}" data-home-module-area="${area.id}" data-home-module-area-items="${area.virtualParents?.length ? 'true' : 'false'}">
-            <header class="home-modules-area-card-header${mostraPerfil ? ' has-profile-column' : ''}">
-              <div class="home-modules-area-title">
-                <strong>${escapeHtml(area.label)}</strong>
-                <span class="home-modules-area-count">${quantidade} ${unidadeQuantidade}</span>
-              </div>
-              ${renderAcoesLoteAreaModulosHome(area)}
-              ${renderCabecalhoListaModulosHome(mostraPerfil)}
-              <button class="home-modules-collapse-button" type="button" data-home-module-focus="area-${area.id}" onclick="alternarGrupoModulosHome('${area.id}')" aria-expanded="${!recolhido}" aria-controls="${idConteudo}" aria-label="${recolhido ? 'Expandir' : 'Recolher'} área ${escapeAttr(area.label)}">
-                <i data-lucide="chevron-${recolhido ? 'down' : 'up'}" aria-hidden="true"></i>
-              </button>
-            </header>
-            <div class="home-modules-area-card-body" id="${idConteudo}" ${recolhido ? 'hidden' : ''}>
-              ${area.linhas.map(({ modulo, submodulos, moduloContextual }) => `
-                <div class="home-modules-parent-group">
-                  ${modulo.virtual ? '' : renderLinhaModuloHomeModal({ ...modulo, contexto: Boolean(moduloContextual) })}
-                  ${renderSubmodulosModal(modulo, submodulos)}
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-      }).join('')}
+      ${linhas ? `<div class="hm-lista">${linhas}</div>` : '<p class="home-modules-empty">Nenhum item encontrado.</p>'}
+    </div>
+  `;
+}
+
+function renderAcoesLoteModulosHome() {
+  return `
+    <details class="hm-menu" onfocusout="if (!this.contains(event.relatedTarget)) this.open = false">
+      <summary data-home-module-focus="bulk">Ações em lote</summary>
+      <div onmousedown="event.preventDefault()">
+        <button type="button" onclick="aplicarAcaoLoteModulosHome(true)" ${state.modulosHome.saving ? 'disabled' : ''}>Habilitar tudo</button>
+        <button type="button" onclick="aplicarAcaoLoteModulosHome(false)" ${state.modulosHome.saving ? 'disabled' : ''}>Desabilitar tudo</button>
+        <small>Vale para todos os itens, inclusive fora da busca. Módulos protegidos continuam habilitados.</small>
       </div>
-    </div>
-  `;
-}
-
-function renderAcoesLoteAreaModulosHome(area) {
-  const title = `Aplica ao grupo inteiro ${area.label}, inclusive itens ocultos pelos filtros atuais.`;
-  const possuiModuloProtegido = (state.modulosHome.modules || []).some(modulo =>
-    area.slugs.includes(modulo.slug) && modulo.bloqueavel === false
-  );
-  const titleInativar = possuiModuloProtegido
-    ? `Inativar todos. ${title} Módulos protegidos permanecem ativos.`
-    : `Inativar todos. ${title}`;
-  return `
-    <div class="home-modules-area-bulk-actions" role="group" aria-label="Ações em lote para ${escapeAttr(area.label)}">
-      <button class="is-activate" type="button" data-home-module-focus="bulk-${area.id}-ativar" onclick="aplicarAcaoLoteAreaModulosHome('${area.id}', 'ativar')" title="Ativar todos. ${escapeAttr(title)}" aria-label="Ativar todos" ${state.modulosHome.saving ? 'disabled' : ''}><i data-lucide="check-circle-2" aria-hidden="true"></i></button>
-      <button class="is-deactivate" type="button" data-home-module-focus="bulk-${area.id}-inativar" onclick="aplicarAcaoLoteAreaModulosHome('${area.id}', 'inativar')" title="${escapeAttr(titleInativar)}" aria-label="Inativar todos" ${state.modulosHome.saving ? 'disabled' : ''}><i data-lucide="circle-x" aria-hidden="true"></i></button>
-      <button class="is-show" type="button" data-home-module-focus="bulk-${area.id}-exibir" onclick="aplicarAcaoLoteAreaModulosHome('${area.id}', 'exibir')" title="Exibir todos. ${escapeAttr(title)}" aria-label="Exibir todos" ${state.modulosHome.saving ? 'disabled' : ''}><i data-lucide="eye" aria-hidden="true"></i></button>
-      <button class="is-hide" type="button" data-home-module-focus="bulk-${area.id}-ocultar" onclick="aplicarAcaoLoteAreaModulosHome('${area.id}', 'ocultar')" title="Ocultar todos. ${escapeAttr(title)}" aria-label="Ocultar todos" ${state.modulosHome.saving ? 'disabled' : ''}><i data-lucide="eye-off" aria-hidden="true"></i></button>
-    </div>
-  `;
-}
-
-function renderCabecalhoListaModulosHome(mostraPerfil) {
-  return `
-    <div class="home-modules-list-header home-modules-modal-grid${mostraPerfil ? ' has-profile-column' : ''}" aria-hidden="true">
-      <span>Status</span>
-      <span>Na Home</span>
-      ${mostraPerfil ? '<span>Acesso</span>' : ''}
-    </div>
+    </details>
   `;
 }
 
@@ -1781,133 +1832,29 @@ function atualizarModalConfigurarModulosHome({ preservarBusca = false } = {}) {
   }
 }
 
-function atualizarControlesModalModulosHome() {
-  const raiz = document.querySelector('[data-home-modules-modal-root], [data-home-modules-page-root]');
-  if (!raiz) return;
-
-  const resumo = obterResumoVisibilidadeModulosHome();
-  const contagens = { todos: resumo.total, visiveis: resumo.visiveis, ocultos: resumo.ocultos };
-  raiz.querySelectorAll('[data-home-module-filter]').forEach(botao => {
-    const total = botao.querySelector('span');
-    if (total) total.textContent = String(contagens[botao.dataset.homeModuleFilter] ?? 0);
-  });
-
-  raiz.querySelectorAll('[data-home-module-area]').forEach(area => {
-    const quantidade = [...area.querySelectorAll('[data-home-module-row]')]
-      .filter(linha => !linha.hidden).length;
-    const unidade = area.dataset.homeModuleAreaItems === 'true'
-      ? (quantidade === 1 ? 'item' : 'itens')
-      : (quantidade === 1 ? 'módulo' : 'módulos');
-    const contador = area.querySelector('.home-modules-area-count');
-    if (contador) contador.textContent = `${quantidade} ${unidade}`;
-  });
-
-  const salvar = raiz.querySelector('.home-modules-footer-actions .save-btn');
-  if (salvar) {
-    const alterado = verificarAlteracoesModulosHome();
-    salvar.disabled = state.modulosHome.saving || !alterado;
-    salvar.textContent = state.modulosHome.saving ? 'Salvando...' : 'Salvar';
-    raiz.querySelectorAll('[data-home-modules-cancel]').forEach(botao => {
-      botao.hidden = !alterado;
-      botao.disabled = state.modulosHome.saving;
-    });
-  }
+function aplicarStatusAoDraft(draft, id, habilitar) {
+  const atual = obterModuloHomeDraft(id);
+  draft[id] = {
+    ...atual,
+    status: habilitar ? 'ativo' : 'inativo',
+    exibir_home: habilitar && atual.exibir_home !== false
+  };
 }
 
-function atualizarLinhasVisibilidadeModalModulosHome() {
-  const raiz = document.querySelector('[data-home-modules-modal-root], [data-home-modules-page-root]');
-  if (!raiz) return;
-
-  raiz.querySelectorAll('[data-home-module-row]').forEach(linha => {
-    const id = linha.dataset.homeModuleRow;
-    const status = obterStatusModuloHomeDraft(id);
-    const visivel = obterVisibilidadeModuloHomeDraft(id);
-    const submodulo = (state.modulosHome.submodules || []).find(item => item.key === id);
-    const moduloPai = submodulo
-      ? (state.modulosHome.modules || []).find(item => item.slug === submodulo.parent)
-      : null;
-    const grupo = submodulo?.group
-      ? (state.modulosHome.submodules || []).find(item => item.key === submodulo.group)
-      : null;
-    const paiInativo = moduloPai && obterStatusModuloHomeDraft(moduloPai.id) === 'inativo';
-    const grupoInativo = grupo && obterStatusModuloHomeDraft(grupo.key) === 'inativo';
-    const statusInput = linha.querySelector('.home-modules-status-toggle input[type="checkbox"]');
-    const statusLabel = statusInput?.closest('.home-modules-status-toggle');
-    const moduloStatus = (state.modulosHome.modules || []).find(item => item.id === id);
-    const protegido = !submodulo && !moduloStatus?.bloqueavel && status === 'ativo';
-    const nome = linha.querySelector('.home-modules-item-name strong')?.textContent || 'módulo';
-    const checkbox = linha.querySelector('.home-modules-visibility-action input[type="checkbox"]');
-
-    if (statusInput) {
-      statusInput.checked = status !== 'inativo';
-      statusInput.disabled = state.modulosHome.saving || Boolean(paiInativo) || protegido;
-      statusInput.setAttribute('aria-label', protegido
-        ? 'Status Ativo, módulo protegido'
-        : `${status === 'inativo' ? 'Ativar' : 'Inativar'} ${nome}`);
-      statusLabel?.classList.toggle('is-disabled', statusInput.disabled);
-      const rotuloStatus = statusLabel?.querySelector('.home-modules-visibility-label');
-      if (rotuloStatus) rotuloStatus.textContent = status === 'inativo' ? 'Inativo' : 'Ativo';
-    }
-    if (checkbox) {
-      checkbox.checked = visivel;
-      checkbox.disabled = status === 'inativo' || state.modulosHome.saving || Boolean(paiInativo || grupoInativo);
-      checkbox.setAttribute('aria-label', `${visivel ? 'Ocultar' : 'Exibir'} ${nome} na Home`);
-      checkbox.closest('.home-modules-visibility')?.classList.toggle('is-disabled', checkbox.disabled);
-      const rotulo = checkbox.closest('.home-modules-visibility-action')?.querySelector('.home-modules-visibility-label');
-      if (rotulo) rotulo.textContent = visivel ? 'Visível' : 'Oculto';
-    }
-
-    linha.hidden = !passaFiltroVisibilidadeModuloHome(id);
-  });
-
-  atualizarControlesModalModulosHome();
-}
-
-function aplicarAcaoLoteAreaModulosHome(areaId, acao) {
+function aplicarAcaoLoteModulosHome(habilitar) {
   if (state.modulosHome.saving) return;
-  const area = AREAS_MODULOS_HOME.find(item => item.id === areaId);
-  if (!area) return;
-
-  const modulos = (state.modulosHome.modules || []).filter(modulo => area.slugs.includes(modulo.slug));
-  const modulosPorSlug = new Map(modulos.map(modulo => [modulo.slug, modulo]));
-  const submodulos = (state.modulosHome.submodules || []).filter(item =>
-    area.slugs.includes(item.parent) || area.virtualParents?.includes(item.parent)
-  );
+  const slugs = new Set(AREAS_MODULOS_HOME.flatMap(area => area.slugs));
+  const pais = new Set(AREAS_MODULOS_HOME.flatMap(area => [...area.slugs, ...(area.virtualParents || [])]));
   const draft = { ...(state.modulosHome.draft || {}) };
 
-  for (const modulo of modulos) {
-    const atual = obterModuloHomeDraft(modulo.id);
-    if (acao === 'ativar') {
-      draft[modulo.id] = { ...atual, status: 'ativo' };
-    } else if (acao === 'inativar' && modulo.bloqueavel !== false) {
-      draft[modulo.id] = { ...atual, status: 'inativo', exibir_home: false };
-    } else if (acao === 'exibir' && obterStatusModuloHomeDraft(modulo.id) === 'ativo') {
-      draft[modulo.id] = { ...atual, exibir_home: true };
-    } else if (acao === 'ocultar') {
-      draft[modulo.id] = { ...atual, exibir_home: false };
-    }
+  for (const modulo of state.modulosHome.modules || []) {
+    if (!slugs.has(modulo.slug)) continue;
+    if (!habilitar && modulo.bloqueavel === false) continue;
+    aplicarStatusAoDraft(draft, modulo.id, habilitar);
   }
 
-  for (const submodulo of submodulos) {
-    const atual = obterModuloHomeDraft(submodulo.key);
-    const pai = modulosPorSlug.get(submodulo.parent);
-    const paiAtivo = !pai || obterStatusModuloHomeDraft(pai.id) === 'ativo';
-    const grupo = submodulo.group
-      ? submodulos.find(item => item.key === submodulo.group)
-      : null;
-    const grupoAtivo = !grupo || obterStatusModuloHomeDraft(grupo.key) === 'ativo';
-
-    if (acao === 'ativar') {
-      draft[submodulo.key] = { ...atual, status: 'ativo' };
-    } else if (acao === 'inativar') {
-      draft[submodulo.key] = { ...atual, status: 'inativo', exibir_home: false };
-    } else if (acao === 'exibir'
-      && obterStatusModuloHomeDraft(submodulo.key) === 'ativo'
-      && paiAtivo && grupoAtivo) {
-      draft[submodulo.key] = { ...atual, exibir_home: true };
-    } else if (acao === 'ocultar') {
-      draft[submodulo.key] = { ...atual, exibir_home: false };
-    }
+  for (const submodulo of state.modulosHome.submodules || []) {
+    if (pais.has(submodulo.parent)) aplicarStatusAoDraft(draft, submodulo.key, habilitar);
   }
 
   state.modulosHome.draft = draft;
@@ -1922,14 +1869,7 @@ function correspondeBuscaModuloHome(valor, query) {
   return !query || normalizarTextoBuscaModuloHome(valor).includes(query);
 }
 
-function passaFiltroVisibilidadeModuloHome(id) {
-  const filtro = state.modulosHome.filtro || 'todos';
-  const visivel = obterVisibilidadeModuloHomeDraft(id);
-  return filtro === 'todos' || (filtro === 'visiveis' ? visivel : !visivel);
-}
-
 const HOME_SUBMODULE_ICONS = {
-  'painel_ar.inicio': 'house',
   'painel_ar.gerar_links': 'link-2',
   'painel_ar.crm_2': 'contact',
   'painel_ar.crm2.cadastro_pf': 'user-round',
@@ -1941,7 +1881,6 @@ const HOME_SUBMODULE_ICONS = {
   'painel_ar.crm2.automacoes': 'workflow',
   'painel_ar.produtos': 'package',
   'painel_ar.validacoes': 'badge-check',
-  'painel_ar.historico': 'history',
   'painel_ar.crm': 'users-round',
   'central_senhas.acessos': 'key-round',
   'central_senhas.links': 'link-2',
@@ -1992,92 +1931,92 @@ const HOME_SUBMODULE_ICONS = {
 };
 
 function renderSubmodulosModal(modulo, submodules = []) {
-  if (!submodules.length) return '';
-
-  const existingKeys = new Set(submodules.map(item => item.key));
-  let previousGroup = '';
+  const paiNome = modulo.nome || modulo.slug;
   return submodules.map(item => {
-    const syntheticGroup = item.group && !existingKeys.has(item.group) ? HOME_SUBMODULE_GROUPS[item.group] : null;
-    const heading = syntheticGroup && previousGroup !== item.group
-      ? `<div class="home-modules-modal-group-heading">${escapeHtml(syntheticGroup.label)}</div>`
-      : '';
-    previousGroup = syntheticGroup ? item.group : '';
-    return `${heading}${renderLinhaModuloHomeModal({
+    const grupo = item.group
+      ? (HOME_SUBMODULES.find(outro => outro.key === item.group) || HOME_SUBMODULE_GROUPS[item.group])
+      : null;
+    return renderLinhaModuloHomeModal({
       id: item.key,
       nome: item.label,
+      origem: grupo ? `${paiNome} · ${grupo.label}` : paiNome,
       status: item.status,
       exibir_home: item.exibir_home,
       isSubmodule: true,
-      nested: Boolean(item.group && existingKeys.has(item.group)),
       permissionKey: item.permissionKey,
       parentInactive: obterStatusModuloHomeDraft(modulo.id) === 'inativo',
-      groupInactive: Boolean(item.group && (state.modulosHome.submodules || []).some(grupo => grupo.key === item.group && obterStatusModuloHomeDraft(grupo.key) === 'inativo'))
-    })}`;
+      groupInactive: Boolean(item.group && (state.modulosHome.submodules || []).some(outro => outro.key === item.group && obterStatusModuloHomeDraft(outro.key) === 'inativo'))
+    });
   }).join('');
 }
 
 function renderLinhaModuloHomeModal(modulo) {
   const id = escapeAttr(modulo.id || '');
-  const status = obterStatusModuloHomeDraft(modulo.id);
-  const visivel = obterVisibilidadeModuloHomeDraft(modulo.id);
-  const toggleDisabled = status === 'inativo' || state.modulosHome.saving || Boolean(modulo.parentInactive || modulo.groupInactive);
-  const protegido = !modulo.isSubmodule && !modulo.bloqueavel && status === 'ativo';
-  const statusDisabled = state.modulosHome.saving || Boolean(modulo.parentInactive) || protegido;
   const nome = modulo.nome || modulo.label || modulo.slug || 'Módulo';
-  const permissionKey = modulo.permissionKey || '';
-  const mostraPerfil = pode('admin.permissoes', 'view');
-  const perfilSelecionado = (state.modulosHome.profiles || []).find(perfil => perfil.id === state.modulosHome.selectedProfileId);
-  const permiteEditarPermissao = pode('admin.permissoes', 'update');
-  const acessoPermitido = obterPermissaoPerfilModuloDraft(permissionKey);
-  const nomePerfil = perfilSelecionado?.nome || perfilSelecionado?.slug || 'perfil selecionado';
   const icone = modulo.isSubmodule ? (HOME_SUBMODULE_ICONS[id] || 'file') : 'layout-grid';
-  const perfilLabel = permissionKey
-    ? `${acessoPermitido ? 'Remover' : 'Conceder'} acesso a ${nome} para o perfil selecionado. Esta permissão também pode controlar outros atalhos associados ao mesmo recurso.`
-    : `Não há permissão cadastrada para ${nome}.`;
+  const vista = obterVistaModulosHome();
+  const { controle, aviso } = vista === 'acesso'
+    ? renderAcessoLinhaModuloHome(modulo, nome)
+    : renderSituacaoLinhaModuloHome(modulo, nome);
+  const alterado = vista === 'situacao' && moduloHomeFoiAlterado(modulo.id);
 
   return `
-    <article class="home-modules-modal-row home-modules-modal-grid${mostraPerfil ? ' has-profile-column' : ''}${modulo.isSubmodule ? ' is-submodule' : ' is-module'}${modulo.nested ? ' is-nested' : ''}${modulo.contexto ? ' is-context' : ''}" data-home-module-row="${id}">
-      <div class="home-modules-item-name${modulo.isSubmodule ? ' home-submodule-identity' : ''}">
-        <span class="home-modules-item-icon"><i data-lucide="${icone}" aria-hidden="true"></i></span>
-        <strong>${escapeHtml(nome)}</strong>
+    <article class="hm-row${modulo.isSubmodule ? ' is-submodule' : ''}${modulo.contexto ? ' is-context' : ''}${alterado ? ' is-alterado' : ''}" data-home-module-row="${id}">
+      <div class="hm-name">
+        <i data-lucide="${icone}" aria-hidden="true"></i>
+        <span>${escapeHtml(nome)}</span>
+        ${modulo.origem ? `<small>${escapeHtml(modulo.origem)}</small>` : ''}
+        ${aviso ? `<small>${escapeHtml(aviso)}</small>` : ''}
       </div>
-      <div class="home-modules-row-setting">
-        <span id="home-module-status-label-${id}" class="home-modules-setting-label">Status</span>
-        <div class="home-modules-modal-action home-modules-status-action">
-          <label class="home-modules-visibility home-modules-status-toggle${statusDisabled ? ' is-disabled' : ''}">
-            <input type="checkbox" data-home-module-focus="status-${id}" ${status !== 'inativo' ? 'checked' : ''} onchange="alterarStatusModuloHome('${id}', this.checked ? 'ativo' : 'inativo')" aria-label="${protegido ? 'Status Ativo, módulo protegido' : `${status === 'inativo' ? 'Ativar' : 'Inativar'} ${escapeAttr(nome)}`}" ${statusDisabled ? 'disabled' : ''}>
-            <span class="home-modules-switch" aria-hidden="true"></span>
-            <span class="home-modules-visibility-label">${status === 'inativo' ? 'Inativo' : 'Ativo'}</span>
-            ${protegido ? '<small class="home-modules-status-protected">Protegido</small>' : ''}
-          </label>
-        </div>
-      </div>
-      <div class="home-modules-row-setting">
-        <span class="home-modules-setting-label">Na Home</span>
-        <div class="home-modules-modal-action home-modules-visibility-action">
-          <label class="home-modules-visibility${toggleDisabled ? ' is-disabled' : ''}">
-            <input type="checkbox" data-home-module-focus="visibility-${id}" ${visivel ? 'checked' : ''} onchange="alterarVisibilidadeModuloHome('${id}', this.checked)" aria-label="${visivel ? 'Ocultar' : 'Exibir'} ${escapeAttr(nome)} na Home" ${toggleDisabled ? 'disabled' : ''}>
-            <span class="home-modules-switch" aria-hidden="true"></span>
-            <span class="home-modules-visibility-label">${visivel ? 'Visível' : 'Oculto'}</span>
-          </label>
-        </div>
-      </div>
-      ${mostraPerfil ? `
-        <div class="home-modules-row-setting">
-          <span class="home-modules-setting-label">Acesso${perfilSelecionado ? `: ${escapeHtml(nomePerfil)}` : ''}</span>
-          <div class="home-modules-modal-action home-modules-profile-action">
-            ${permissionKey && perfilSelecionado
-              ? `<label class="home-modules-visibility${!permiteEditarPermissao || state.modulosHome.saving ? ' is-disabled' : ''}">
-                <input type="checkbox" data-home-module-focus="profile-permission-${escapeAttr(permissionKey)}" ${acessoPermitido ? 'checked' : ''} onchange="alterarPermissaoPerfilModulo('${escapeAttr(permissionKey)}', this.checked)" aria-label="${escapeAttr(perfilLabel)}" ${state.modulosHome.saving || !permiteEditarPermissao ? 'disabled' : ''}>
-                <span class="home-modules-switch" aria-hidden="true"></span>
-                <span class="home-modules-visibility-label">${acessoPermitido ? 'Liberado' : 'Bloqueado'}</span>
-              </label>`
-              : `<span class="home-modules-profile-unavailable" title="${escapeAttr(perfilLabel)}">${perfilSelecionado ? 'N/D' : '—'}</span>`}
-          </div>
-        </div>
-      ` : ''}
+      ${controle}
     </article>
   `;
+}
+
+function renderSituacaoLinhaModuloHome(modulo, nome) {
+  const id = escapeAttr(modulo.id || '');
+  const rascunho = obterModuloHomeDraft(modulo.id);
+  const paiDesligado = Boolean(modulo.parentInactive || modulo.groupInactive);
+  const habilitado = rascunho.status !== 'inativo' && !paiDesligado;
+  const protegido = !modulo.isSubmodule && !modulo.bloqueavel && habilitado;
+  const semCartao = ['links-corretora', 'links-ar', 'links-gestao'].includes(modulo.slug);
+  const aviso = modulo.parentInactive ? 'módulo pai desabilitado'
+    : modulo.groupInactive ? 'grupo desabilitado'
+    : protegido ? 'protegido'
+    : semCartao ? 'não vira cartão'
+    : '';
+  const bloqueado = state.modulosHome.saving || paiDesligado;
+
+  return {
+    aviso,
+    controle: `<div class="hm-controles">
+      <label class="hm-switch">
+        <input type="checkbox" role="switch" data-home-module-focus="status-${id}" ${habilitado ? 'checked' : ''} ${bloqueado || protegido ? 'disabled' : ''} onchange="alterarStatusModuloHome('${id}', this.checked)" aria-label="Habilitar ${escapeAttr(nome)}">
+        <span aria-hidden="true"></span>
+        <em>${habilitado ? 'Habilitado' : 'Desabilitado'}</em>
+      </label>
+      <label class="hm-access">
+        <input type="checkbox" data-home-module-focus="home-${id}" ${habilitado && !semCartao && rascunho.exibir_home !== false ? 'checked' : ''} ${bloqueado || !habilitado || semCartao ? 'disabled' : ''} onchange="alterarExibicaoModuloHome('${id}', this.checked)" aria-label="${escapeAttr(nome)} na Home por padrão">
+        <span>Na Home</span>
+      </label>
+    </div>`
+  };
+}
+
+function renderAcessoLinhaModuloHome(modulo, nome) {
+  const permissionKey = modulo.permissionKey || '';
+  if (!permissionKey || !state.modulosHome.selectedProfileId) {
+    return { aviso: permissionKey ? '' : 'sem permissão cadastrada', controle: '<span class="hm-na">—</span>' };
+  }
+
+  const bloqueado = state.modulosHome.saving || !pode('admin.permissoes', 'update');
+  return {
+    aviso: '',
+    controle: `<label class="hm-access" title="Atalhos ligados ao mesmo recurso compartilham o acesso.">
+      <input type="checkbox" data-home-module-focus="profile-permission-${escapeAttr(modulo.id || permissionKey)}" ${obterPermissaoPerfilModuloDraft(permissionKey) ? 'checked' : ''} ${bloqueado ? 'disabled' : ''} onchange="alterarPermissaoPerfilModulo('${escapeAttr(permissionKey)}', this.checked)" aria-label="Acesso a ${escapeAttr(nome)}">
+      <span>Liberado</span>
+    </label>`
+  };
 }
 
 function navegarParaConfiguracaoModulosHome() {
@@ -2110,8 +2049,6 @@ async function abrirPaginaConfiguracaoModulosHome() {
     aberto: false,
     filtro: 'todos',
     busca: '',
-    area: 'todas',
-    gruposRecolhidos: {},
     modules: [],
     submodules: [],
     profiles: [],
@@ -2153,8 +2090,6 @@ function fecharModalConfigurarModulosHome() {
     aberto: false,
     filtro: 'todos',
     busca: '',
-    area: 'todas',
-    gruposRecolhidos: {},
     modules: [],
     submodules: [],
     profiles: [],
@@ -2171,8 +2106,8 @@ function fecharModalConfigurarModulosHome() {
   renderDashboard();
 }
 
-function selecionarFiltroModulosHome(filtro) {
-  state.modulosHome.filtro = filtro;
+function alterarVistaModulosHome(vista) {
+  state.modulosHome.vista = vista;
   atualizarModalConfigurarModulosHome();
 }
 
@@ -2207,54 +2142,21 @@ function alterarBuscaModuloHome(valor = '') {
   atualizarModalConfigurarModulosHome({ preservarBusca: true });
 }
 
-function alterarAreaModuloHome(area) {
-  state.modulosHome.area = area;
+function alterarStatusModuloHome(id, habilitar) {
+  if (state.modulosHome.saving) return;
+  const draft = { ...(state.modulosHome.draft || {}) };
+  aplicarStatusAoDraft(draft, id, habilitar);
+  state.modulosHome.draft = draft;
   atualizarModalConfigurarModulosHome();
 }
 
-function alternarGrupoModulosHome(area) {
-  const gruposRecolhidos = state.modulosHome.gruposRecolhidos || {};
-  state.modulosHome.gruposRecolhidos = {
-    ...gruposRecolhidos,
-    [area]: !gruposRecolhidos[area]
+function alterarExibicaoModuloHome(id, exibir) {
+  if (state.modulosHome.saving) return;
+  state.modulosHome.draft = {
+    ...(state.modulosHome.draft || {}),
+    [id]: { ...obterModuloHomeDraft(id), exibir_home: Boolean(exibir) }
   };
   atualizarModalConfigurarModulosHome();
-}
-
-function alterarVisibilidadeModuloHome(id, exibirHome) {
-  const atual = obterModuloHomeDraft(id);
-
-  state.modulosHome.draft = {
-    ...(state.modulosHome.draft || {}),
-    [id]: {
-      ...atual,
-      exibir_home: Boolean(exibirHome)
-    }
-  };
-  atualizarLinhasVisibilidadeModalModulosHome();
-}
-
-function alterarStatusModuloHome(id, status) {
-  const atual = obterModuloHomeDraft(id);
-  const proximoStatus = status === 'inativo' ? 'inativo' : 'ativo';
-
-  state.modulosHome.draft = {
-    ...(state.modulosHome.draft || {}),
-    [id]: {
-      ...atual,
-      status: proximoStatus,
-      exibir_home: obterExibicaoModuloAposStatus(atual, proximoStatus)
-    }
-  };
-  atualizarLinhasVisibilidadeModalModulosHome();
-}
-
-function obterExibicaoModuloAposStatus(moduloDraft, status) {
-  if (status === 'inativo') {
-    return false;
-  }
-
-  return moduloDraft.exibir_home !== false;
 }
 
 function verificarAlteracoesModulosHome() {
@@ -2442,14 +2344,14 @@ function acionarCardModulo(event, id) {
 }
 
 function obterCaminhoAssetHub(caminhoAsset) {
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const caminhoLimpo = String(caminhoAsset || '').replace(/^\/+/, '');
 
   return base ? `${base}/${caminhoLimpo}` : `/${caminhoLimpo}`;
 }
 
 function obterModuloDaRotaAtual() {
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const pathname = window.location.pathname || '/';
   const rota = base ? pathname.slice(base.length) : pathname;
   const partes = rota
@@ -2469,7 +2371,7 @@ function obterModuloDaRotaAtual() {
 }
 
 function obterPartesDaRotaAtual() {
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const pathname = window.location.pathname || '/';
   const rota = base ? pathname.slice(base.length) : pathname;
 
@@ -2481,7 +2383,7 @@ function obterPartesDaRotaAtual() {
 }
 
 function montarCaminhoHub(idModulo = '') {
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const slug = obterRotaModulo(idModulo);
 
   if (!base) {
@@ -2585,7 +2487,6 @@ function podeAcessarAbaAr(aba) {
     gerar: ['painel_ar.gerar_links', 'view'],
     produtos: ['painel_ar.gerar_links', 'view'],
     validacoes: ['painel_ar.validacoes', 'view'],
-    historico: ['painel_ar.validacoes', 'view'],
     crm: ['painel_ar', 'view'],
     crm2: ['painel_ar', 'view'],
     'crm2-cadastro': ['painel_ar', 'view'],
@@ -2719,16 +2620,19 @@ function renderAniversariantes() {
     return '<p>Nenhum aniversariante nos próximos dias.</p>';
   }
 
-  return state.aniversariantes.map(item => {
-    const diasAte = Number(item.dias_ate);
-    const quando = Number.isFinite(diasAte)
-      ? ` · ${diasAte === 0 ? 'hoje' : `em ${diasAte} dia${diasAte === 1 ? '' : 's'}`}`
-      : '';
+  const vinculos = { rh_dependentes: 'dependente', corretora_socios: 'sócio' };
+  const linhas = state.aniversariantes.map(item => {
+    const diasAte = Number.isFinite(Number(item.dias_ate)) ? Number(item.dias_ate) : null;
+    const quando = diasAte === null ? '' : diasAte === 0 ? 'Hoje' : diasAte === 1 ? 'Amanhã' : `em ${diasAte} dias`;
+    // Destaque: no dia e nos próximos 7 dias.
+    const destaque = diasAte === 0 ? ' is-hoje' : diasAte !== null && diasAte <= 7 ? ' is-proximo' : '';
+    const nome = item.nome || '';
+    const vinculo = vinculos[item.origem] ? ` <small>(${vinculos[item.origem]})</small>` : '';
 
-    return `
-      <p><strong>${escapeHtml(item.nome || '')}</strong>${item.origem === 'rh_dependentes' ? ' <small>(dependente)</small>' : item.origem === 'corretora_socios' ? ' <small>(sócio)</small>' : ''} ${escapeHtml(formatarDataAniversario(item.data))}${escapeHtml(quando)}</p>
-    `;
+    return `<li class="tm-aniv${destaque}"><span class="tm-aniv-data">${escapeHtml(formatarDataAniversario(item.data))}</span><span class="tm-aniv-nome" title="${escapeHtml(nome)}">${escapeHtml(nome)}${vinculo}</span><span class="tm-aniv-quando">${quando}</span></li>`;
   }).join('');
+
+  return `<ul class="tm-aniv-lista">${linhas}</ul>`;
 }
 
 function renderFavoritos() {
@@ -2797,6 +2701,7 @@ function sincronizarPaginaUsuarioAdminPelaRota() {
   const partes = obterRotaRelativaAtualHub().split('#')[0].replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
   if (partes[0] !== 'admin' || partes[1] !== 'cadastros' || partes[2] !== 'usuarios') return false;
 
+  resetarFluxoModalUsuarioAdmin(false);
   state.admin.aba = 'usuarios';
   const sufixo = partes.slice(3);
   if (!sufixo.length) {
@@ -2830,6 +2735,7 @@ function sincronizarPaginaPerfilAdminPelaRota() {
 
   state.admin.aba = 'perfis';
   const sufixo = partes.slice(3);
+  resetarFluxoModalUsuarioAdmin(false);
   if (!sufixo.length) {
     state.admin.modalNovo = '';
     state.admin.editando.perfis = '';
@@ -3658,26 +3564,22 @@ function renderParceirosIndicacaoAdmin() {
   }, { total: 0, ativo: 0, inativo: 0, arquivado: 0 });
 
   return `
-    <section class="admin-panel crm2-pessoas-page crm2-cadastro-directory-page crm2-parceiros-directory-page">
+    <section class="crm2-parceiros-directory-page hub-vidro-parceiros">
       <div class="admin-panel-header admin-partners-panel-header crm2-pessoas-list-header">
-        <div class="admin-users-header-row">
-          <div>
-            <h3>Parceiros de Indicação</h3>
-            <p>Base central dos parceiros usados no Painel AR. ${resumo.total} registros · ${resumo.ativo || 0} ativos · ${(resumo.inativo || 0) + (resumo.arquivado || 0)} inativos/arquivados.</p>
-          </div>
-        </div>
+        <h1 class="hub-ds-title">Parceiros de indicação</h1>
       </div>
 
-      <div class="crm2-parceiros-list-content">
+      <div class="crm2-parceiros-list-content hub-ds-panel">
       <div class="crm2-cadastro-directory-toolbar crm2-parceiros-directory-toolbar">
         <div class="admin-partners-controls-row">
           <div class="action-toolbar admin-users-toolbar admin-partners-main-actions crm2-cadastro-directory-toolbar-actions">
-            <label class="action-toolbar-field admin-users-search crm2-cadastro-directory-search-control" for="admin_parceiro_indicacao_busca" aria-label="Filtrar parceiros">
+            <label class="action-toolbar-field admin-users-search crm2-cadastro-directory-search-control" for="admin_parceiro_indicacao_busca">
               <i data-lucide="search" aria-hidden="true"></i>
               <input
                 id="admin_parceiro_indicacao_busca"
                 class="config-input action-toolbar-input admin-users-search-input"
                 type="search"
+                aria-label="Filtrar parceiros"
                 value="${escapeAttr(state.admin.buscaParceirosIndicacaoDigitada || '')}"
                 placeholder="Filtrar parceiros"
                 oninput="alterarBuscaParceirosIndicacaoAdmin(this.value)"
@@ -3685,24 +3587,24 @@ function renderParceirosIndicacaoAdmin() {
                 onblur="aplicarBuscaParceirosIndicacaoAdmin()"
               >
             </label>
-            ${podeCriar ? '<button class="add-small-btn action-toolbar-btn admin-users-add-btn" type="button" onclick="abrirModalParceiroIndicacaoAdmin()">+ Incluir</button>' : ''}
             <details class="hub-row-actions-menu crm2-pf-list-more crm2-parceiros-filter-menu" data-hub-action-menu data-hub-action-min-width="190" data-hub-action-max-width="240" data-hub-action-gap="6" data-hub-action-flip-vertical="true" data-hub-action-keyboard="true" data-hub-action-focus="selected">
-              <summary class="icon-btn ${state.admin.filtros.parceirosIndicacao !== 'todos' ? 'is-active' : ''}" aria-haspopup="menu" aria-label="Filtros${state.admin.filtros.parceirosIndicacao !== 'todos' ? ': ' + (state.admin.filtros.parceirosIndicacao === 'ativo' ? 'Ativos' : 'Inativos/Arquivados') : ''}" title="Filtros"><i data-lucide="filter" aria-hidden="true"></i></summary>
+              <summary class="icon-btn hub-ds-button ${state.admin.filtros.parceirosIndicacao !== 'todos' ? 'is-active' : ''}" aria-haspopup="menu" aria-label="Filtros${state.admin.filtros.parceirosIndicacao !== 'todos' ? ': ' + (state.admin.filtros.parceirosIndicacao === 'ativo' ? 'Ativos' : 'Inativos/Arquivados') : ''}"><i data-lucide="filter" aria-hidden="true"></i>Filtros</summary>
               <div class="hub-row-actions-popover" data-hub-action-popover role="menu" aria-label="Filtrar parceiros por status">
                 ${[['todos', 'Todos'], ['ativo', 'Ativos'], ['inativos_arquivados', 'Inativos/Arquivados']].map(([filtro, label]) => `<button type="button" role="menuitem" aria-pressed="${state.admin.filtros.parceirosIndicacao === filtro ? 'true' : 'false'}" onclick="selecionarFiltroParceirosIndicacaoAdmin('${filtro}')">${escapeHtml(label)}${state.admin.filtros.parceirosIndicacao === filtro ? '<i data-lucide="check" aria-hidden="true"></i>' : ''}</button>`).join('')}
               </div>
             </details>
             ${renderMenuAcoesParceirosIndicacaoAdmin()}
+            ${podeCriar ? '<button id="hub-incluir-parceiro" class="hub-ds-button hub-ds-button--primary admin-users-add-btn" type="button" onclick="abrirModalParceiroIndicacaoAdmin()">+ Incluir</button>' : ''}
           </div>
         </div>
       </div>
 
       ${state.admin.seletorColunasParceirosAberto ? renderSeletorColunasParceirosIndicacaoAdmin() : ''}
-      ${state.admin.message ? `<p class="admin-message">${escapeHtml(state.admin.message)}</p>` : ''}
+      ${state.admin.message ? `<p class="admin-message" role="status">${escapeHtml(state.admin.message)}</p>` : ''}
       ${renderBarraLoteParceirosIndicacaoAdmin()}
       ${state.admin.loading ? renderHubLoading('Carregando parceiros...') : renderListaParceirosIndicacaoAdmin(filtrados)}
+      <p class="hub-ds-muted hub-vidro-parceiros-resumo">${resumo.total} registros · ${resumo.ativo || 0} ativos · ${(resumo.inativo || 0) + (resumo.arquivado || 0)} inativos/arquivados</p>
       </div>
-      ${renderModalParceiroIndicacaoAdmin()}
     </section>
   `;
 }
@@ -3815,7 +3717,7 @@ function renderSeletorColunasParceirosIndicacaoAdmin() {
 
 function renderListaParceirosIndicacaoAdmin(records) {
   if (!records.length) {
-    return '<p class="quick-link-empty">Nenhum parceiro encontrado.</p>';
+    return '<p class="hub-ds-message" role="status">Nenhum parceiro encontrado.</p>';
   }
 
   const colunas = obterColunasVisiveisParceirosIndicacaoAdmin();
@@ -3828,11 +3730,12 @@ function renderListaParceirosIndicacaoAdmin(records) {
   const larguraColunasPercentual = 100 - larguraSelecaoPercentual;
 
   return renderHubDataTable({
-    wrapperClass: 'admin-table-wrap admin-partners-table-wrap',
+    wrapperClass: 'admin-table-wrap admin-partners-table-wrap hub-ds-table-scroll',
     itemLabel: 'parceiros',
     ariaLabel: 'Paginação de parceiros de indicação',
+    scrollLabel: 'Tabela de parceiros com rolagem horizontal',
     tableHtml: `
-      <table class="hub-data-table admin-partners-data-table" aria-label="Parceiros de indicação" data-hub-pagination-key="admin-parceiros-indicacao">
+      <table class="hub-data-table admin-partners-data-table hub-ds-table" aria-label="Parceiros de indicação" data-hub-pagination-key="admin-parceiros-indicacao">
         <colgroup>
           ${modoLote ? `<col style="width:${larguraSelecaoPercentual}%">` : ''}
           ${colunas.map(coluna => `<col style="width:${(larguraColunasPercentual * (parseFloat(coluna.size) || 1) / pesoColunas).toFixed(3)}%">`).join('')}
@@ -3840,7 +3743,7 @@ function renderListaParceirosIndicacaoAdmin(records) {
         <thead>
           <tr>
             ${modoLote ? `<th class="admin-partner-select-cell" aria-label="Selecionar todos os parceiros visíveis"><input type="checkbox" ${todosVisiveisSelecionados ? 'checked' : ''} onchange="alternarTodosParceirosIndicacaoAdmin(this.checked)" aria-label="Selecionar todos os parceiros visíveis"></th>` : ''}
-            ${colunas.map(coluna => `<th data-column="${escapeAttr(coluna.id)}">${escapeHtml(coluna.label)}</th>`).join('')}
+            ${colunas.map(coluna => `<th scope="col" data-column="${escapeAttr(coluna.id)}">${escapeHtml(coluna.label)}</th>`).join('')}
           </tr>
         </thead>
         <tbody>
@@ -3874,7 +3777,7 @@ function renderCelulaParceiroIndicacaoAdmin(colunaId, parceiro, contexto) {
     return `
       <td class="admin-partner-cell">
         <div class="admin-user-identity">
-          <button class="admin-user-name-link" type="button" onclick="visualizarParceiroIndicacaoAdmin('${escapeAttr(parceiro.id || '')}')" aria-label="Abrir cadastro de ${escapeAttr(nome)}">${escapeHtml(nome)}</button>
+          <button class="admin-user-name-link" type="button" data-parceiro-abrir="${escapeAttr(parceiro.id || '')}" onclick="visualizarParceiroIndicacaoAdmin('${escapeAttr(parceiro.id || '')}')" aria-label="Abrir cadastro de ${escapeAttr(nome)}">${escapeHtml(nome)}</button>
           ${empresa ? `<small>${escapeHtml(empresa)}</small>` : ''}
         </div>
       </td>
@@ -3891,10 +3794,10 @@ function renderCelulaParceiroIndicacaoAdmin(colunaId, parceiro, contexto) {
   };
 
   if (colunaId === 'status') {
-    return `<td class="admin-partner-cell"><span class="badge status-${escapeAttr(status)}">${escapeHtml(obterRotuloStatusHub(status))}${escapeHtml(remunerado)}</span></td>`;
+    return `<td class="admin-partner-cell"><span class="hub-ds-status${status === 'ativo' ? ' hub-ds-status--success' : ''}">${escapeHtml(obterRotuloStatusHub(status))}${escapeHtml(remunerado)}</span></td>`;
   }
 
-  return `<td class="admin-partner-cell">${escapeHtml(celulas[colunaId] || '-')}</td>`;
+  return `<td class="admin-partner-cell" data-column="${escapeAttr(colunaId)}">${escapeHtml(celulas[colunaId] || '-')}</td>`;
 }
 function obterParceirosIndicacaoFiltradosAdmin(records) {
   const filtro = state.admin.filtros.parceirosIndicacao || 'todos';
@@ -4209,7 +4112,7 @@ function renderMenuAcoesParceirosIndicacaoAdmin() {
 
   return `
     <details class="hub-row-actions-menu crm2-pf-list-more crm2-parceiros-action-menu" data-hub-action-menu data-hub-action-min-width="220" data-hub-action-max-width="320" data-hub-action-gap="10" data-hub-action-flip-vertical="true" data-hub-action-keyboard="true" data-hub-action-focus="first">
-      <summary class="icon-btn admin-partners-actions-btn" aria-haspopup="menu" aria-label="Mais ações" title="Mais ações"><i data-lucide="more-vertical" aria-hidden="true"></i></summary>
+      <summary class="icon-btn admin-partners-actions-btn hub-ds-button" aria-haspopup="menu" aria-label="Mais ações"><i data-lucide="more-vertical" aria-hidden="true"></i>Ações</summary>
       <div class="hub-row-actions-popover" data-hub-action-popover role="menu" aria-label="Ações de parceiros">
         <button type="button" role="menuitem" onclick="executarAcaoParceirosIndicacaoAdmin('colunas')">Editar colunas</button>
         ${podeAtualizar ? '<button type="button" role="menuitem" onclick="executarAcaoParceirosIndicacaoAdmin(\'status\')">Ativar/Inativar em lote</button>' : ''}
@@ -4348,7 +4251,8 @@ function renderModalParceiroIndicacaoAdmin() {
   }
 
   const erros = state.admin.parceiroModal.erros || {};
-  const item = state.admin.parceiroModal.dados || {};
+  const registro = state.admin.parceiroModal.dados || {};
+  const item = { ...registro, ...state.admin.parceiroModal.rascunho };
   const modo = state.admin.parceiroModal.modo || 'create';
   const abaAtiva = state.admin.parceiroModal.aba || 'dados';
   const somenteLeitura = modo === 'view';
@@ -4361,27 +4265,28 @@ function renderModalParceiroIndicacaoAdmin() {
     ? 'Salvo'
     : (state.admin.parceiroModal.salvando ? 'Salvando...' : 'Salvar parceiro');
   const acaoCadastroPrincipal = podeEditar && item.id && item.codigo_revendedor
-    ? item.principal_codigo_revendedor
+    ? registro.principal_codigo_revendedor
       ? '<span class="hub-page-kicker">Cadastro principal deste código</span>'
       : `<button class="secondary-btn partner-modal-edit-btn" type="button" onclick="definirParceiroIndicacaoPrincipalAdmin('${escapeAttr(item.id)}')" ${state.admin.parceiroModal.definindoPrincipal ? 'disabled' : ''}><i data-lucide="star" aria-hidden="true"></i>${state.admin.parceiroModal.definindoPrincipal ? 'Definindo...' : 'Definir como principal'}</button>`
     : '';
 
   return `
-    <section id="parceiro_modal_dialog" class="hub-form-screen partner-form-screen" role="region" aria-labelledby="parceiro_modal_title" tabindex="-1" data-partner-modal>
+    <section id="parceiro_modal_dialog" class="hub-form-screen partner-form-screen hub-ds-panel hub-ds-form" role="region" aria-labelledby="parceiro_modal_title" tabindex="-1" data-partner-modal>
         <div class="hub-form-screen-header">
-          <h3 id="parceiro_modal_title">${escapeHtml(titulo)}</h3>
+          <h1 class="hub-ds-title" id="parceiro_modal_title">${escapeHtml(titulo)}</h1>
           <div class="partner-modal-header-actions">
             ${acaoCadastroPrincipal}
             ${somenteLeitura && podeEditar ? `<button class="secondary-btn partner-modal-edit-btn" type="button" onclick="editarParceiroIndicacaoAdmin('${escapeAttr(state.admin.parceiroModal.id || item.id || '')}')"><i data-lucide="pencil" aria-hidden="true"></i>Editar</button>` : ''}
-            <button class="secondary-btn" type="button" onclick="fecharModalParceiroIndicacaoAdmin()" title="Fechar">Fechar</button>
+            <button class="secondary-btn" type="button" onclick="fecharModalParceiroIndicacaoAdmin()">Fechar</button>
           </div>
         </div>
 
-        <div class="hub-form-screen-steps partner-modal-tabs" role="tablist" aria-label="Seções do parceiro">
-          <button id="parceiro_tab_dados" class="partner-modal-tab ${abaAtiva === 'dados' ? 'is-active' : ''}" type="button" role="tab" aria-selected="${abaAtiva === 'dados'}" aria-controls="parceiro_panel_dados" data-partner-tab="dados">Dados gerais</button>
-          <button id="parceiro_tab_empresa" class="partner-modal-tab ${abaAtiva === 'empresa' ? 'is-active' : ''}" type="button" role="tab" aria-selected="${abaAtiva === 'empresa'}" aria-controls="parceiro_panel_empresa" data-partner-tab="empresa">Empresa e remuneração</button>
+        <div class="hub-form-screen-steps partner-modal-tabs hub-ds-nav" role="tablist" aria-label="Seções do parceiro">
+          <button id="parceiro_tab_dados" class="partner-modal-tab ${abaAtiva === 'dados' ? 'is-active' : ''}" type="button" role="tab" aria-selected="${abaAtiva === 'dados'}" aria-controls="parceiro_panel_dados" tabindex="${abaAtiva === 'dados' ? 0 : -1}" data-partner-tab="dados">Dados gerais</button>
+          <button id="parceiro_tab_empresa" class="partner-modal-tab ${abaAtiva === 'empresa' ? 'is-active' : ''}" type="button" role="tab" aria-selected="${abaAtiva === 'empresa'}" aria-controls="parceiro_panel_empresa" tabindex="${abaAtiva === 'empresa' ? 0 : -1}" data-partner-tab="empresa">Empresa e remuneração</button>
         </div>
 
+        ${state.admin.message ? `<p class="hub-ds-message" role="alert">${escapeHtml(state.admin.message)}</p>` : ''}
         <div class="hub-form-screen-content partner-modal-body">
           <div id="parceiro_panel_dados" class="hub-form-section" role="tabpanel" aria-labelledby="parceiro_tab_dados" tabindex="0" data-partner-tab-panel="dados" ${abaAtiva === 'dados' ? '' : 'hidden'}>
           <div class="hub-form-section-title"><strong>Dados gerais</strong><span>Identificação e contatos do parceiro.</span></div>
@@ -4437,7 +4342,7 @@ function renderModalParceiroIndicacaoAdmin() {
           </label>
         </div>
 
-        <div class="hub-form-screen-actions small-modal-actions">
+        <div class="hub-form-screen-actions small-modal-actions hub-ds-form-actions">
           <button class="secondary-btn" type="button" onclick="fecharModalParceiroIndicacaoAdmin()">${somenteLeitura ? 'Fechar' : 'Cancelar'}</button>
           ${somenteLeitura ? '' : `<button class="save-btn saving-btn ${state.admin.parceiroModal.salvando ? 'is-saving' : ''} ${state.admin.parceiroModal.salvo ? 'is-saved' : ''}" type="button" onclick="salvarParceiroIndicacaoAdmin()" ${state.admin.parceiroModal.salvando ? 'disabled' : ''}>${escapeHtml(botaoTexto)}</button>`}
         </div>
@@ -4458,8 +4363,8 @@ function renderCampoParceiroIndicacao(campo, label, tipo = 'text', erro = '', ob
   return `
     <label>
       <span>${escapeHtml(label)}${obrigatorio ? ' *' : ''}</span>
-      <input id="parceiro_${escapeAttr(campo)}" class="config-input" type="${escapeAttr(tipo)}" value="${escapeAttr(valorFormatado || '')}" data-partner-mask="${mascara}" oninput="aplicarMascaraParceiroIndicacao(this)" ${disabled ? 'disabled' : ''}>
-      ${renderErroCampo(erro)}
+      <input id="parceiro_${escapeAttr(campo)}" class="config-input" type="${escapeAttr(tipo)}" value="${escapeAttr(valorFormatado || '')}" data-partner-mask="${mascara}" oninput="aplicarMascaraParceiroIndicacao(this)" ${obrigatorio ? 'aria-required="true"' : ''} ${erro ? `aria-invalid="true" aria-describedby="parceiro_${escapeAttr(campo)}_erro"` : ''} ${disabled ? 'disabled' : ''}>
+      ${erro ? `<small class="hub-ds-error" id="parceiro_${escapeAttr(campo)}_erro">${escapeHtml(erro)}</small>` : ''}
     </label>
   `;
 }
@@ -4500,8 +4405,9 @@ function aplicarMascaraParceiroIndicacao(input) {
   input.setSelectionRange(Math.max(0, posicao + diferenca), Math.max(0, posicao + diferenca));
 }
 
-function abrirModalParceiroIndicacaoAdmin() {
-  atualizarRotaCadastroAdmin('parceiros-indicacao');
+function abrirModalParceiroIndicacaoAdmin({ manterRota = false } = {}) {
+  if (!podeAcessarAbaAdmin('parceiros-indicacao') || !pode('admin.parceiros_indicacao', 'create')) return;
+  if (!manterRota) atualizarRotaCadastroAdmin('parceiros-indicacao');
   state.admin.parceiroModal = {
     aberto: true,
     modo: 'create',
@@ -4519,8 +4425,9 @@ function abrirModalParceiroIndicacaoAdmin() {
 }
 
 function fecharModalParceiroIndicacaoAdmin() {
+  if (state.admin.parceiroModal?.salvando) return;
   restaurarRotaCadastroAdmin('parceiros-indicacao');
-  const focoAnterior = state.admin.parceiroModal?.focoAnterior;
+  const id = state.admin.parceiroModal?.id;
   state.admin.parceiroModal = {
     aberto: false,
     modo: 'create',
@@ -4532,11 +4439,18 @@ function fecharModalParceiroIndicacaoAdmin() {
     salvo: false,
     focoAnterior: null
   };
+  state.admin.message = '';
   renderAdministracao();
-  if (focoAnterior?.focus) window.requestAnimationFrame(() => focoAnterior.focus());
+  window.requestAnimationFrame(() => {
+    const acionador = id
+      ? document.querySelector(`[data-parceiro-abrir="${CSS.escape(id)}"]`)
+      : document.getElementById('hub-incluir-parceiro');
+    (acionador || document.getElementById('admin_parceiro_indicacao_busca'))?.focus();
+  });
 }
 
-async function abrirModalParceiroIndicacaoExistenteAdmin(id, modo = 'view') {
+async function abrirModalParceiroIndicacaoExistenteAdmin(id, modo = 'view', { manterRota = false } = {}) {
+  if (!podeAcessarAbaAdmin('parceiros-indicacao')) return;
   if (!id) {
     state.admin.message = 'Parceiro não identificado.';
     renderAdministracao();
@@ -4549,7 +4463,8 @@ async function abrirModalParceiroIndicacaoExistenteAdmin(id, modo = 'view') {
     return;
   }
 
-  atualizarRotaCadastroAdmin('parceiros-indicacao', id, modo);
+  if (!manterRota) atualizarRotaCadastroAdmin('parceiros-indicacao', id, modo);
+  const rotaSolicitada = window.location.pathname;
 
   try {
     state.admin.loading = true;
@@ -4560,6 +4475,7 @@ async function abrirModalParceiroIndicacaoExistenteAdmin(id, modo = 'view') {
       id,
       incluir_sensiveis: pode('admin.parceiros_indicacao', 'view_sensitive')
     });
+    if (window.location.pathname !== rotaSolicitada) return;
 
     if (!response.ok) {
       throw new Error(obterMensagemApi(response, 'Não foi possível carregar o parceiro.'));
@@ -4718,7 +4634,10 @@ function validarParceiroIndicacaoAdmin(payload) {
 }
 
 async function salvarParceiroIndicacaoAdmin() {
+  const modal = state.admin.parceiroModal;
+  if (!modal?.aberto || modal.salvando) return;
   const payload = obterDadosParceiroIndicacaoModalAdmin();
+  modal.rascunho = { ...payload, remunerado: payload.remunerado === 'sim' };
   const erros = validarParceiroIndicacaoAdmin(payload);
   const editando = Boolean(payload.id);
 
@@ -4737,8 +4656,10 @@ async function salvarParceiroIndicacaoAdmin() {
   }
 
   if (Object.keys(erros).length) {
-    state.admin.parceiroModal.erros = erros;
+    modal.erros = erros;
+    modal.aba = 'dados';
     renderAdministracao();
+    window.requestAnimationFrame(() => document.getElementById('parceiro_nome_completo')?.focus());
     return;
   }
 
@@ -4749,6 +4670,7 @@ async function salvarParceiroIndicacaoAdmin() {
     renderAdministracao();
 
     const response = await chamarApi('saveAdminPartner', payload);
+    if (state.admin.parceiroModal !== modal || !obterRotaRelativaAtualHub().includes('/parceiros-indicacao')) return;
 
     if (!response.ok) {
       throw new Error(obterMensagemApi(response, 'Não foi possível salvar o parceiro.'));
@@ -4763,8 +4685,9 @@ async function salvarParceiroIndicacaoAdmin() {
       salvando: false,
       salvo: true
     };
+    restaurarRotaCadastroAdmin('parceiros-indicacao', { replace: true });
     state.admin.message = payload.id ? 'Parceiro atualizado com sucesso.' : 'Parceiro cadastrado com sucesso.';
-    await carregarParceirosIndicacaoAdmin();
+    await carregarParceirosIndicacaoAdmin(true);
   } catch (erro) {
     state.admin.parceiroModal.salvando = false;
     state.admin.parceiroModal.salvo = false;
@@ -4774,93 +4697,103 @@ async function salvarParceiroIndicacaoAdmin() {
 }
 
 function renderUsuariosAdmin() {
-  if (state.admin.modalNovo === 'usuarios' || state.admin.editando.usuarios) {
-    const mensagem = state.admin.message ? `<p class="admin-message" role="status">${escapeHtml(state.admin.message)}</p>` : '';
-    if (state.admin.loading) {
-      const id = state.admin.editando.usuarios || '';
-      const usuario = (state.admin.usuarios || []).find(item => item.id === id) || {};
-      const emPermissoes = state.admin.usuarioModalEtapa === 'permissoes' && Boolean(id);
-      const classeEtapaPagina = emPermissoes ? 'is-permissions-stage' : 'is-form-stage';
-      const titulo = emPermissoes ? 'Permissões Adicionais' : id ? (pode('admin.usuarios', 'update') ? 'Editar usuário' : 'Visualizar usuário') : 'Adicionar usuário';
-      return `
-        <section class="admin-user-page-shell ${classeEtapaPagina}">
-          ${mensagem}
-          <section class="admin-user-page admin-user-modal ${emPermissoes ? 'is-permissions-stage' : ''}" aria-label="${escapeAttr(titulo)}">
-            <header class="small-modal-header admin-user-modal-header">
-              <div>
-                <h3>${escapeHtml(titulo)}</h3>
-                <p class="admin-user-page-description">${emPermissoes ? `Gerencie as permissões específicas de ${escapeHtml(usuario.nome || usuario.email || 'este usuário')}.` : 'Carregando os dados desta página.'}</p>
-              </div>
-              <button class="secondary-btn admin-user-back-btn" type="button" onclick="fecharModalNovoRegistro()">Voltar para usuários</button>
-            </header>
-            ${renderHubLoading(emPermissoes ? 'Carregando permissões do usuário...' : 'Carregando dados do usuário...')}
-          </section>
-        </section>
-      `;
-    }
-    const classeEtapaPagina = state.admin.usuarioModalEtapa === 'permissoes' && state.admin.editando.usuarios
-      ? 'is-permissions-stage'
-      : 'is-form-stage';
-    return `<section class="admin-user-page-shell ${classeEtapaPagina}">${mensagem}${renderModalUsuarioAdmin()}</section>`;
-  }
-
-  const records = state.admin.usuarios || [];
-  const recordsFiltrados = obterUsuariosFiltradosAdmin(records);
-  const limite = Math.max(1, Number(state.admin.limiteUsuarios) || 15);
-  const totalPaginas = Math.max(1, Math.ceil(recordsFiltrados.length / limite));
-  const paginaAtual = Math.min(Math.max(1, Number(state.admin.paginaUsuarios) || 1), totalPaginas);
-  const inicio = (paginaAtual - 1) * limite;
-  const recordsPagina = recordsFiltrados.slice(inicio, inicio + limite);
-  state.admin.paginaUsuarios = paginaAtual;
-
-  return `
-    <section class="admin-panel">
-      <div class="admin-panel-header">
-        <div class="admin-users-header-row">
-          <h2>Usuários</h2>
-          <div class="action-toolbar admin-users-toolbar">
-            ${pode('admin.usuarios', 'create') ? '<button class="add-small-btn action-toolbar-btn admin-users-add-btn" type="button" onclick="abrirModalNovoRegistro(\'usuarios\')">+ Adicionar</button>' : ''}
-            <label class="action-toolbar-field admin-users-search" for="admin_usuario_busca" aria-label="Filtrar usuários">
-              <input
-                id="admin_usuario_busca"
-                class="config-input action-toolbar-input admin-users-search-input"
-                type="search"
-                value="${escapeAttr(state.admin.buscaUsuariosDigitada || '')}"
-                placeholder="Filtrar usuários"
-                oninput="alterarBuscaUsuariosAdmin(this.value)"
-              >
-            </label>
-          </div>
-        </div>
-        <div class="crud-filters admin-user-filters" role="group" aria-label="Filtro de status dos usuários">
-          ${renderFiltroUsuariosAdmin('todos', 'Todos')}
-          ${renderFiltroUsuariosAdmin('ativo', 'Ativos')}
-          ${renderFiltroUsuariosAdmin('bloqueados_inativos', 'Bloqueados/Inativos')}
-        </div>
-      </div>
-
-      ${state.admin.message ? `<p class="admin-message">${escapeHtml(state.admin.message)}</p>` : ''}
-      ${state.admin.loading ? renderHubLoading('Carregando usuários...') : renderListaUsuariosAdmin(recordsPagina)}
-      ${state.admin.loading ? '' : renderPaginacaoUsuariosAdmin(totalPaginas, paginaAtual)}
-      ${state.admin.loading ? '' : renderLegendaStatusUsuariosAdmin()}
-    </section>
-  `;
+  if (!podeAcessarAbaAdmin('usuarios')) return '<p>Seu usuário não possui acesso a esta área.</p>';
+  if (state.admin.modalNovo === 'usuarios') return renderEditorUsuarioAdmin();
+  return renderDiretorioAcessosAdmin('usuarios');
 }
 
-function renderFiltroUsuariosAdmin(filtro, label) {
-  const ativo = state.admin.filtros.usuarios === filtro;
-  const classes = [
-    'filter-btn',
-    filtro === 'ativo' ? 'filter-status-ativo' : '',
-    filtro === 'bloqueados_inativos' ? 'filter-status-bloqueados-inativos' : '',
-    ativo ? 'active' : ''
-  ].filter(Boolean).join(' ');
+function renderPerfisAdmin() {
+  if (!podeAcessarAbaAdmin('perfis')) return '<p>Seu usuário não possui acesso aos perfis.</p>';
+  if (state.admin.modalNovo === 'perfis') return renderEditorPerfilAdmin();
+  return renderDiretorioAcessosAdmin('perfis');
+}
 
+function renderDiretorioAcessosAdmin(entidade) {
+  const usuarios = entidade === 'usuarios';
+  const nome = usuarios ? 'usuário' : 'perfil';
+  const plural = usuarios ? 'usuários' : 'perfis';
+  const chave = usuarios ? 'Usuarios' : 'Perfis';
+  const records = state.admin[entidade] || [];
+  const filtrados = usuarios ? obterUsuariosFiltradosAdmin(records) : obterPerfisFiltradosAdmin(records);
+  const limite = Math.max(1, Number(state.admin[`limite${chave}`]) || 15);
+  const paginas = Math.max(1, Math.ceil(filtrados.length / limite));
+  const pagina = Math.min(Math.max(1, Number(state.admin[`pagina${chave}`]) || 1), paginas);
+  state.admin[`pagina${chave}`] = pagina;
+  const itens = filtrados.slice((pagina - 1) * limite, pagina * limite);
+  const filtros = usuarios
+    ? [['todos', 'Todos'], ['ativo', 'Ativos'], ['pendente', 'Pendentes'], ['bloqueados_inativos', 'Bloqueados/Inativos']]
+    : [['todos', 'Todos'], ['ativo', 'Ativos'], ['inativo', 'Inativos']];
+  const totais = { todos: records.length, ativo: 0, pendente: 0, inativo: 0, bloqueado: 0 };
+  for (const item of records) {
+    const status = item.status || (usuarios ? 'pendente' : 'inativo');
+    if (Object.hasOwn(totais, status)) totais[status]++;
+  }
+  totais.bloqueados_inativos = totais.bloqueado + totais.inativo;
+  const colunas = usuarios
+    ? ['Usuário', 'Status', 'Perfil', 'Permissões adicionais', 'Ações']
+    : ['Perfil', 'Status', 'Permissões-base', 'Ações'];
   return `
-    <button class="${classes}" type="button" onclick="selecionarFiltroUsuariosAdmin('${filtro}')" aria-pressed="${ativo ? 'true' : 'false'}">
-      ${escapeHtml(label)}
-    </button>
-  `;
+    <section class="profiles hub-ds-flow ${usuarios ? 'access-users' : ''}">
+      <header class="profile-heading">
+        <h1 class="hub-ds-title">${usuarios ? 'Usuários' : 'Perfis de Acesso'}</h1>
+        ${pode(`admin.${entidade}`, 'create') ? `<button class="hub-ds-button hub-ds-button--primary" aria-label="Adicionar ${nome}" onclick="abrirModalNovoRegistro('${entidade}')"><i data-lucide="plus" aria-hidden="true"></i><span>Adicionar ${nome}</span></button>` : ''}
+      </header>
+      <div class="hub-ds-panel">
+        <div class="profile-tools">
+          <label class="profile-search">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="admin_${usuarios ? 'usuario' : 'perfil'}_busca" class="hub-ds-input" type="search" aria-label="Buscar ${plural}" placeholder="Buscar ${plural}" value="${escapeAttr(state.admin[`busca${chave}Digitada`] || '')}" oninput="alterarBusca${chave}Admin(this.value)">
+          </label>
+          <div class="profile-filters" role="group" aria-label="Filtrar por status">
+            ${filtros.map(([filtro, label]) => `<button class="hub-ds-button" type="button" onclick="selecionarFiltro${chave}Admin('${filtro}')" aria-pressed="${state.admin.filtros[entidade] === filtro}">${label} <span>${totais[filtro]}</span></button>`).join('')}
+          </div>
+        </div>
+        ${state.admin.message ? `<p class="admin-message" role="status">${escapeHtml(state.admin.message)}</p>` : ''}
+        ${state.admin.loading ? renderHubLoading(`Carregando ${plural}...`) : itens.length ? `
+          <div class="profile-row profile-columns">${colunas.map(coluna => `<span>${coluna}</span>`).join('')}</div>
+          ${itens.map(usuarios ? renderUsuarioAdmin : renderPerfilAdmin).join('')}
+          ${paginas > 1 ? `<nav class="profile-pagination" aria-label="Paginação de ${plural}">
+            ${Array.from({ length: paginas }, (_, i) => `<button class="hub-ds-button" type="button" onclick="selecionarPagina${chave}Admin(${i + 1})" aria-current="${pagina === i + 1 ? 'page' : 'false'}">${i + 1}</button>`).join('')}
+          </nav>` : ''}` : `<p class="quick-link-empty">Nenhum ${nome} ${records.length ? 'corresponde aos filtros' : 'cadastrado'}.</p>`}
+      </div>
+    </section>`;
+}
+
+function renderStatusUsuarioAdmin(usuario) {
+  const status = usuario.status || 'pendente';
+  const estilo = { ativo: 'success', pendente: 'warning', bloqueado: 'danger' }[status];
+  return `<span class="hub-ds-status ${estilo ? `hub-ds-status--${estilo}` : ''}">${escapeHtml(obterRotuloStatusUsuario(status))}</span>`;
+}
+
+function nomePerfilUsuarioAdmin(usuario) {
+  const perfil = state.admin.perfis.find(item => item.id === usuario.perfil_id);
+  return perfil?.nome || perfil?.slug || usuario.perfil_nome || usuario.perfil || 'Sem perfil';
+}
+
+function renderUsuarioAdmin(usuario) {
+  const id = escapeAttr(usuario.id);
+  const editar = pode('admin.usuarios', 'update');
+  const permissoes = pode('admin.usuarios', 'manage_permissions');
+  return `
+    <article class="profile-row">
+      <div class="profile-identity">
+        <span class="profile-symbol"><i data-lucide="user-round" aria-hidden="true"></i></span>
+        <div>
+          <div class="access-identity-line">
+            <button type="button" class="access-user-name" onclick="editarUsuarioAdmin('${id}')">${escapeHtml(usuario.nome || 'Sem nome')}</button>
+            ${usuario.nome_usuario ? `<small>@${escapeHtml(usuario.nome_usuario)}</small>` : ''}
+          </div>
+          ${usuario.email ? `<small>${escapeHtml(usuario.email)}</small>` : ''}
+        </div>
+      </div>
+      ${renderStatusUsuarioAdmin(usuario)}
+      <span class="access-role">${escapeHtml(nomePerfilUsuarioAdmin(usuario))}</span>
+      <span class="profile-count">${escapeHtml(obterResumoPermissoesEspecificasUsuario(usuario))}</span>
+      <div class="profile-actions">
+        <button class="hub-ds-button" onclick="editarUsuarioAdmin('${id}')"><i data-lucide="${editar ? 'pencil' : 'search'}" aria-hidden="true"></i>${editar ? 'Editar usuário' : 'Ver usuário'}</button>
+        ${permissoes ? `<button class="hub-ds-button profile-permissions-link" onclick="abrirPermissoesUsuarioAdmin('${id}')" aria-label="Permissões adicionais de ${escapeAttr(usuario.nome)}"><i data-lucide="shield-check" aria-hidden="true"></i>Permissões</button>` : ''}
+      </div>
+    </article>`;
 }
 
 function renderPermissoesPerfilAdmin() {
@@ -4870,65 +4803,17 @@ function renderPermissoesPerfilAdmin() {
     ? (state.admin.perfis || []).find(item => item.id === perfilId) || {}
     : state.admin.perfilModalDraft || {};
   const nomePerfil = perfil.nome || perfil.slug || 'novo perfil';
-  const recursos = state.admin.recursos || [];
-  const modulos = construirEstruturaPermissoesUsuario(recursos);
   const modal = state.admin.permissionModal || {};
   const permissoesOriginaisPorChave = perfilId
     ? mapearPermissoesPerfilPorChaveSimples(state.admin.perfilPermissoes || [], perfilId)
     : {};
-  const permissoesPorChave = Object.keys(modal.draftProfilePermissions || {}).length || criando
-    ? (modal.draftProfilePermissions || {})
+  const permissoesPorChave = criando || state.admin.perfilPermissoesId === perfilId
+    ? modal.draftProfilePermissions || {}
     : permissoesOriginaisPorChave;
-  const somenteLeitura = !criando && !pode('admin.permissoes', 'update');
-  const alteracoesPendentes = verificarQuantidadeAlteracoesPermissoesPerfil(
-    modal.originalProfilePermissions || {},
-    modal.draftProfilePermissions || {}
-  );
-  const textoResumo = criando
-    ? `${Object.values(modal.draftProfilePermissions || {}).filter(Boolean).length} permissões selecionadas para o novo perfil.`
-    : `${alteracoesPendentes} ${alteracoesPendentes === 1 ? 'alteração pendente' : 'alterações pendentes'}.`;
-
-  return `
-    <section class="admin-user-page-shell is-permissions-stage">
-      ${state.admin.message ? `<p class="admin-message" role="status">${escapeHtml(state.admin.message)}</p>` : ''}
-      <section class="admin-user-page admin-user-modal is-permissions-stage" aria-label="Permissões do perfil ${escapeAttr(nomePerfil)}">
-        <header class="small-modal-header admin-user-modal-header">
-          <div>
-            <h3>Permissões do perfil</h3>
-            <p class="admin-user-page-description">Gerencie as permissões padrão de ${escapeHtml(nomePerfil)}.</p>
-          </div>
-          <div class="admin-user-header-controls">
-            <button class="secondary-btn admin-user-back-btn" type="button" onclick="voltarEtapaModalPerfilAdmin()">Voltar para perfil</button>
-            <button class="secondary-btn admin-user-back-btn" type="button" onclick="fecharModalNovoRegistro()">Voltar para perfis</button>
-          </div>
-        </header>
-        <div class="permission-modal-layout">
-          <div class="permission-modal-content">
-            ${state.admin.loading
-              ? renderHubLoading('Carregando permissões do perfil...')
-              : renderConteudoPermissoesPerfilAdmin(perfilId, perfil, modulos, permissoesPorChave, modal, somenteLeitura)}
-          </div>
-        </div>
-        <div class="small-modal-actions admin-user-permissions-actions">
-          <div class="permission-unsaved-status" aria-live="polite">
-            <span class="permission-unsaved-count"><i data-lucide="circle" aria-hidden="true"></i> ${escapeHtml(textoResumo)}</span>
-            <span>${somenteLeitura ? 'Modo de visualização.' : criando ? 'As permissões serão salvas junto com o novo perfil.' : 'As alterações serão aplicadas apenas após salvar.'}</span>
-          </div>
-          <div class="admin-user-permissions-actions-right">
-            ${criando
-              ? `
-                <button class="secondary-btn" type="button" onclick="descartarAlteracoesPermissoesPerfilAdmin()" ${modal.applying || !modal.dirty ? 'disabled' : ''}>Descartar</button>
-                <button class="save-btn" type="button" onclick="salvarNovoPerfilComPermissoesAdmin()" ${modal.applying || !Object.values(modal.draftProfilePermissions || {}).some(Boolean) ? 'disabled' : ''}>${modal.applying ? 'Salvando...' : 'Salvar perfil'}</button>
-              `
-              : `
-                <button class="secondary-btn" type="button" onclick="descartarAlteracoesPermissoesPerfilAdmin()" ${somenteLeitura || modal.applying || !modal.dirty ? 'disabled' : ''}>Descartar</button>
-                <button class="save-btn" type="button" onclick="salvarPermissoesPerfilAdmin('${escapeAttr(perfilId)}')" ${somenteLeitura || modal.applying || !modal.dirty ? 'disabled' : ''}>${modal.applying ? 'Salvando...' : 'Salvar alterações'}</button>
-              `}
-          </div>
-        </div>
-      </section>
-    </section>
-  `;
+  const somenteLeitura = !criando && (!pode('admin.permissoes', 'update') || state.admin.perfilPermissoesId !== perfilId);
+  return renderMatrizPermissoesAdmin({
+    id: perfilId, nome: nomePerfil, modal, somenteLeitura, permissoesPorChave
+  });
 }
 
 function verificarQuantidadeAlteracoesPermissoesPerfil(originalPermissions = {}, draftPermissions = {}) {
@@ -4962,53 +4847,14 @@ function verificarAlteracoesPermissoesPerfil(originalPermissions = {}, draftPerm
   return Array.from(chaves).some(chave => Boolean(originalPermissions?.[chave]) !== Boolean(draftPermissions?.[chave]));
 }
 
-function renderListaUsuariosAdmin(records) {
-  if (!records.length) {
-    return '<p class="quick-link-empty">Nenhum usuário cadastrado.</p>';
-  }
-
-  return `
-    <div class="crud-list admin-users-list">
-      <div class="crud-header">
-        <span>Usuário</span>
-        <span>Perfil</span>
-        <span>Permissões adicionais</span>
-      </div>
-      ${records.map(usuario => `
-        ${renderUsuarioAdmin(usuario)}
-      `).join('')}
-    </div>
-  `;
-}
-
-function renderUsuarioAdmin(usuario) {
-  const id = escapeAttr(usuario.id || '');
-  const status = usuario.status || 'pendente';
-  const perfil = (state.admin.perfis || []).find(item => item.id === usuario.perfil_id);
-  const perfilNome = perfil?.nome || perfil?.slug || usuario.perfil_nome || 'Sem perfil';
-  const resumoPermissoes = obterResumoPermissoesEspecificasUsuario(usuario);
-
-  return `
-    <article class="crud-row admin-user-row">
-      <div class="admin-user-main">
-        ${renderHubStatusDot(status, 'do usuário')}
-        <div class="admin-user-identity">
-          <button class="admin-user-name-link" type="button" onclick="editarUsuarioAdmin('${id}')" aria-label="Visualizar cadastro de ${escapeAttr(usuario.nome || 'usuário')}">${escapeHtml(usuario.nome || 'Sem nome')}</button>
-          ${usuario.nome_usuario ? `<small>@${escapeHtml(usuario.nome_usuario)}</small>` : ''}
-          ${usuario.email ? `<small>${escapeHtml(usuario.email)}</small>` : ''}
-        </div>
-      </div>
-      <span class="badge admin-user-profile-badge">${escapeHtml(perfilNome)}</span>
-      <span class="admin-user-permissions-summary">${escapeHtml(resumoPermissoes)}</span>
-    </article>
-  `;
-}
-
 function renderOptionsPerfisAdmin(valorAtual) {
-  const perfisAtivos = (state.admin.perfis || []).filter(perfil => String(perfil.status || '').trim().toLowerCase() === 'ativo');
-  return `<option value="">Selecione um perfil ativo</option>${perfisAtivos.map(perfil => `
-    <option value="${escapeAttr(perfil.id || '')}" ${perfil.id === valorAtual ? 'selected' : ''}>${escapeHtml(perfil.nome || perfil.slug || '')}</option>
-  `).join('')}`;
+  const opcoes = state.admin.perfis.map(perfil => {
+    const ativo = String(perfil.status || '').trim().toLowerCase() === 'ativo';
+    if (!ativo && perfil.id !== valorAtual) return '';
+    const nome = escapeHtml(perfil.nome || perfil.slug || '');
+    return `<option value="${ativo ? escapeAttr(perfil.id) : ''}" ${perfil.id === valorAtual ? 'selected' : ''} ${ativo ? '' : 'disabled'}>${nome}${ativo ? '' : ' (inativo)'}</option>`;
+  });
+  return `<option value="">Selecione um perfil ativo</option>${opcoes.join('')}`;
 }
 
 function obterRotuloStatusUsuario(status) {
@@ -5028,8 +4874,8 @@ function obterUsuariosFiltradosAdmin(records) {
   const termos = busca.split(' ').filter(Boolean);
   let filtrados = records;
 
-  if (filtro === 'ativo') {
-    filtrados = filtrados.filter(usuario => usuario.status === 'ativo');
+  if (filtro === 'ativo' || filtro === 'pendente') {
+    filtrados = filtrados.filter(usuario => (usuario.status || 'pendente') === filtro);
   }
 
   if (filtro === 'bloqueados_inativos') {
@@ -5044,7 +4890,8 @@ function obterUsuariosFiltradosAdmin(records) {
     const baseBusca = normalizarBuscaAr([
       usuario.nome,
       usuario.nome_usuario,
-      usuario.email
+      usuario.email,
+      nomePerfilUsuarioAdmin(usuario)
     ].filter(Boolean).join(' '));
 
     return termos.every(termo => baseBusca.includes(termo));
@@ -5057,18 +4904,32 @@ function selecionarFiltroUsuariosAdmin(filtro) {
   renderAdministracao();
 }
 
-function alterarBuscaUsuariosAdmin(valor) {
-  state.admin.buscaUsuariosDigitada = valor;
-  window.clearTimeout(state.admin.buscaUsuariosTimer);
-  state.admin.buscaUsuariosTimer = window.setTimeout(() => {
-    if ((state.admin.buscaUsuariosAplicada || '') === (state.admin.buscaUsuariosDigitada || '')) {
-      return;
-    }
-
-    state.admin.buscaUsuariosAplicada = state.admin.buscaUsuariosDigitada;
-    state.admin.paginaUsuarios = 1;
+function atualizarBuscaDiretorioAdmin(entidade, valor) {
+  const admin = state.admin;
+  const usuarios = entidade === 'usuarios';
+  const chave = usuarios ? 'Usuarios' : 'Perfis';
+  const busca = `busca${chave}`;
+  admin[`${busca}Digitada`] = valor;
+  window.clearTimeout(admin[`${busca}Timer`]);
+  admin[`${busca}Timer`] = window.setTimeout(() => {
+    if ((admin[`${busca}Aplicada`] || '') === valor) return;
+    admin[`${busca}Aplicada`] = valor;
+    admin[`pagina${chave}`] = 1;
+    if (admin.aba !== entidade || admin.modalNovo) return;
+    const campo = document.getElementById(usuarios ? 'admin_usuario_busca' : 'admin_perfil_busca');
+    const foco = campo && document.activeElement === campo;
+    const cursor = campo?.selectionStart;
     renderAdministracao();
+    if (foco) {
+      const novo = document.getElementById(campo.id);
+      novo?.focus();
+      novo?.setSelectionRange(cursor, cursor);
+    }
   }, 320);
+}
+
+function alterarBuscaUsuariosAdmin(valor) {
+  atualizarBuscaDiretorioAdmin('usuarios', valor);
 }
 
 function selecionarPaginaUsuariosAdmin(pagina) {
@@ -5081,44 +4942,11 @@ function selecionarPaginaUsuariosAdmin(pagina) {
   renderAdministracao();
 }
 
-function renderPaginacaoUsuariosAdmin(totalPaginas, paginaAtual) {
-  if (totalPaginas <= 1) {
-    return '';
-  }
-
-  return `
-    <nav class="admin-users-pagination" aria-label="Paginação de usuários">
-      ${Array.from({ length: totalPaginas }, (_, index) => {
-        const pagina = index + 1;
-        const classes = ['admin-users-page-btn', pagina === paginaAtual ? 'active' : ''].filter(Boolean).join(' ');
-        return `
-          <button
-            class="${classes}"
-            type="button"
-            onclick="selecionarPaginaUsuariosAdmin(${pagina})"
-            aria-current="${pagina === paginaAtual ? 'page' : 'false'}"
-          >
-            ${pagina}
-          </button>
-        `;
-      }).join('')}
-    </nav>
-  `;
-}
-
-function renderLegendaStatusUsuariosAdmin() {
-  return renderHubStatusLegend([
-    { status: 'ativo', rotulo: 'Ativo' },
-    { status: 'pendente', rotulo: 'Pendente' },
-    { status: 'bloqueado', rotulo: 'Bloqueado' },
-    { status: 'inativo', rotulo: 'Inativo' }
-  ], 'Legenda de status dos usuários');
-}
-
 function resetarFluxoModalUsuarioAdmin(render = true) {
   state.admin.modalNovo = '';
   state.admin.editando.usuarios = '';
   state.admin.editando.perfis = '';
+  state.admin.usuarioDraft = null;
   state.admin.usuarioModalEtapa = 'dados';
   state.admin.perfilModalEtapa = 'dados';
   state.admin.perfilModalDraft = {
@@ -5536,20 +5364,6 @@ function obterEfeitoAoAlternarPermissaoUsuario(usuario, perfilPermissoesPorChave
   return marcado ? 'permitir' : 'negar';
 }
 
-function obterResumoModuloUsuario(modulo, permissoesPorChave) {
-  return modulo.linhas.reduce((acc, recurso) => {
-    modulo.acoes.forEach(acao => {
-      if (!obterAcoesDisponiveisRecurso(recurso).includes(acao)) return;
-      const efeito = permissoesPorChave[`${recurso.chave}:${acao}`] || '';
-      acc.total += 1;
-      if (!efeito) acc.herdadas += 1;
-      if (efeito === 'permitir') acc.permitidas += 1;
-      if (efeito === 'negar') acc.bloqueadas += 1;
-    });
-    return acc;
-  }, { total: 0, herdadas: 0, permitidas: 0, bloqueadas: 0 });
-}
-
 function renderOptionsStatusUsuario(valorAtual = 'pendente') {
   return ['pendente', 'ativo', 'bloqueado', 'inativo'].map(status => `
     <option value="${status}" ${status === valorAtual ? 'selected' : ''}>${obterRotuloStatusUsuario(status)}</option>
@@ -5581,48 +5395,13 @@ function obterQuantidadeAlteracoesPermissoesUsuario(originalEffects = {}, draftE
   return Array.from(chaves).filter(chave => (originalEffects?.[chave] || '') !== (draftEffects?.[chave] || '')).length;
 }
 
-function filtrarRecursosPermissoesUsuarioAdmin(valor) {
-  const normalizar = texto => String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
-  const termo = normalizar(valor);
-  if (state.admin.permissionModal) state.admin.permissionModal.searchTerm = valor || '';
-
-  document.querySelectorAll('.admin-user-page.is-permissions-stage .permission-module-card').forEach(card => {
-    const titulo = normalizar(card.querySelector('.permission-module-toggle strong')?.textContent);
-    const indiceModulo = normalizar(card.dataset.search);
-    const linhas = [...card.querySelectorAll('.permission-table tbody tr')];
-    let encontrou = !termo || indiceModulo.includes(termo);
-
-    linhas.forEach(linha => {
-      const corresponde = !termo || titulo.includes(termo) || normalizar(linha.querySelector('td:first-child')?.textContent).includes(termo);
-      linha.hidden = !corresponde;
-    });
-
-    card.hidden = !encontrou;
-  });
-}
-
 function descartarAlteracoesPermissoesUsuarioAdmin() {
   const modal = state.admin.permissionModal || {};
   if (modal.applying || !modal.dirty) return;
 
-  const scrollTop = obterScrollPermissoesUsuarioAdmin();
   state.admin.permissionModal.draftEffects = { ...(modal.originalEffects || {}) };
   state.admin.permissionModal.dirty = false;
-  renderAdministracaoPreservandoScrollPermissoes(scrollTop);
-}
-
-function obterScrollPermissoesUsuarioAdmin() {
-  return document.querySelector('.permission-modal-content')?.scrollTop || 0;
-}
-
-function renderAdministracaoPreservandoScrollPermissoes(scrollTop) {
   renderAdministracao();
-  const container = document.querySelector('.permission-modal-content');
-  if (container) {
-    container.scrollTop = scrollTop;
-  }
-  const termoBusca = state.admin.permissionModal?.searchTerm || '';
-  if (termoBusca) filtrarRecursosPermissoesUsuarioAdmin(termoBusca);
 }
 
 function obterUsuarioAdminEmEdicao() {
@@ -5640,323 +5419,144 @@ function obterUsuarioAdminEmEdicao() {
   };
 }
 
-function renderModalUsuarioAdmin() {
-  const {
-    usuarioId,
-    editando,
-    usuario,
-    prefixo
-  } = obterUsuarioAdminEmEdicao();
-  const senhaTemporaria = state.admin.credencialModal?.senhaTemporaria || '';
-  const senhaCopiada = Boolean(state.admin.credencialModal?.senhaCopiada);
-  const etapa = state.admin.usuarioModalEtapa || 'dados';
-  const emPermissoes = etapa === 'permissoes' && editando;
-  const cpf = formatarMascaraParceiro(usuario.cpf || '', 'cpf');
-  const telefone = formatarMascaraParceiro(usuario.telefone || '', 'telefone');
-  const somenteLeitura = editando && !pode('admin.usuarios', 'update');
-  const podeExcluirUsuario = editando
-    && pode('admin.usuarios', 'delete')
-    && usuarioId !== state.usuario?.id;
+function guardarDadosUsuarioAdmin(form) {
+  const prefixo = form.id.replace(/_form$/, '');
+  const ler = campo => form.elements.namedItem(`${prefixo}_${campo}`)?.value || '';
+  state.admin.usuarioDraft = {
+    id: state.admin.editando.usuarios || '',
+    nome: ler('nome'),
+    nome_usuario: ler('nome_usuario'),
+    email: ler('email'),
+    cpf: ler('cpf'),
+    telefone: ler('telefone'),
+    perfil_id: ler('perfil'),
+    status: ler('status')
+  };
+}
 
-  if (state.admin.modalNovo !== 'usuarios' && !editando) {
-    return '';
+function renderEditorUsuarioAdmin() {
+  const admin = state.admin;
+  const { usuarioId, editando, usuario, prefixo } = obterUsuarioAdminEmEdicao();
+  if (admin.loading) return renderHubLoading('Carregando usuário...');
+  if (editando ? !usuario.id : !pode('admin.usuarios', 'create')) {
+    return `<section class="hub-ds-panel"><p>${escapeHtml(admin.message || 'Cadastro indisponível.')}</p>
+      <button class="hub-ds-button" onclick="fecharModalNovoRegistro()">Voltar para usuários</button></section>`;
   }
+  const gerenciar = editando && pode('admin.usuarios', 'manage_permissions');
+  const permissoes = gerenciar && admin.usuarioModalEtapa === 'permissoes';
+  const dados = admin.usuarioDraft?.id === usuarioId ? admin.usuarioDraft : usuario;
+  return renderEditorAcessosAdmin({
+    entidade: 'usuarios',
+    titulo: editando ? usuario.nome || usuario.email : 'Adicionar usuário',
+    status: editando ? renderStatusUsuarioAdmin(usuario) : '',
+    permissoes,
+    abrirPermissoes: gerenciar ? `abrirPermissoesUsuarioAdmin('${escapeAttr(usuarioId)}')` : '',
+    conteudo: permissoes ? renderPermissoesUsuarioAdmin(usuario) : renderFormularioUsuarioAdmin(dados, escapeAttr(prefixo), escapeAttr(usuarioId))
+  });
+}
 
-  const recursos = state.admin.recursos || [];
-  const permissoes = state.admin.usuarioPermissoes || [];
-  const perfilPermissoes = state.admin.perfilPermissoes || [];
-  const modal = state.admin.permissionModal || {};
-  const permissoesUsuarioPorChave = Object.keys(modal.draftEffects || {}).length
-    ? (modal.draftEffects || {})
-    : mapearPermissoesUsuarioPorChave(permissoes);
-  const perfilPermissoesPorChave = obterPermissoesPerfilPorChave(perfilPermissoes);
-  const modulos = construirEstruturaPermissoesUsuario(recursos);
-  const textoBotaoSalvar = modal.applying && modal.submitMode !== 'close' ? 'Salvando...' : 'Salvar';
-  const quantidadeAlteracoesPendentes = obterQuantidadeAlteracoesPermissoesUsuario(modal.originalEffects, modal.draftEffects);
-
+function renderEditorAcessosAdmin({ entidade, titulo, status, permissoes, abrirPermissoes, conteudo, descricao = '', etapas = false, ocultarMensagem = false }) {
+  const usuarios = entidade === 'usuarios';
+  const nome = usuarios ? 'usuário' : 'perfil';
+  const voltar = usuarios ? 'Voltar para usuários' : 'Voltar para perfis';
+  const dados = usuarios ? 'voltarEtapaModalUsuarioAdmin()' : 'voltarEtapaModalPerfilAdmin()';
+  const { permissionModal, credencialModal, message } = state.admin;
+  const ocupado = permissionModal.applying || (usuarios && credencialModal?.sincronizando);
+  const pendente = !permissoes && permissionModal.dirty;
+  const atual = etapas ? 'step' : 'true';
   return `
-      <section class="admin-user-page admin-user-modal ${emPermissoes ? 'is-permissions-stage' : ''}" aria-label="${editando ? (somenteLeitura ? 'Visualizar usuário' : 'Editar usuário') : 'Adicionar usuário'}">
-        <div class="small-modal-header admin-user-modal-header">
-          ${emPermissoes ? `
-            <div>
-              <h3>Permissões Adicionais</h3>
-              <p class="admin-user-page-description">Gerencie as permissões específicas de ${escapeHtml(usuario.nome || usuario.email || 'este usuário')}.</p>
-            </div>
-          ` : `
-            <div class="admin-user-modal-heading">
-              <span class="admin-user-modal-heading-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/></svg>
-              </span>
-              <div>
-                <h3>${editando ? (somenteLeitura ? 'Visualizar usuário' : 'Editar usuário') : 'Adicionar usuário'}</h3>
-                <p>${editando ? (somenteLeitura ? 'Dados de acesso deste usuário.' : 'Atualize os dados de acesso ao sistema.') : 'Preencha os dados do novo usuário para conceder acesso ao sistema.'}</p>
-              </div>
-            </div>
-          `}
-          <div class="admin-user-header-controls">
-            ${emPermissoes ? '<button class="secondary-btn admin-user-back-btn" type="button" onclick="voltarEtapaModalUsuarioAdmin()">Voltar para cadastro</button>' : ''}
-            ${emPermissoes ? '' : `
-              <label class="admin-user-header-status" for="${prefixo}_status">
-                <span>Status</span>
-                <select id="${prefixo}_status" class="config-input" form="${prefixo}_form" aria-label="Status do usuário" ${somenteLeitura ? 'disabled' : ''}>${renderOptionsStatusUsuario(usuario.status || 'pendente')}</select>
-              </label>
-            `}
-            <button class="secondary-btn admin-user-back-btn" type="button" onclick="fecharModalNovoRegistro()">Voltar para usuários</button>
+    <section class="profiles hub-ds-flow ${usuarios ? 'access-users' : 'profile-editor'}">
+      <header class="profile-heading">
+        <div class="profile-heading-text">
+          <div class="profile-title">
+            <h1 class="hub-ds-title">${escapeHtml(titulo)}</h1>
+            ${status}
           </div>
+          ${descricao ? `<p class="profile-lead">${escapeHtml(descricao)}</p>` : ''}
         </div>
-        ${emPermissoes
-          ? `
-            <div class="permission-modal-layout">
-              <div class="permission-modal-content">
-                ${renderConteudoPermissoesUsuarioAdmin(usuarioId, usuario, modulos, perfilPermissoesPorChave, permissoesUsuarioPorChave, modal)}
-              </div>
-            </div>
-            <div class="small-modal-actions admin-user-permissions-actions">
-              <div class="permission-unsaved-status" aria-live="polite">
-                <span class="permission-unsaved-count"><i data-lucide="circle" aria-hidden="true"></i> ${quantidadeAlteracoesPendentes ? `${quantidadeAlteracoesPendentes} ${quantidadeAlteracoesPendentes === 1 ? 'alteração não salva' : 'alterações não salvas'}` : 'Nenhuma alteração pendente'}</span>
-                <span>Suas alterações serão aplicadas apenas após salvar.</span>
-              </div>
-              <div class="admin-user-permissions-actions-right">
-                <button class="secondary-btn" type="button" onclick="descartarAlteracoesPermissoesUsuarioAdmin()" ${modal.applying || !modal.dirty ? 'disabled' : ''}>Descartar</button>
-                <button class="save-btn" type="button" onclick="salvarPermissoesUsuarioAdmin('${escapeAttr(usuarioId)}')" ${modal.applying || !modal.dirty ? 'disabled' : ''}><i data-lucide="save" aria-hidden="true"></i> ${textoBotaoSalvar === 'Salvando...' ? textoBotaoSalvar : 'Salvar alterações'}</button>
-              </div>
-            </div>
-          `
-          : `
-            <form id="${prefixo}_form" class="admin-user-form ${somenteLeitura ? 'is-readonly' : ''}" onsubmit="${somenteLeitura ? 'event.preventDefault()' : `salvarUsuarioAdmin(event, '${escapeAttr(usuarioId)}')`}">
-              <fieldset class="admin-user-fields" ${somenteLeitura ? 'disabled' : ''}>
-              <label class="admin-user-field"><span>Nome <b>*</b></span><span class="admin-user-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><input id="${prefixo}_nome" class="config-input" type="text" autocomplete="name" required value="${escapeAttr(usuario.nome || '')}" placeholder="Digite o nome completo"></span></label>
-              <label class="admin-user-field"><span>Nome de usuário <b>*</b></span><span class="admin-user-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M16 8.5a4 4 0 1 0 0 7M16 8.5v4.25a2.25 2.25 0 0 0 4.5 0V12a8.5 8.5 0 1 0-2.5 6.5"/></svg><input id="${prefixo}_nome_usuario" class="config-input" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${escapeAttr(usuario.nome_usuario || '')}" placeholder="Ex.: joao.silva"></span></label>
-              <label class="admin-user-field"><span>E-mail <b>*</b></span><span class="admin-user-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="${prefixo}_email" class="config-input" type="email" autocomplete="email" required value="${escapeAttr(usuario.email || '')}" placeholder="Digite o e-mail do usuário"></span></label>
-              <label class="admin-user-field"><span>CPF</span><span class="admin-user-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h.01M11 14h.01M15 14h2"/></svg><input id="${prefixo}_cpf" class="config-input" type="text" inputmode="numeric" maxlength="14" data-partner-mask="cpf" value="${escapeAttr(cpf)}" oninput="aplicarMascaraParceiroIndicacao(this)" placeholder="Digite o CPF"></span></label>
-              <label class="admin-user-field"><span>Telefone</span><span class="admin-user-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.69 2.8a2 2 0 0 1-.45 2.11L8.05 8.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.57 2.8.69A2 2 0 0 1 22 16.92Z"/></svg><input id="${prefixo}_telefone" class="config-input" type="tel" inputmode="tel" maxlength="24" data-partner-mask="telefone" value="${escapeAttr(telefone)}" oninput="aplicarMascaraParceiroIndicacao(this)" placeholder="Digite o telefone"></span></label>
-              <label class="admin-user-field"><span>Perfil <b>*</b></span><span class="admin-user-input-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/></svg><select id="${prefixo}_perfil" class="config-input" required>${renderOptionsPerfisAdmin(usuario.perfil_id || '')}</select></span></label>
-            ${editando ? `
-              <section class="admin-user-access-panel">
-                <div class="admin-user-access-actions">
-                  <button class="secondary-btn" type="button" onclick="abrirPermissoesPeloModalUsuario('${escapeAttr(usuarioId)}')">Editar permissões</button>
-                  <button class="secondary-btn" type="button" onclick="gerarSenhaTemporariaUsuarioAdmin()">Gerar nova senha</button>
-                </div>
-                ${senhaTemporaria ? `
-                  <div class="admin-user-password-box">
-                    <div class="admin-user-password-header">
-                      <strong>Senha provisória</strong>
-                      <p>${state.admin.credencialModal?.sincronizando ? 'Sincronizando com o Supabase Auth…' : 'Senha sincronizada com o Supabase Auth. O usuário deverá trocá-la no próximo acesso.'}</p>
-                    </div>
-                    <div class="admin-user-password-value" aria-live="polite">${escapeHtml(senhaTemporaria)}</div>
-                    <div class="admin-user-password-actions">
-                      <button class="secondary-btn" type="button" onclick="copiarSenhaTemporariaUsuarioAdmin()" ${state.admin.credencialModal?.sincronizando ? 'disabled' : ''}>${senhaCopiada ? 'Copiada' : 'Copiar'}</button>
-                      <button class="secondary-btn" type="button" onclick="gerarSenhaTemporariaUsuarioAdmin()" ${state.admin.credencialModal?.sincronizando ? 'disabled' : ''}>Gerar outra</button>
-                    </div>
-                  </div>
-                ` : ''}
-              </section>
-            ` : ''}
-              </fieldset>
-              <p class="admin-message error" data-admin-user-form-error role="alert" hidden></p>
-              <div class="small-modal-actions">
-                ${podeExcluirUsuario ? `<button class="secondary-btn admin-user-delete-btn" type="button" data-admin-user-delete onclick="excluirUsuarioAdmin('${escapeAttr(usuarioId)}')"><i data-lucide="trash-2" aria-hidden="true"></i> Excluir usuário</button>` : ''}
-                <button class="secondary-btn" type="button" data-admin-user-cancel onclick="fecharModalNovoRegistro()">Cancelar</button>
-                ${somenteLeitura ? '' : '<button class="save-btn" type="submit" data-admin-user-submit>Salvar</button>'}
-              </div>
-            </form>
-          `}
-      </section>
-  `;
+        <button class="hub-ds-button" aria-label="${voltar}" onclick="fecharModalNovoRegistro()" ${ocupado ? 'disabled' : ''}><i data-lucide="chevron-left" aria-hidden="true"></i><span>${voltar}</span></button>
+      </header>
+      <div class="hub-ds-panel">
+        <nav class="profile-tabs${etapas ? ' is-steps' : ''}" aria-label="${etapas ? 'Etapas' : 'Seções'} do ${nome}">
+          <button type="button" aria-current="${permissoes ? 'false' : atual}" onclick="${dados}" ${!permissoes || ocupado ? 'disabled' : ''}>${etapas ? '<span class="profile-step" aria-hidden="true">1</span>' : '<i data-lucide="user-round" aria-hidden="true"></i>'}<span>Dados do ${nome}</span></button>
+          ${abrirPermissoes ? `<button type="button" aria-current="${permissoes ? atual : 'false'}" onclick="${abrirPermissoes}" ${permissoes || ocupado ? 'disabled' : ''}>
+            ${etapas ? '<span class="profile-step" aria-hidden="true">2</span>' : '<i data-lucide="shield-check" aria-hidden="true"></i>'}
+            <span>${usuarios ? 'Permissões adicionais' : 'Permissões'}</span>
+            ${pendente ? '<span class="profile-pending" title="Alterações pendentes"><span class="profile-sr">, com alterações pendentes</span></span>' : ''}
+          </button>` : ''}
+        </nav>
+        ${message && !ocultarMensagem ? `<p class="admin-message hub-ds-message" role="status">${escapeHtml(message)}</p>` : ''}
+        ${conteudo}
+      </div>
+    </section>`;
 }
 
-function renderPermissoesUsuarioAdmin() {
-  return '';
-}
-
-function renderConteudoPermissoesUsuarioAdmin(usuarioId, usuario, modulos, perfilPermissoesPorChave, permissoesUsuarioPorChave, modal) {
+function renderFormularioUsuarioAdmin(dados, prefixo, id) {
+  const leitura = id && !pode('admin.usuarios', 'update');
+  const { senhaTemporaria, sincronizando, senhaCopiada } = state.admin.credencialModal || {};
+  const excluir = id && pode('admin.usuarios', 'delete') && id !== state.usuario?.id;
   return `
-    <div class="permission-module-list">
-      <div class="permission-global-toolbar">
-        <label class="permission-search" aria-label="Buscar recurso">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-          <input type="search" value="${escapeAttr(modal.searchTerm || '')}" placeholder="Buscar recurso..." oninput="filtrarRecursosPermissoesUsuarioAdmin(this.value)">
+    <form id="${prefixo}_form" class="profile-form hub-ds-flow" oninput="guardarDadosUsuarioAdmin(this)" onchange="guardarDadosUsuarioAdmin(this)" onsubmit="${leitura ? 'event.preventDefault()' : `salvarUsuarioAdmin(event, '${id}')`}">
+      <fieldset class="access-fields" ${leitura || sincronizando ? 'disabled' : ''}>
+        <legend>Dados cadastrais</legend>
+        <label class="hub-ds-field">Nome *
+          <input id="${prefixo}_nome" class="hub-ds-input" autocomplete="name" required value="${escapeAttr(dados.nome || '')}" placeholder="Nome completo">
         </label>
-        <div class="permission-global-toolbar-group permission-view-actions">
-          <button class="secondary-btn" type="button" onclick="alternarTodosModulosPermissoesUsuario(true)"><i data-lucide="maximize-2" aria-hidden="true"></i> Expandir todos</button>
-          <button class="secondary-btn" type="button" onclick="alternarTodosModulosPermissoesUsuario(false)"><i data-lucide="minimize-2" aria-hidden="true"></i> Recolher todos</button>
-          <button class="secondary-btn" type="button" onclick="aplicarLoteGlobalPermissoesUsuario('${escapeAttr(usuarioId)}', '')" ${modal.applying ? 'disabled' : ''}><i data-lucide="rotate-ccw" aria-hidden="true"></i> Restaurar padrão</button>
-        </div>
-        <div class="permission-inheritance-hint"><i data-lucide="info" aria-hidden="true"></i> Permissões herdadas do perfil</div>
-        <details class="permission-global-more">
-          <summary aria-label="Mais ações"><i data-lucide="more-horizontal" aria-hidden="true"></i></summary>
-          <div class="permission-global-more-menu">
-            <button type="button" onclick="aplicarLoteGlobalPermissoesUsuario('${escapeAttr(usuarioId)}', 'permitir')" ${modal.applying ? 'disabled' : ''}>Conceder tudo</button>
-            <button type="button" onclick="aplicarLoteGlobalPermissoesUsuario('${escapeAttr(usuarioId)}', 'negar')" ${modal.applying ? 'disabled' : ''}>Remover tudo</button>
-          </div>
-        </details>
-      </div>
-      ${modulos.map(modulo => renderModuloPermissoesUsuarioAdmin(usuarioId, usuario, modulo, perfilPermissoesPorChave, permissoesUsuarioPorChave, modal)).join('')}
-    </div>
-  `;
+        <label class="hub-ds-field">E-mail *
+          <input id="${prefixo}_email" class="hub-ds-input" type="email" autocomplete="email" required value="${escapeAttr(dados.email || '')}" placeholder="nome@empresa.com.br">
+        </label>
+        <label class="hub-ds-field">CPF
+          <input id="${prefixo}_cpf" class="hub-ds-input" inputmode="numeric" maxlength="14" data-partner-mask="cpf" value="${escapeAttr(formatarMascaraParceiro(dados.cpf || '', 'cpf'))}" oninput="aplicarMascaraParceiroIndicacao(this)" placeholder="000.000.000-00">
+        </label>
+        <label class="hub-ds-field">Telefone
+          <input id="${prefixo}_telefone" class="hub-ds-input" type="tel" inputmode="tel" maxlength="24" data-partner-mask="telefone" value="${escapeAttr(formatarMascaraParceiro(dados.telefone || '', 'telefone'))}" oninput="aplicarMascaraParceiroIndicacao(this)" placeholder="(00) 00000-0000">
+        </label>
+      </fieldset>
+      <fieldset class="access-fields access-login" ${leitura || sincronizando ? 'disabled' : ''}>
+        <legend>Acesso ao sistema</legend>
+        <label class="hub-ds-field">Nome de usuário *
+          <input id="${prefixo}_nome_usuario" class="hub-ds-input" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\\-]{3,32}" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${escapeAttr(dados.nome_usuario || '')}" placeholder="Ex.: joao.silva">
+        </label>
+        <label class="hub-ds-field">Perfil *
+          <select class="hub-ds-input" data-hub-native-select="skip" id="${prefixo}_perfil" required>${renderOptionsPerfisAdmin(dados.perfil_id || '')}</select>
+        </label>
+        <label class="hub-ds-field">Status
+          <select class="hub-ds-input" data-hub-native-select="skip" id="${prefixo}_status">${renderOptionsStatusUsuario(dados.status || 'pendente')}</select>
+        </label>
+      </fieldset>
+      ${id && !leitura ? `<div class="access-password">
+        <button class="hub-ds-button" type="button" onclick="gerarSenhaTemporariaUsuarioAdmin()" ${sincronizando ? 'disabled' : ''}><i data-lucide="lock-keyhole" aria-hidden="true"></i>${sincronizando ? 'Gerando senha...' : 'Gerar nova senha'}</button>
+        ${senhaTemporaria && !sincronizando ? `<code class="access-password-value" aria-live="polite">${escapeHtml(senhaTemporaria)}</code>
+          <button class="hub-ds-button" type="button" onclick="copiarSenhaTemporariaUsuarioAdmin()">${senhaCopiada ? 'Copiada' : 'Copiar senha'}</button>` : '<small>A nova senha substitui a atual imediatamente.</small>'}
+      </div>` : ''}
+      <p class="admin-message error" data-admin-user-form-error role="alert" hidden></p>
+      <footer class="profile-actions">
+        ${excluir ? `<button class="hub-ds-button hub-ds-button--danger" type="button" data-admin-user-delete onclick="excluirUsuarioAdmin('${id}')" ${sincronizando ? 'disabled' : ''}><i data-lucide="trash-2" aria-hidden="true"></i>Excluir usuário</button>` : ''}
+        <button class="hub-ds-button" type="button" data-admin-user-cancel onclick="fecharModalNovoRegistro()" ${sincronizando ? 'disabled' : ''}>${leitura ? 'Fechar' : 'Cancelar'}</button>
+        ${leitura ? '' : `<button class="hub-ds-button hub-ds-button--primary" type="submit" data-admin-user-submit ${sincronizando ? 'disabled' : ''}><i data-lucide="save" aria-hidden="true"></i>Salvar usuário</button>`}
+      </footer>
+    </form>`;
 }
 
-function renderModuloPermissoesUsuarioAdmin(usuarioId, usuario, modulo, perfilPermissoesPorChave, permissoesUsuarioPorChave, modal) {
-  const expandido = modal.expandedModules?.[modulo.chave] !== false;
-  const atualizando = modal.moduleUpdating === modulo.chave;
-  const recursos = modulo.linhas.length;
-  const concedidas = modulo.linhas.reduce((total, recurso) => total + OPCOES_PERMISSAO_PERFIL.filter(opcao => {
-    const acoes = obterAcoesTecnicasPermissaoUsuarioAgrupadas(recurso, opcao);
-    return acoes.length > 0 && acoes.every(acao => obterResultadoFinalPermissaoUsuario(usuario, perfilPermissoesPorChave, permissoesUsuarioPorChave, recurso.chave, acao));
-  }).length, 0);
-
-  return `
-    <article class="permission-module-card ${expandido ? 'is-open' : ''}" data-module-key="${escapeAttr(modulo.chave)}" data-search="${escapeAttr([modulo.nome, ...modulo.linhas.map(recurso => recurso.rotulo_recurso || recurso.nome || recurso.chave)].join(' '))}">
-      <div class="permission-module-header">
-        <button class="permission-module-toggle" type="button" onclick="alternarModuloPermissoesUsuario('${escapeAttr(modulo.chave)}')" aria-expanded="${expandido ? 'true' : 'false'}">
-          <span class="permission-module-control" aria-hidden="true"><i data-lucide="chevron-${expandido ? 'down' : 'right'}"></i></span>
-          <span class="permission-module-icon" aria-hidden="true"><i data-lucide="folder"></i></span>
-          <strong>${escapeHtml(modulo.nome)}</strong>
-        </button>
-        <div class="permission-module-summary">
-          <span>${recursos} ${recursos === 1 ? 'recurso' : 'recursos'}</span>
-          <span class="${concedidas ? 'has-grants' : ''}">${concedidas} ${concedidas === 1 ? 'concedida' : 'concedidas'}</span>
-          <details class="permission-module-more">
-            <summary aria-label="Ações de ${escapeAttr(modulo.nome)}"><i data-lucide="more-horizontal" aria-hidden="true"></i></summary>
-            <div class="permission-module-more-menu">
-              <button type="button" onclick="aplicarLoteModuloPermissoesUsuario('${escapeAttr(usuarioId)}', '${escapeAttr(modulo.chave)}', 'permitir')" ${modal.applying ? 'disabled' : ''}>Conceder tudo</button>
-              <button type="button" onclick="aplicarLoteModuloPermissoesUsuario('${escapeAttr(usuarioId)}', '${escapeAttr(modulo.chave)}', 'negar')" ${modal.applying ? 'disabled' : ''}>Remover tudo</button>
-              <button type="button" onclick="aplicarLoteModuloPermissoesUsuario('${escapeAttr(usuarioId)}', '${escapeAttr(modulo.chave)}', '')" ${modal.applying ? 'disabled' : ''}>Restaurar padrão</button>
-            </div>
-          </details>
-        </div>
-      </div>
-      ${atualizando ? '<p class="quick-link-empty">Aplicando alterações neste módulo...</p>' : ''}
-      ${expandido ? renderTabelaModuloPermissoesUsuarioAdmin(usuarioId, usuario, modulo, perfilPermissoesPorChave, permissoesUsuarioPorChave, modal) : ''}
-    </article>
-  `;
-}
-
-function renderTabelaModuloPermissoesUsuarioAdmin(usuarioId, usuario, modulo, perfilPermissoesPorChave, permissoesUsuarioPorChave, modal) {
-  return `
-    <div class="permission-table-wrap">
-      <table class="permission-table">
-        <thead>
-          <tr>
-            <th>Recurso</th>
-            ${OPCOES_PERMISSAO_PERFIL.map(opcao => `<th>${escapeHtml(opcao.label)}</th>`).join('')}
-          </tr>
-        </thead>
-        <tbody>
-          ${modulo.linhas.map(recurso => `
-            <tr data-resource-key="${escapeAttr(recurso.chave)}" data-tree-level="${Number(recurso.nivel_hierarquia) || 0}" class="${recurso.tem_filhos ? 'is-tree-parent' : 'is-tree-leaf'}">
-              <td>
-                <div class="permission-tree-resource" style="--permission-tree-indent: ${Math.max(0, (Number(recurso.nivel_hierarquia) || 0) - 1) * 24}px">
-                  ${recurso.nivel_hierarquia ? '<span class="permission-tree-branch" aria-hidden="true"></span>' : ''}
-                  <strong>${escapeHtml(recurso.nivel_hierarquia ? (recurso.rotulo_recurso || recurso.nome || recurso.chave) : 'Acesso ao módulo')}</strong>
-                </div>
-              </td>
-              ${OPCOES_PERMISSAO_PERFIL.map(opcao => {
-                const acoes = obterAcoesTecnicasPermissaoUsuarioAgrupadas(recurso, opcao);
-                if (!acoes.length) {
-                  return '<td class="permission-cell permission-cell-empty">-</td>';
-                }
-
-                const resultados = acoes.map(acao => obterResultadoFinalPermissaoUsuario(usuario, perfilPermissoesPorChave, permissoesUsuarioPorChave, recurso.chave, acao));
-                const efeitos = acoes.map(acao => permissoesUsuarioPorChave[`${recurso.chave}:${acao}`] || '');
-                const marcado = resultados.every(Boolean);
-                const parcial = resultados.some(Boolean) && !marcado;
-                const herdado = efeitos.every(efeito => !efeito);
-                const fontesMistas = efeitos.some(Boolean) && efeitos.some(efeito => !efeito);
-                const estado = herdado
-                  ? parcial ? 'herdada do perfil, com resultado misto' : 'herdada do perfil'
-                  : fontesMistas
-                    ? parcial ? 'mista entre herança do perfil e ajustes individuais' : 'combina herança do perfil e ajustes individuais'
-                    : parcial ? 'personalizada com resultado misto' : 'personalizada para este usuário';
-                const classeEstado = [
-                  parcial ? 'is-mixed' : '',
-                  herdado ? 'is-inherited' : '',
-                  fontesMistas && !parcial ? 'is-source-mixed' : ''
-                ].filter(Boolean).join(' ');
-                return `
-                  <td class="permission-cell">
-                    <label class="permission-checkbox home-modules-visibility">
-                      <input type="checkbox" data-permission-group="${escapeAttr(opcao.id)}" ${marcado ? 'checked' : ''} ${classeEstado ? `class="${classeEstado}"` : ''} ${parcial ? 'aria-checked="mixed"' : ''} ${modal.applying ? 'disabled' : ''} aria-label="${escapeAttr(opcao.label)}: ${escapeAttr(recurso.rotulo_recurso || recurso.nome || recurso.chave)} — ${estado}" title="${estado}" onchange="alternarCheckboxPermissaoUsuarioGrupo('${escapeAttr(usuarioId)}', '${escapeAttr(recurso.chave)}', '${escapeAttr(opcao.id)}', this.checked)">
-                      <span class="home-modules-switch permission-toggle-switch" aria-hidden="true"></span>
-                    </label>
-                  </td>
-                `;
-              }).join('')}
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-
-function renderPerfisAdmin() {
-  if (state.admin.perfilModalEtapa === 'permissoes'
-    && (state.admin.editando.perfis || state.admin.modalNovo === 'perfis')) {
-    return renderPermissoesPerfilAdmin();
+function renderPermissoesUsuarioAdmin(usuario) {
+  if (state.admin.usuarioPermissoesId !== usuario.id) {
+    return `<div class="profile-tools"><button class="hub-ds-button" onclick="abrirPermissoesUsuarioAdmin('${escapeAttr(usuario.id)}', { skipRouteUpdate: true })">Recarregar permissões</button></div>`;
   }
-
-  const records = state.admin.perfis || [];
-  const recordsFiltrados = obterPerfisFiltradosAdmin(records);
-  const limite = Math.max(1, Number(state.admin.limitePerfis) || 15);
-  const totalPaginas = Math.max(1, Math.ceil(recordsFiltrados.length / limite));
-  const paginaAtual = Math.min(Math.max(1, Number(state.admin.paginaPerfis) || 1), totalPaginas);
-  const inicio = (paginaAtual - 1) * limite;
-  const recordsPagina = recordsFiltrados.slice(inicio, inicio + limite);
-  const resumo = obterResumoRegistros(records);
-
-  state.admin.paginaPerfis = paginaAtual;
-
+  const perfil = escapeHtml(nomePerfilUsuarioAdmin(usuario));
+  const link = usuario.perfil_id && podeAcessarAbaAdmin('perfis') && pode('admin.permissoes', 'view');
+  const destino = `${montarCaminhoHub('administracao')}/cadastros/perfis/${encodeURIComponent(usuario.perfil_id)}/permissoes`;
+  const mudouPerfil = state.admin.usuarioDraft && state.admin.usuarioDraft.perfil_id !== usuario.perfil_id;
   return `
-    <section class="admin-panel">
-      <div class="admin-panel-header">
-        <div class="admin-users-header-row admin-profiles-header-row">
-          <h2>Perfis de Acesso</h2>
-          <div class="action-toolbar admin-users-toolbar admin-profiles-toolbar">
-            ${pode('admin.perfis', 'create') ? '<button class="add-small-btn action-toolbar-btn admin-users-add-btn" type="button" onclick="abrirModalNovoRegistro(\'perfis\')">+ Adicionar</button>' : ''}
-            <label class="action-toolbar-field admin-users-search admin-profiles-search" for="admin_perfil_busca" aria-label="Filtrar perfis">
-              <input
-                id="admin_perfil_busca"
-                class="config-input action-toolbar-input admin-users-search-input"
-                type="search"
-                value="${escapeAttr(state.admin.buscaPerfisDigitada || '')}"
-                placeholder="Filtrar perfis"
-                oninput="alterarBuscaPerfisAdmin(this.value)"
-              >
-            </label>
-          </div>
-        </div>
-
-        <div class="crud-filters admin-user-filters admin-profile-filters" role="group" aria-label="Filtro de status dos perfis">
-          ${renderFiltroPerfisAdmin('todos', 'Todos', resumo.total)}
-          ${renderFiltroPerfisAdmin('ativo', 'Ativos', resumo.ativos || 0)}
-          ${renderFiltroPerfisAdmin('inativo', 'Inativos', resumo.inativos || 0)}
-        </div>
-      </div>
-
-      ${state.admin.message ? `<p class="admin-message">${escapeHtml(state.admin.message)}</p>` : ''}
-      ${state.admin.loading ? renderHubLoading('Carregando perfis...') : renderListaPerfisAdmin(recordsPagina)}
-      ${state.admin.loading ? '' : renderPaginacaoPerfisAdmin(totalPaginas, paginaAtual)}
-      ${renderModalPerfilAdmin()}
-    </section>
-  `;
-}
-
-function renderFiltroPerfisAdmin(filtro, label, total) {
-  const ativo = state.admin.filtros.perfis === filtro;
-  const classes = [
-    'filter-btn',
-    filtro === 'ativo' ? 'filter-status-ativo' : '',
-    filtro === 'inativo' ? 'filter-status-bloqueados-inativos' : '',
-    ativo ? 'active' : ''
-  ].filter(Boolean).join(' ');
-
-  return `
-    <button class="${classes}" type="button" onclick="selecionarFiltroPerfisAdmin('${filtro}')" aria-pressed="${ativo ? 'true' : 'false'}">
-      ${escapeHtml(label)} <span>${escapeHtml(String(total))}</span>
-    </button>
-  `;
+    <div class="access-inheritance">
+      <span>Perfil de origem · ${link ? `<a href="${escapeAttr(destino)}" target="_blank" rel="noopener" aria-label="Abrir permissões do perfil ${escapeAttr(nomePerfilUsuarioAdmin(usuario))} em nova aba">${perfil}<i data-lucide="external-link" aria-hidden="true"></i></a>` : `<strong>${perfil}</strong>`}</span>
+      <span class="access-key">Ajuste individual</span>
+      ${mudouPerfil ? '<small>As permissões exibidas usam o perfil salvo. Salve os dados do usuário para mudar a herança.</small>' : ''}
+    </div>
+    ${renderMatrizPermissoesAdmin({
+      id: usuario.id, usuario, nome: usuario.nome || usuario.email,
+      herdadas: obterPermissoesPerfilPorChave(state.admin.perfilPermissoes),
+      modal: state.admin.permissionModal, somenteLeitura: false
+    })}`;
 }
 
 function obterPerfisFiltradosAdmin(records) {
@@ -5995,17 +5595,7 @@ function selecionarFiltroPerfisAdmin(filtro) {
 }
 
 function alterarBuscaPerfisAdmin(valor) {
-  state.admin.buscaPerfisDigitada = valor;
-  window.clearTimeout(state.admin.buscaPerfisTimer);
-  state.admin.buscaPerfisTimer = window.setTimeout(() => {
-    if ((state.admin.buscaPerfisAplicada || '') === (state.admin.buscaPerfisDigitada || '')) {
-      return;
-    }
-
-    state.admin.buscaPerfisAplicada = state.admin.buscaPerfisDigitada;
-    state.admin.paginaPerfis = 1;
-    renderAdministracao();
-  }, 320);
+  atualizarBuscaDiretorioAdmin('perfis', valor);
 }
 
 function selecionarPaginaPerfisAdmin(pagina) {
@@ -6018,75 +5608,29 @@ function selecionarPaginaPerfisAdmin(pagina) {
   renderAdministracao();
 }
 
-function renderPaginacaoPerfisAdmin(totalPaginas, paginaAtual) {
-  if (totalPaginas <= 1) {
-    return '';
-  }
-
-  return `
-    <nav class="admin-users-pagination admin-profiles-pagination" aria-label="Paginação de perfis">
-      ${Array.from({ length: totalPaginas }, (_, index) => {
-        const pagina = index + 1;
-        const classes = ['admin-users-page-btn', pagina === paginaAtual ? 'active' : ''].filter(Boolean).join(' ');
-        return `
-          <button
-            class="${classes}"
-            type="button"
-            onclick="selecionarPaginaPerfisAdmin(${pagina})"
-            aria-current="${pagina === paginaAtual ? 'page' : 'false'}"
-          >
-            ${pagina}
-          </button>
-        `;
-      }).join('')}
-    </nav>
-  `;
-}
-
-function renderListaPerfisAdmin(records) {
-  if (!records.length) {
-    return '<p class="quick-link-empty">Nenhum perfil cadastrado.</p>';
-  }
-
-  return `
-    <div class="crud-list admin-profiles-list">
-      <div class="crud-header">
-        <span>Ações</span>
-        <span>Perfil</span>
-        <span>Status</span>
-        <span>Permissões-base</span>
-      </div>
-      ${records.map(perfil => renderPerfilAdmin(perfil)).join('')}
-    </div>
-  `;
+function renderStatusPerfilAdmin(perfil) {
+  const ativo = perfil.status === 'ativo';
+  return `<span class="hub-ds-status ${ativo ? 'hub-ds-status--success' : ''}">${ativo ? 'Ativo' : 'Inativo'}</span>`;
 }
 
 function renderPerfilAdmin(perfil) {
-  const id = escapeAttr(perfil.id || '');
-  const podeEditar = pode('admin.perfis', 'update');
-  const podeAbrir = podeEditar || pode('admin.permissoes', 'view');
-  const status = perfil.status || 'inativo';
-  const rotuloStatus = status === 'ativo' ? 'Ativo' : 'Inativo';
-  const resumoPermissoes = obterResumoPermissoesPerfilAdmin(perfil);
-
+  const id = escapeAttr(perfil.id);
+  const editar = pode('admin.perfis', 'update');
+  const visualizar = pode('admin.permissoes', 'view');
   return `
-    <article class="crud-row admin-profile-row">
-      <div class="crud-actions admin-profile-actions">
-        ${renderHubStatusDot(status, 'do perfil')}
-        <button class="icon-btn" type="button" onclick="editarPerfilAdmin('${id}')" title="${podeEditar ? 'Editar perfil' : 'Visualizar perfil'}" aria-label="${podeEditar ? 'Editar perfil' : 'Visualizar perfil'}" ${podeAbrir ? '' : 'disabled'}><i data-lucide="search" aria-hidden="true"></i></button>
-      </div>
-
-      <div class="admin-user-main admin-profile-main">
-        <div class="admin-user-identity admin-profile-identity">
-          <strong>${escapeHtml(perfil.nome || perfil.slug || 'Sem nome')}</strong>
+    <article class="profile-row">
+      <div class="profile-identity">
+        <span class="profile-symbol"><i data-lucide="users-round" aria-hidden="true"></i></span>
+        <div><strong>${escapeHtml(perfil.nome || perfil.slug || 'Sem nome')}</strong>
           ${perfil.descricao ? `<small>${escapeHtml(perfil.descricao)}</small>` : ''}
         </div>
       </div>
-
-      <span class="badge admin-profile-status-badge status-${escapeAttr(status)}">${escapeHtml(rotuloStatus)}</span>
-      <span class="admin-user-permissions-summary admin-profile-permissions-summary">${escapeHtml(resumoPermissoes)}</span>
-
-      <input id="perfil_${id}_slug" type="hidden" value="${escapeAttr(perfil.slug || '')}">
+      ${renderStatusPerfilAdmin(perfil)}
+      <span class="profile-count">${escapeHtml(obterResumoPermissoesPerfilAdmin(perfil))}</span>
+      <div class="profile-actions">
+        ${editar || visualizar ? `<button class="hub-ds-button" onclick="editarPerfilAdmin('${id}')"><i data-lucide="${editar ? 'pencil' : 'search'}" aria-hidden="true"></i>${editar ? 'Editar perfil' : 'Ver perfil'}</button>` : ''}
+        ${visualizar ? `<button class="hub-ds-button profile-permissions-link" onclick="abrirPermissoesPerfilAdmin('${id}')"><i data-lucide="shield-check" aria-hidden="true"></i>Permissões</button>` : ''}
+      </div>
     </article>
   `;
 }
@@ -6106,237 +5650,393 @@ function obterResumoPermissoesPerfilAdmin(perfil) {
     return 'Nenhuma permissão-base';
   }
 
-  return `${total} permissão${total > 1 ? 'ões' : ''}-base`;
+  return `${total} ${total > 1 ? 'permissões' : 'permissão'}-base`;
 }
 
-function renderModalPerfilAdmin() {
-  const editandoId = state.admin.editando.perfis || '';
-  const editando = Boolean(editandoId);
-  const somenteLeitura = editando && !pode('admin.perfis', 'update');
-  const criando = state.admin.modalNovo === 'perfis' && !editando;
-  const perfil = editando
-    ? (state.admin.perfis || []).find(item => item.id === editandoId) || {}
-    : {};
-  const draft = state.admin.perfilModalDraft || {};
-  const etapa = state.admin.perfilModalEtapa || 'dados';
-  const emPermissoes = etapa === 'permissoes' && (editando || criando);
-
-  if (state.admin.modalNovo !== 'perfis' && !editando) {
-    return '';
+function renderEditorPerfilAdmin() {
+  const admin = state.admin;
+  const id = admin.editando.perfis;
+  const perfil = id && admin.perfis.find(item => item.id === id);
+  const permissoes = admin.perfilModalEtapa === 'permissoes';
+  if (admin.loading) return renderHubLoading('Carregando perfil...');
+  if ((id && !perfil) || (!id && !pode('admin.perfis', 'create')) || (permissoes && !pode('admin.permissoes', 'view'))) {
+    return `<section class="hub-ds-panel"><p>${escapeHtml(admin.message || 'Perfil indisponível.')}</p>
+      <button class="hub-ds-button" onclick="fecharModalNovoRegistro()">Voltar para perfis</button></section>`;
   }
-
-  const prefixo = editando ? `perfil_${editandoId}` : 'perfil_novo';
-  const recursos = state.admin.recursos || [];
-  const permissoes = state.admin.perfilPermissoes || [];
-  const modal = state.admin.permissionModal || {};
-  const permissoesOriginaisPorChave = editando
-    ? mapearPermissoesPerfilPorChaveSimples(permissoes, editandoId)
-    : {};
-  const permissoesPorChave = Object.keys(modal.draftProfilePermissions || {}).length
-    ? (modal.draftProfilePermissions || {})
-    : permissoesOriginaisPorChave;
-  const modulos = construirEstruturaPermissoesUsuario(recursos);
-  const textoBotaoSalvar = modal.applying && modal.submitMode !== 'close' ? 'Salvando...' : 'Salvar';
-  const textoBotaoSalvarFechar = modal.applying && modal.submitMode === 'close' ? 'Salvando...' : 'Salvar e fechar';
-  const totalPermissoesSelecionadas = Object.values(modal.draftProfilePermissions || {}).filter(Boolean).length;
-  const tituloModal = emPermissoes
-    ? editando ? 'Permissões do perfil' : 'Permissões do novo perfil'
-    : editando ? somenteLeitura ? 'Visualizar perfil' : 'Editar perfil' : 'Adicionar perfil';
-
-  return `
-    <div class="modal-backdrop ${emPermissoes ? 'admin-user-modal-backdrop' : ''}" role="dialog" aria-modal="true" aria-label="${tituloModal}">
-      <section class="small-modal admin-profile-modal ${emPermissoes ? 'admin-user-modal is-permissions-stage' : ''}">
-        <div class="small-modal-header">
-          <h3>${tituloModal}</h3>
-          <button class="icon-btn" type="button" onclick="fecharModalNovoRegistro()" title="Fechar" aria-label="Fechar">×</button>
-        </div>
-        ${emPermissoes
-          ? `
-            <div class="permission-modal-layout">
-              <div class="permission-modal-content">
-                ${renderConteudoPermissoesPerfilAdmin(editando ? editandoId : '', editando ? perfil : draft, modulos, permissoesPorChave, modal)}
-              </div>
-            </div>
-            <div class="small-modal-actions admin-user-permissions-actions">
-              <button class="secondary-btn" type="button" onclick="voltarEtapaModalPerfilAdmin()">Voltar para perfil</button>
-              ${editando
-                ? `
-                  <div class="admin-user-permissions-actions-right">
-                    <button class="save-btn" type="button" onclick="salvarPermissoesPerfilAdmin('${escapeAttr(editandoId)}')" ${modal.applying || !modal.dirty ? 'disabled' : ''}>${textoBotaoSalvar}</button>
-                    <button class="secondary-btn" type="button" onclick="salvarPermissoesPerfilAdmin('${escapeAttr(editandoId)}', true)" ${modal.applying || !modal.dirty ? 'disabled' : ''}>${textoBotaoSalvarFechar}</button>
-                  </div>
-                `
-                : `
-                  <div class="admin-user-permissions-actions-right">
-                    ${totalPermissoesSelecionadas
-                      ? `<button class="save-btn" type="button" onclick="salvarNovoPerfilComPermissoesAdmin()" ${modal.applying ? 'disabled' : ''}>${modal.applying ? 'Salvando...' : 'Salvar perfil'}</button>`
-                      : '<span class="quick-link-empty admin-profile-save-hint">Selecione ao menos uma permissão para salvar.</span>'}
-                  </div>
-                `}
-            </div>
-          `
-          : `
-            ${!editando ? `
-            <label><span>Identificador</span><input id="${prefixo}_slug" class="config-input" type="text" placeholder="ex: financeiro" value="${escapeAttr(draft.slug || '')}" ${somenteLeitura ? 'disabled' : ''}></label>
-            ` : ''}
-            <label><span>Nome</span><input id="${prefixo}_nome" class="config-input" type="text" value="${escapeAttr(editando ? perfil.nome || '' : draft.nome || '')}" ${somenteLeitura ? 'disabled' : ''}></label>
-            <label><span>Descrição</span><input id="${prefixo}_descricao" class="config-input" type="text" value="${escapeAttr(editando ? perfil.descricao || '' : draft.descricao || '')}" ${somenteLeitura ? 'disabled' : ''}></label>
-            <label><span>Status</span><select id="${prefixo}_status" class="config-input" ${somenteLeitura ? 'disabled' : ''}><option value="ativo" ${(editando ? perfil.status : draft.status) === 'ativo' || (!editando && !draft.status) ? 'selected' : ''}>Ativo</option><option value="inativo" ${(editando ? perfil.status : draft.status) === 'inativo' ? 'selected' : ''}>Inativo</option></select></label>
-            ${editando ? `
-              <section class="admin-user-access-panel admin-profile-permissions-panel">
-                <div class="admin-user-access-actions">
-                  <button class="secondary-btn" type="button" onclick="abrirPermissoesPerfilAdmin('${escapeAttr(editandoId)}')" ${pode('admin.permissoes', 'view') ? '' : 'disabled'}>${somenteLeitura ? 'Visualizar permissões' : 'Editar permissões'}</button>
-                </div>
-              </section>
-            ` : ''}
-            ${editando
-              ? `
-                <div class="small-modal-actions admin-user-permissions-actions">
-                  ${!somenteLeitura && pode('admin.perfis', 'delete')
-                    ? `<button class="secondary-btn danger" type="button" onclick="excluirPerfilAdmin('${escapeAttr(editandoId)}')" ${perfil.sistema ? 'disabled title="Perfis do sistema não podem ser excluídos"' : ''}>Excluir perfil</button>`
-                    : '<span></span>'}
-                  <div class="admin-user-permissions-actions-right">
-                    <button class="secondary-btn" type="button" onclick="fecharModalNovoRegistro()">${somenteLeitura ? 'Fechar' : 'Cancelar'}</button>
-                    ${somenteLeitura ? '' : `<button class="save-btn" type="button" onclick="salvarPerfilAdmin('${escapeAttr(editandoId)}')">Salvar</button>`}
-                  </div>
-                </div>
-              `
-              : `
-                <div class="small-modal-actions">
-                  <button class="secondary-btn" type="button" onclick="fecharModalNovoRegistro()">Cancelar</button>
-                  <button class="save-btn" type="button" onclick="avancarPermissoesNovoPerfilAdmin()">Avançar para permissões</button>
-                </div>
-              `}
-          `}
-      </section>
-    </div>
-  `;
-}
-
-function renderConteudoPermissoesPerfilAdmin(perfilId, perfil, modulos, permissoesPorChave, modal, somenteLeitura = false) {
-  return `
-    <div class="permission-module-list">
-      <div class="permission-global-toolbar">
-        <label class="permission-search" aria-label="Buscar recurso">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-          <input type="search" value="${escapeAttr(modal.searchTerm || '')}" placeholder="Buscar recurso..." oninput="filtrarRecursosPermissoesUsuarioAdmin(this.value)">
-        </label>
-        <div class="permission-global-toolbar-group permission-view-actions">
-          <button class="secondary-btn" type="button" onclick="alternarTodosModulosPermissoesPerfil(true)"><i data-lucide="maximize-2" aria-hidden="true"></i> Expandir todos</button>
-          <button class="secondary-btn" type="button" onclick="alternarTodosModulosPermissoesPerfil(false)"><i data-lucide="minimize-2" aria-hidden="true"></i> Recolher todos</button>
-        </div>
-        <div class="permission-inheritance-hint"><i data-lucide="info" aria-hidden="true"></i> Permissões padrão do perfil</div>
-        <details class="permission-global-more">
-          <summary aria-label="Mais ações"><i data-lucide="more-horizontal" aria-hidden="true"></i></summary>
-          <div class="permission-global-more-menu">
-            <button type="button" onclick="aplicarLoteGlobalPermissoesPerfil('${escapeAttr(perfilId)}', true)" ${somenteLeitura || modal.applying ? 'disabled' : ''}>Conceder tudo</button>
-            <button type="button" onclick="aplicarLoteGlobalPermissoesPerfil('${escapeAttr(perfilId)}', false)" ${somenteLeitura || modal.applying ? 'disabled' : ''}>Remover tudo</button>
+  const dados = id && admin.perfilModalDraft?.id !== id ? perfil : admin.perfilModalDraft;
+  const prefixo = id ? `perfil_${escapeAttr(id)}` : 'perfil_novo';
+  const leitura = id && !pode('admin.perfis', 'update');
+  const bloqueado = leitura ? 'disabled' : '';
+  const abrir = id ? `abrirPermissoesPerfilAdmin('${escapeAttr(id)}')` : 'avancarPermissoesNovoPerfilAdmin()';
+  // Erros de validação aparecem junto ao campo; os demais avisos ficam no topo do painel.
+  const erroCampo = permissoes ? '' : obterCampoErroPerfilAdmin(admin.message);
+  const erro = campo => erroCampo === campo
+    ? { atributos: `aria-invalid="true" aria-describedby="${prefixo}_${campo}_erro"`, mensagem: `<span class="hub-ds-error" id="${prefixo}_${campo}_erro">${escapeHtml(admin.message)}</span>` }
+    : { atributos: '', mensagem: '' };
+  const erroNome = erro('nome');
+  const erroSlug = erro('slug');
+  const descricao = permissoes
+    ? 'Marque o que este perfil pode visualizar, editar e excluir em cada módulo.'
+    : id ? 'Revise a identificação e a situação do perfil.' : 'Informe os dados do perfil. Na próxima etapa você define as permissões.';
+  return renderEditorAcessosAdmin({
+    entidade: 'perfis',
+    titulo: id ? perfil.nome || perfil.slug : 'Adicionar perfil',
+    status: id ? renderStatusPerfilAdmin(perfil) : '',
+    descricao,
+    etapas: !id,
+    ocultarMensagem: Boolean(erroCampo),
+    permissoes,
+    abrirPermissoes: pode('admin.permissoes', 'view') ? abrir : '',
+    conteudo: permissoes ? renderPermissoesPerfilAdmin() : `
+      <form class="profile-form hub-ds-form" novalidate onsubmit="event.preventDefault(); ${leitura ? '' : id ? `salvarPerfilAdmin('${escapeAttr(id)}')` : abrir}">
+        ${leitura ? '<p class="profile-readonly"><i data-lucide="lock-keyhole" aria-hidden="true"></i>Somente leitura. Seu usuário pode consultar este perfil, mas não alterá-lo.</p>' : ''}
+        <section class="profile-section" aria-labelledby="${prefixo}_sec_identificacao">
+          <header class="profile-section-head">
+            <h2 id="${prefixo}_sec_identificacao">Identificação</h2>
+            <p>Nome exibido nas listas e identificador usado nas regras de acesso.</p>
+          </header>
+          <div class="hub-ds-fields profile-fields">
+            <label class="hub-ds-field">Nome (obrigatório)
+              <input required class="hub-ds-input" id="${prefixo}_nome" autocomplete="off" value="${escapeAttr(dados.nome || '')}" placeholder="Ex.: Financeiro" ${erroNome.atributos} ${bloqueado}>
+              ${erroNome.mensagem}
+            </label>
+            <label class="hub-ds-field">
+              <span>Identificador${id ? ' <i data-lucide="lock-keyhole" aria-hidden="true"></i>' : ' (obrigatório)'}</span>
+              <input required class="hub-ds-input" id="${prefixo}_slug" autocomplete="off" spellcheck="false" value="${escapeAttr(dados.slug || '')}" aria-describedby="${prefixo}_slug_ajuda${erroSlug.mensagem ? ` ${prefixo}_slug_erro` : ''}" ${erroSlug.mensagem ? 'aria-invalid="true"' : ''} ${id ? 'readonly' : 'placeholder="Ex.: financeiro"'}>
+              <small class="profile-hint" id="${prefixo}_slug_ajuda">${id ? 'O identificador não pode ser alterado.' : 'Código curto, sem espaços. Não poderá ser alterado depois.'}</small>
+              ${erroSlug.mensagem}
+            </label>
           </div>
-        </details>
-      </div>
-      ${modulos.map(modulo => renderModuloPermissoesPerfilAdmin(perfilId, perfil, modulo, permissoesPorChave, modal, somenteLeitura)).join('')}
-    </div>
-  `;
+        </section>
+        <section class="profile-section" aria-labelledby="${prefixo}_sec_situacao">
+          <header class="profile-section-head">
+            <h2 id="${prefixo}_sec_situacao">Situação e descrição</h2>
+            <p>Indique se o perfil está em uso e descreva sua finalidade.</p>
+          </header>
+          <div class="hub-ds-fields profile-fields">
+            <label class="hub-ds-field">Status<select class="hub-ds-input" data-hub-native-select="skip" id="${prefixo}_status" ${bloqueado}><option value="ativo">Ativo</option><option value="inativo" ${dados.status === 'inativo' ? 'selected' : ''}>Inativo</option></select></label>
+            <label class="hub-ds-field profile-field-wide">Descrição<textarea rows="3" class="hub-ds-input" id="${prefixo}_descricao" placeholder="Para que serve este perfil?" ${bloqueado}>${escapeHtml(dados.descricao || '')}</textarea></label>
+          </div>
+        </section>
+        <footer class="hub-ds-form-actions profile-actions">
+          ${id && !leitura && pode('admin.perfis', 'delete') ? `<button class="hub-ds-button hub-ds-button--danger" type="button" onclick="excluirPerfilAdmin('${escapeAttr(id)}')" ${perfil.sistema ? 'disabled title="Perfis do sistema não podem ser excluídos"' : ''}><i data-lucide="trash-2" aria-hidden="true"></i>Excluir perfil</button>` : ''}
+          <button class="hub-ds-button" type="button" onclick="fecharModalNovoRegistro()">${leitura ? 'Fechar' : 'Cancelar'}</button>
+          ${leitura ? '' : `<button class="hub-ds-button hub-ds-button--primary"><i data-lucide="${id ? 'save' : 'arrow-right'}" aria-hidden="true"></i>${id ? 'Salvar perfil' : 'Avançar para permissões'}</button>`}
+        </footer>
+      </form>`
+  });
 }
 
-function renderModuloPermissoesPerfilAdmin(perfilId, perfil, modulo, permissoesPorChave, modal, somenteLeitura = false) {
-  const expandido = modal.expandedModules?.[modulo.chave] !== false;
-  const atualizando = modal.moduleUpdating === modulo.chave;
-  const recursos = modulo.linhas.length;
-  const concedidas = modulo.linhas.reduce((total, recurso) => total + OPCOES_PERMISSAO_PERFIL.filter(opcao => {
-    const acoes = obterAcoesTecnicasPermissaoPerfil(recurso.chave, opcao.id);
-    return acoes.length > 0 && acoes.every(acao => permissoesPorChave[`${recurso.chave}:${acao}`]);
-  }).length, 0);
+function obterCampoErroPerfilAdmin(mensagem) {
+  if (mensagem === 'Informe o nome do perfil.') return 'nome';
+  if (mensagem === 'Informe o identificador do perfil.') return 'slug';
+  return '';
+}
 
+function obterResumoEdicaoPermissoes(criando, modal, individual) {
+  const total = individual ? obterQuantidadeAlteracoesPermissoesUsuario(modal.originalEffects, modal.draftEffects) : criando
+    ? Object.values(modal.draftProfilePermissions || {}).filter(Boolean).length
+    : verificarQuantidadeAlteracoesPermissoesPerfil(modal.originalProfilePermissions, modal.draftProfilePermissions);
+  if (criando && !total) return { total, resumo: 'Selecione ao menos uma permissão.' };
+  const resumo = criando
+    ? total === 1 ? '1 permissão selecionada' : `${total} permissões selecionadas`
+    : total === 1 ? '1 alteração pendente' : `${total} alterações pendentes`;
+  return { total, resumo };
+}
+
+function renderRodapePermissoesAdmin({ id, usuario, modal, somenteLeitura }) {
+  if (somenteLeitura) {
+    return `<footer class="profile-save"><span><i data-lucide="lock-keyhole" aria-hidden="true"></i>Somente leitura</span></footer>`;
+  }
+  const criando = !id;
+  const { total, resumo } = obterResumoEdicaoPermissoes(criando, modal, usuario);
+  const salvar = criando ? 'salvarNovoPerfilComPermissoesAdmin()'
+    : usuario ? `salvarPermissoesUsuarioAdmin('${escapeAttr(id)}')` : `salvarPermissoesPerfilAdmin('${escapeAttr(id)}')`;
+  const descartar = usuario ? 'descartarAlteracoesPermissoesUsuarioAdmin()' : 'descartarAlteracoesPermissoesPerfilAdmin()';
+  const bloqueado = modal.applying || !total ? 'disabled' : '';
   return `
-    <article class="permission-module-card ${expandido ? 'is-open' : ''}" data-module-key="${escapeAttr(modulo.chave)}" data-search="${escapeAttr([modulo.nome, ...modulo.linhas.map(recurso => recurso.rotulo_recurso || recurso.nome || recurso.chave)].join(' '))}">
-      <div class="permission-module-header">
-        <button class="permission-module-toggle" type="button" onclick="alternarModuloPermissoesPerfil('${escapeAttr(modulo.chave)}')" aria-expanded="${expandido ? 'true' : 'false'}">
-          <span class="permission-module-control" aria-hidden="true"><i data-lucide="chevron-${expandido ? 'down' : 'right'}"></i></span>
-          <span class="permission-module-icon" aria-hidden="true"><i data-lucide="folder"></i></span>
-          <strong>${escapeHtml(modulo.nome)}</strong>
+    <footer class="profile-save hub-ds-form-actions">
+      <span role="status" class="${total ? 'has-changes' : ''}">${resumo}</span>
+      <div class="profile-actions">
+        <button class="hub-ds-button" type="button" onclick="${descartar}" ${bloqueado}>Descartar</button>
+        <button class="hub-ds-button hub-ds-button--primary" type="button" onclick="${salvar}" ${bloqueado} ${modal.applying ? 'aria-busy="true"' : ''}>
+          ${modal.applying ? '' : '<i data-lucide="save" aria-hidden="true"></i>'}${modal.applying ? 'Salvando...' : criando ? 'Salvar perfil' : 'Salvar alterações'}
         </button>
-        <div class="permission-module-summary">
-          <span>${recursos} ${recursos === 1 ? 'recurso' : 'recursos'}</span>
-          <span class="${concedidas ? 'has-grants' : ''}">${concedidas} ${concedidas === 1 ? 'concedida' : 'concedidas'}</span>
-          <details class="permission-module-more">
-            <summary aria-label="Ações de ${escapeAttr(modulo.nome)}"><i data-lucide="more-horizontal" aria-hidden="true"></i></summary>
-            <div class="permission-module-more-menu">
-              <button type="button" onclick="aplicarLoteModuloPermissoesPerfil('${escapeAttr(perfilId)}', '${escapeAttr(modulo.chave)}', true)" ${somenteLeitura || modal.applying ? 'disabled' : ''}>Conceder tudo</button>
-              <button type="button" onclick="aplicarLoteModuloPermissoesPerfil('${escapeAttr(perfilId)}', '${escapeAttr(modulo.chave)}', false)" ${somenteLeitura || modal.applying ? 'disabled' : ''}>Remover tudo</button>
-            </div>
-          </details>
-        </div>
       </div>
-      ${atualizando ? '<p class="quick-link-empty">Aplicando alterações neste módulo...</p>' : ''}
-      ${expandido ? renderTabelaModuloPermissoesPerfilAdmin(perfilId, modulo, permissoesPorChave, modal, somenteLeitura) : ''}
-    </article>
-  `;
+    </footer>`;
 }
 
-function renderTabelaModuloPermissoesPerfilAdmin(perfilId, modulo, permissoesPorChave, modal, somenteLeitura = false) {
+function renderMatrizPermissoesAdmin(contexto) {
+  const modulos = construirEstruturaPermissoesUsuario(state.admin.recursos || []);
+  if (!modulos.length) {
+    return `
+      <section class="profile-permissions" aria-label="Permissões de ${escapeAttr(contexto.nome)}">
+        <div class="profile-state">
+          <i data-lucide="shield-off" aria-hidden="true"></i>
+          <strong>Nenhum recurso de permissão cadastrado</strong>
+          <p>Os módulos aparecem aqui assim que forem configurados no HUB.</p>
+        </div>
+      </section>`;
+  }
   return `
-    <div class="permission-table-wrap">
-      <table class="permission-table">
-        <thead>
-          <tr>
-            <th>Recurso</th>
-            ${OPCOES_PERMISSAO_PERFIL.map(opcao => `<th>${escapeHtml(opcao.label)}</th>`).join('')}
-          </tr>
-        </thead>
-        <tbody>
-          ${modulo.linhas.map(recurso => `
-            <tr data-resource-key="${escapeAttr(recurso.chave)}" data-tree-level="${Number(recurso.nivel_hierarquia) || 0}" class="${recurso.tem_filhos ? 'is-tree-parent' : 'is-tree-leaf'}">
-              <td>
-                <div class="permission-tree-resource" style="--permission-tree-indent: ${Math.max(0, (Number(recurso.nivel_hierarquia) || 0) - 1) * 24}px">
-                  ${recurso.nivel_hierarquia ? '<span class="permission-tree-branch" aria-hidden="true"></span>' : ''}
-                  <strong>${escapeHtml(recurso.nivel_hierarquia ? (recurso.rotulo_recurso || recurso.nome || recurso.chave) : 'Acesso ao módulo')}</strong>
-                </div>
-              </td>
-              ${OPCOES_PERMISSAO_PERFIL.map(opcao => {
-                const acoesTecnicas = obterAcoesTecnicasPermissaoPerfil(recurso.chave, opcao.id);
-                if (!acoesTecnicas.length) {
-                  return '<td class="permission-cell permission-cell-empty">-</td>';
-                }
-
-                const acoesMarcadas = acoesTecnicas.filter(acao => permissoesPorChave[`${recurso.chave}:${acao}`]);
-                const marcado = acoesMarcadas.length === acoesTecnicas.length;
-                const parcial = acoesMarcadas.length > 0 && !marcado;
-
-                return `
-                  <td class="permission-cell">
-                    <label class="permission-checkbox home-modules-visibility">
-                      <input type="checkbox" data-permission-group="${escapeAttr(opcao.id)}" ${marcado ? 'checked' : ''} ${parcial ? 'class="is-mixed" aria-checked="mixed"' : ''} ${somenteLeitura || modal.applying ? 'disabled' : ''} aria-label="${escapeAttr(opcao.label)}: ${escapeAttr(recurso.rotulo_recurso || recurso.nome || recurso.chave)}" onchange="alternarCheckboxPermissaoPerfil('${escapeAttr(perfilId)}', '${escapeAttr(recurso.chave)}', '${escapeAttr(opcao.id)}', this.checked)">
-                      <span class="home-modules-switch permission-toggle-switch" aria-hidden="true"></span>
-                    </label>
-                  </td>
-                `;
-              }).join('')}
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+    <section class="profile-permissions" aria-label="Permissões de ${escapeAttr(contexto.nome)}" ${contexto.modal.applying ? 'aria-busy="true"' : ''}>
+      ${renderBarraPermissoesAdmin(contexto)}
+      <div class="profile-modules">
+        <div class="profile-no-resources profile-state">
+          <i data-lucide="search-x" aria-hidden="true"></i>
+          <strong>Nenhum recurso encontrado</strong>
+          <p>Nenhum módulo ou recurso corresponde a “<span data-profile-search-term></span>”.</p>
+          <button class="hub-ds-button" type="button" onclick="limparBuscaMatrizPermissoesAdmin()">Limpar busca</button>
+        </div>
+        ${modulos.map(modulo => renderModuloPermissoesAdmin(contexto, modulo)).join('')}
+      </div>
+      ${renderRodapePermissoesAdmin(contexto)}
+    </section>`;
 }
 
-function alternarModuloPermissoesPerfil(moduloChave) {
-  state.admin.permissionModal ||= {
-    expandedModules: {},
-    applying: false,
-    moduleUpdating: '',
-    originalEffects: {},
-    draftEffects: {},
-    originalProfilePermissions: {},
-    draftProfilePermissions: {},
-    dirty: false,
-    submitMode: ''
-  };
+function renderAcoesGrupoPermissoesAdmin({ id, usuario }, modulo) {
+  const tipo = usuario ? 'Usuario' : 'Perfil';
+  const nome = escapeAttr(modulo.nome);
+  const executar = valor => `aplicarLoteModuloPermissoes${tipo}('${escapeAttr(id)}', '${escapeAttr(modulo.chave)}', ${valor})`;
+  return `
+    <div class="profile-group-actions" role="group" aria-label="Ações em massa de ${nome}">
+      <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm" type="button" onclick="${executar(usuario ? "'permitir'" : true)}" aria-label="Conceder todas as permissões de ${nome}"><i data-lucide="check-check" aria-hidden="true"></i>Conceder tudo</button>
+      <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm" type="button" onclick="${executar(usuario ? "'negar'" : false)}" aria-label="${usuario ? 'Bloquear' : 'Remover'} todas as permissões de ${nome}"><i data-lucide="${usuario ? 'ban' : 'x'}" aria-hidden="true"></i>${usuario ? 'Bloquear' : 'Remover'} tudo</button>
+      ${usuario ? `<button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm" type="button" onclick="${executar("''")}" aria-label="Restaurar o padrão do perfil em ${nome}"><i data-lucide="rotate-ccw" aria-hidden="true"></i>Restaurar padrão</button>` : ''}
+    </div>`;
+}
 
-  state.admin.permissionModal.expandedModules[moduloChave] =
-    !(state.admin.permissionModal.expandedModules?.[moduloChave] !== false);
+function limparBuscaMatrizPermissoesAdmin() {
+  const campo = document.querySelector('.profile-permissions .profile-search input');
+  if (campo) campo.value = '';
+  filtrarMatrizPermissoesAdmin('');
+  campo?.focus();
+}
 
-  renderAdministracao();
+function renderMenuPermissoesAdmin({ id, usuario }, modulo) {
+  const titulo = modulo ? `Ações de ${escapeAttr(modulo.nome)}` : 'Ações de todos os módulos';
+  const alvo = modulo ? 'no módulo' : usuario ? 'para o usuário' : 'no perfil';
+  const tipo = usuario ? 'Usuario' : 'Perfil';
+  const executar = valor => modulo
+    ? `aplicarLoteModuloPermissoes${tipo}('${escapeAttr(id)}', '${escapeAttr(modulo.chave)}', ${valor})`
+    : `aplicarLoteGlobalPermissoes${tipo}('${escapeAttr(id)}', ${valor})`;
+  return `
+    <details class="hub-row-actions-menu profile-menu" data-hub-action-menu data-hub-action-min-width="220" data-hub-action-max-width="280" data-hub-action-flip-vertical="true" data-hub-action-keyboard="true" data-hub-action-focus="first">
+      <summary class="hub-ds-button" aria-label="${titulo}" title="${titulo}" aria-haspopup="menu"><i data-lucide="more-horizontal" aria-hidden="true"></i></summary>
+      <div class="hub-row-actions-popover profile-batch-menu" data-hub-action-popover role="menu" aria-label="${titulo}">
+        <button type="button" role="menuitem" onclick="${executar(usuario ? "'permitir'" : true)}">Conceder tudo ${alvo}</button>
+        <button type="button" role="menuitem" onclick="${executar(usuario ? "'negar'" : false)}">${usuario ? 'Bloquear' : 'Remover'} tudo ${alvo}</button>
+        ${usuario ? `<button type="button" role="menuitem" onclick="${executar("''")}">Restaurar padrão ${modulo ? 'do módulo' : 'do perfil'}</button>` : ''}
+      </div>
+    </details>`;
+}
+
+function obterEstadoCelulaPermissao(contexto, recurso, opcao) {
+  const { usuario, herdadas, modal, permissoesPorChave } = contexto;
+  const acoes = usuario
+    ? obterAcoesTecnicasPermissaoUsuarioAgrupadas(recurso, opcao)
+    : obterAcoesTecnicasPermissaoPerfil(recurso.chave, opcao.id);
+  if (!acoes.length) return null;
+  const resultados = acoes.map(acao => usuario
+    ? obterResultadoFinalPermissaoUsuario(usuario, herdadas, modal.draftEffects, recurso.chave, acao)
+    : permissoesPorChave[`${recurso.chave}:${acao}`]);
+  const marcado = resultados.every(Boolean);
+  const parcial = !marcado && resultados.some(Boolean);
+  const ajustes = usuario ? acoes.filter(acao => modal.draftEffects[`${recurso.chave}:${acao}`]).length : 0;
+  const origem = !usuario ? '' : !ajustes ? 'Herdada do perfil' : ajustes === acoes.length ? 'Ajuste individual' : 'Ajuste individual e herança do perfil';
+  const rotulo = `${opcao.label}: ${recurso.rotulo_recurso || recurso.nome || recurso.chave}`;
+  return { marcado, parcial, individual: ajustes > 0, rotulo: [rotulo, origem, parcial && 'Parcial'].filter(Boolean).join(' · ') };
+}
+
+function renderCelulaPermissaoAdmin(contexto, recurso, opcao) {
+  const celula = obterEstadoCelulaPermissao(contexto, recurso, opcao);
+  if (!celula) return `<td class="profile-unavailable"><small class="permission-label" aria-hidden="true">${escapeHtml(opcao.label)}</small><span aria-hidden="true">—</span><span class="profile-sr">${escapeHtml(opcao.label)}: não se aplica</span></td>`;
+  const { marcado, parcial, individual, rotulo } = celula;
+  return `
+    <td>
+      <label class="permission-checkbox${individual ? ' is-individual' : ''}" title="${escapeAttr(rotulo)}">
+        <small class="permission-label" aria-hidden="true">${escapeHtml(opcao.label)}</small>
+        <input type="checkbox" data-permission-group="${escapeAttr(opcao.id)}" ${marcado ? 'checked' : ''}
+          ${parcial ? 'class="is-mixed" aria-checked="mixed"' : ''}
+          ${contexto.somenteLeitura || contexto.modal.applying ? 'disabled' : ''}
+          aria-label="${escapeAttr(rotulo)}" onchange="${contexto.usuario ? 'alternarCheckboxPermissaoUsuarioGrupo' : 'alternarCheckboxPermissaoPerfil'}(this)">
+        <span aria-hidden="true"></span>
+      </label>
+    </td>`;
+}
+
+function atualizarRodapeMatrizAdmin(campo, criando, individual) {
+  const modal = state.admin.permissionModal;
+  const { total, resumo } = obterResumoEdicaoPermissoes(criando, modal, individual);
+  modal.dirty = total > 0;
+  atualizarResumoModuloMatrizAdmin(campo.closest('.profile-module'));
+  const rodape = campo.closest('.profile-permissions').querySelector('.profile-save');
+  const status = rodape.querySelector('[role="status"]');
+  status.textContent = resumo;
+  status.classList.toggle('has-changes', modal.dirty);
+  rodape.querySelectorAll('button').forEach(botao => { botao.disabled = !modal.dirty; });
+}
+
+function alternarCheckboxPermissaoUsuarioGrupo(campo) {
+  const { usuario, usuarioId } = obterUsuarioAdminEmEdicao();
+  if (!podeGerenciarPermissoesUsuarioAdmin(usuarioId) || campo.disabled) return;
+  const grupo = OPCOES_PERMISSAO_PERFIL.find(opcao => opcao.id === campo.dataset.permissionGroup);
+  const chave = campo.closest('tr').dataset.resourceKey;
+  const recurso = state.admin.recursos.find(item => item.chave === chave);
+  if (!grupo || !recurso) return;
+
+  const herdadas = obterPermissoesPerfilPorChave(state.admin.perfilPermissoes);
+  const modal = state.admin.permissionModal;
+  for (const acao of obterAcoesTecnicasPermissaoUsuarioAgrupadas(recurso, grupo)) {
+    modal.draftEffects[`${chave}:${acao}`] = obterEfeitoAoAlternarPermissaoUsuario(
+      usuario, herdadas, modal.draftEffects, chave, acao, campo.checked
+    );
+  }
+  const celula = obterEstadoCelulaPermissao({ usuario, herdadas, modal }, recurso, grupo);
+  campo.classList.remove('is-mixed');
+  campo.removeAttribute('aria-checked');
+  campo.setAttribute('aria-label', celula.rotulo);
+  campo.parentElement.title = celula.rotulo;
+  campo.parentElement.classList.toggle('is-individual', celula.individual);
+  atualizarRodapeMatrizAdmin(campo, false, true);
+}
+
+function podeGerenciarPermissoesUsuarioAdmin(id) {
+  return Boolean(id && state.admin.aba === 'usuarios' && state.admin.usuarioModalEtapa === 'permissoes'
+    && state.admin.editando.usuarios === id && state.admin.usuarioPermissoesId === id
+    && !state.admin.permissionModal.applying && pode('admin.usuarios', 'manage_permissions'));
+}
+
+function renderBarraPermissoesAdmin(contexto) {
+  const { modal, somenteLeitura } = contexto;
+  return `
+    <div class="profile-tools">
+      <label class="profile-search">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <input class="hub-ds-input" type="search" value="${escapeAttr(modal.searchTerm || '')}" aria-label="Buscar módulo ou recurso" placeholder="Buscar módulo ou recurso" autocomplete="off" oninput="filtrarMatrizPermissoesAdmin(this.value)">
+      </label>
+      <span class="profile-results" role="status" aria-live="polite"></span>
+      <button class="hub-ds-button profile-expand" type="button" onclick="alternarTodosModulosMatrizAdmin(this.dataset.expandir === 'true')">
+        <i data-lucide="maximize-2" aria-hidden="true"></i><i data-lucide="minimize-2" aria-hidden="true"></i><span></span>
+      </button>
+      ${somenteLeitura || modal.applying ? '' : renderMenuPermissoesAdmin(contexto)}
+    </div>`;
+}
+
+function atualizarResumoModuloMatrizAdmin(modulo) {
+  const recursos = modulo.querySelectorAll('tbody tr').length;
+  const concedidas = modulo.querySelectorAll('input:checked').length;
+  modulo.querySelector('.profile-toggle small').textContent = `${recursos} ${recursos === 1 ? 'recurso' : 'recursos'} · ${concedidas} ${concedidas === 1 ? 'concedida' : 'concedidas'}`;
+}
+
+function renderModuloPermissoesAdmin(contexto, modulo) {
+  const { modal, somenteLeitura } = contexto;
+  const tabela = `profile-module-${escapeAttr(modulo.chave)}`;
+  return `
+    <article class="profile-module" data-module-key="${escapeAttr(modulo.chave)}">
+      <header>
+        <button class="profile-toggle" type="button" aria-controls="${tabela}" onclick="alternarModuloMatrizAdmin(this)">
+          <i data-lucide="chevron-down" aria-hidden="true"></i>
+          <strong>${escapeHtml(modulo.nome)}</strong>
+          <small></small>
+        </button>
+        ${somenteLeitura || modal.applying ? '' : renderAcoesGrupoPermissoesAdmin(contexto, modulo)}
+      </header>
+      ${renderTabelaModuloPermissoesAdmin(contexto, modulo)}
+    </article>`;
+}
+
+function atualizarExpansaoMatrizAdmin() {
+  const botao = document.querySelector('.profile-expand');
+  if (!botao) return;
+  const modulos = [...document.querySelectorAll('.profile-module:not([hidden])')];
+  const expandir = modulos.some(modulo => modulo.querySelector('table').hidden);
+  botao.disabled = !modulos.length;
+  botao.dataset.expandir = String(expandir);
+  botao.title = expandir ? 'Expandir todos' : 'Recolher todos';
+  botao.querySelector('span').textContent = botao.title;
+}
+
+function exibirTabelaMatrizAdmin(modulo, expandir) {
+  modulo.querySelector('.profile-toggle').setAttribute('aria-expanded', String(expandir));
+  modulo.querySelector('table').hidden = !expandir;
+}
+
+function filtrarMatrizPermissoesAdmin(valor, restaurar = false) {
+  const modal = state.admin.permissionModal;
+  const termo = normalizarBuscaAr(valor);
+  if (!restaurar) {
+    modal.searchTerm = valor;
+    modal.expansaoBusca = {};
+  }
+  document.querySelectorAll('.profile-module').forEach(modulo => {
+    if (restaurar) atualizarResumoModuloMatrizAdmin(modulo);
+    const todos = !termo || normalizarBuscaAr(modulo.querySelector('strong').textContent).includes(termo);
+    let encontrado = false;
+    modulo.querySelectorAll('tbody tr').forEach(linha => {
+      linha.hidden = !todos && !normalizarBuscaAr(linha.cells[0].textContent).includes(termo);
+      if (!linha.hidden) encontrado = true;
+    });
+    modulo.hidden = !todos && !encontrado;
+    const expansao = termo ? modal.expansaoBusca : modal.expandedModules;
+    exibirTabelaMatrizAdmin(modulo, expansao?.[modulo.dataset.moduleKey] !== false);
+  });
+  atualizarResultadosMatrizAdmin(valor, termo);
+  atualizarExpansaoMatrizAdmin();
+}
+
+function atualizarResultadosMatrizAdmin(valor, termo) {
+  const matriz = document.querySelector('.profile-permissions');
+  if (!matriz) return;
+  const total = matriz.querySelectorAll('.profile-module tbody tr').length;
+  const visiveis = matriz.querySelectorAll('.profile-module:not([hidden]) tbody tr:not([hidden])').length;
+  const resultados = matriz.querySelector('.profile-results');
+  if (resultados) {
+    resultados.textContent = termo
+      ? `${visiveis} de ${total} ${total === 1 ? 'recurso' : 'recursos'}`
+      : `${total} ${total === 1 ? 'recurso' : 'recursos'}`;
+  }
+  const busca = matriz.querySelector('[data-profile-search-term]');
+  if (busca) busca.textContent = String(valor || '').trim();
+}
+
+function definirExpansaoModuloMatrizAdmin(botao, expandir) {
+  const modulo = botao.closest('.profile-module');
+  const modal = state.admin.permissionModal;
+  const expansao = normalizarBuscaAr(modal.searchTerm) ? (modal.expansaoBusca ||= {}) : modal.expandedModules;
+  expansao[modulo.dataset.moduleKey] = expandir;
+  exibirTabelaMatrizAdmin(modulo, expandir);
+}
+
+function alternarModuloMatrizAdmin(botao) {
+  definirExpansaoModuloMatrizAdmin(botao, botao.getAttribute('aria-expanded') !== 'true');
+  atualizarExpansaoMatrizAdmin();
+}
+
+function renderTabelaModuloPermissoesAdmin(contexto, modulo) {
+  return `
+    <table class="profile-matrix" id="profile-module-${escapeAttr(modulo.chave)}" aria-label="${escapeAttr(modulo.nome)}">
+      <thead>
+        <tr>
+          <th scope="col">Recurso</th>
+          ${OPCOES_PERMISSAO_PERFIL.map(opcao => `<th scope="col">${escapeHtml(opcao.label)}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${modulo.linhas.map(recurso => `
+          <tr data-resource-key="${escapeAttr(recurso.chave)}" data-tree-level="${Number(recurso.nivel_hierarquia) || 0}" class="${recurso.tem_filhos ? 'is-tree-parent' : 'is-tree-leaf'}">
+            <td>
+              <div class="permission-tree-resource" style="--permission-tree-indent: ${Math.max(0, (Number(recurso.nivel_hierarquia) || 0) - 1) * 16}px">
+                ${recurso.nivel_hierarquia ? '<span class="permission-tree-branch" aria-hidden="true"></span>' : ''}
+                <strong>${escapeHtml(recurso.nivel_hierarquia ? (recurso.rotulo_recurso || recurso.nome || recurso.chave) : 'Acesso ao módulo')}</strong>
+              </div>
+            </td>
+            ${OPCOES_PERMISSAO_PERFIL.map(opcao => renderCelulaPermissaoAdmin(contexto, recurso, opcao)).join('')}
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
 }
 
 function obterDadosPerfilModalAdmin(id = '') {
@@ -6348,9 +6048,9 @@ function obterDadosPerfilModalAdmin(id = '') {
 
   return {
     id,
-    slug: id ? (perfilAtual.slug || '') : document.getElementById(`${prefixo}_slug`)?.value || draft.slug || '',
-    nome: document.getElementById(`${prefixo}_nome`)?.value || (id ? perfilAtual.nome || '' : draft.nome || ''),
-    descricao: document.getElementById(`${prefixo}_descricao`)?.value || (id ? perfilAtual.descricao || '' : draft.descricao || ''),
+    slug: id ? (perfilAtual.slug || '') : document.getElementById(`${prefixo}_slug`)?.value ?? draft.slug ?? '',
+    nome: document.getElementById(`${prefixo}_nome`)?.value ?? (id ? perfilAtual.nome || '' : draft.nome || ''),
+    descricao: document.getElementById(`${prefixo}_descricao`)?.value ?? (id ? perfilAtual.descricao || '' : draft.descricao || ''),
     nivel: String(id ? perfilAtual.nivel ?? 20 : 20),
     status: document.getElementById(`${prefixo}_status`)?.value || (id ? perfilAtual.status || 'ativo' : draft.status || 'ativo')
   };
@@ -6454,12 +6154,22 @@ async function abrirPermissoesPerfilAdmin(id, options = {}) {
     return;
   }
 
+  if (state.admin.perfilModalEtapa === 'dados' && state.admin.editando.perfis === id) {
+    state.admin.perfilModalDraft = obterDadosPerfilModalAdmin(id);
+    if (state.admin.perfilPermissoesId === id) {
+      state.admin.perfilModalEtapa = 'permissoes';
+      state.admin.message = '';
+      atualizarRotaCadastroAdmin('perfis', id, 'permissions');
+      renderAdministracao();
+      return;
+    }
+  }
   try {
     state.admin.loading = true;
     if (!options.manterMensagem) {
       state.admin.message = '';
     }
-    state.admin.perfilPermissoesId = id;
+    state.admin.perfilPermissoesId = '';
     state.admin.modalNovo = 'perfis';
     state.admin.editando.perfis = id;
     state.admin.perfilModalEtapa = 'permissoes';
@@ -6483,6 +6193,7 @@ async function abrirPermissoesPerfilAdmin(id, options = {}) {
       acc[modulo.chave] = state.admin.permissionModal?.expandedModules?.[modulo.chave] ?? true;
       return acc;
     }, {});
+    state.admin.perfilPermissoesId = id;
     const originalProfilePermissions = mapearPermissoesPerfilPorChaveSimples(state.admin.perfilPermissoes || [], id);
 
     state.admin.permissionModal = {
@@ -6516,46 +6227,29 @@ function voltarEtapaModalPerfilAdmin() {
   const criandoPerfil = state.admin.modalNovo === 'perfis' && !state.admin.editando.perfis;
 
   state.admin.perfilModalEtapa = 'dados';
-  atualizarRotaCadastroAdmin('perfis', criandoPerfil ? '' : state.admin.editando.perfis, criandoPerfil ? 'novo' : 'edit');
+  const modo = pode('admin.perfis', 'update') ? 'edit' : 'view';
+  atualizarRotaCadastroAdmin('perfis', criandoPerfil ? '' : state.admin.editando.perfis, criandoPerfil ? 'novo' : modo);
 
-  if (criandoPerfil) {
-    renderAdministracao();
-    return;
-  }
-
-  state.admin.perfilPermissoesId = '';
-  state.admin.permissionModal = {
-    expandedModules: state.admin.permissionModal?.expandedModules || {},
-    applying: false,
-    moduleUpdating: '',
-    originalEffects: state.admin.permissionModal?.originalEffects || {},
-    draftEffects: state.admin.permissionModal?.draftEffects || {},
-    originalProfilePermissions: {},
-    draftProfilePermissions: {},
-    dirty: false,
-    submitMode: ''
-  };
+  state.admin.message = '';
   renderAdministracao();
 }
 
-function alternarCheckboxPermissaoPerfil(perfilId, recursoChave, acao, permitido) {
-  const draftPermissions = { ...(state.admin.permissionModal.draftProfilePermissions || {}) };
-  const acoesTecnicas = obterAcoesTecnicasPermissaoPerfil(recursoChave, acao);
+function alternarCheckboxPermissaoPerfil(campo) {
+  const modal = state.admin.permissionModal;
+  if (campo.disabled || modal.applying) return;
+  const recursoChave = campo.closest('tr').dataset.resourceKey;
+  const acoesTecnicas = obterAcoesTecnicasPermissaoPerfil(recursoChave, campo.dataset.permissionGroup);
 
   acoesTecnicas.forEach(acaoTecnica => {
     const chave = `${recursoChave}:${acaoTecnica}`;
-    if (permitido) draftPermissions[chave] = true;
-    else delete draftPermissions[chave];
+    if (campo.checked) modal.draftProfilePermissions[chave] = true;
+    else delete modal.draftProfilePermissions[chave];
   });
 
-  state.admin.permissionModal.draftProfilePermissions = draftPermissions;
-  state.admin.permissionModal.dirty = verificarAlteracoesPermissoesPerfil(
-    state.admin.permissionModal.originalProfilePermissions,
-    draftPermissions
-  );
-
-  const scrollTop = obterScrollPermissoesUsuarioAdmin();
-  renderAdministracaoPreservandoScrollPermissoes(scrollTop);
+  // Atualiza só o módulo e o rodapé, preservando foco e rolagem da matriz.
+  campo.classList.remove('is-mixed');
+  campo.removeAttribute('aria-checked');
+  atualizarRodapeMatrizAdmin(campo, !state.admin.editando.perfis, false);
 }
 
 function aplicarLoteModuloPermissoesPerfil(perfilId, moduloChave, permitido) {
@@ -6584,17 +6278,14 @@ function aplicarLoteModuloPermissoesPerfil(perfilId, moduloChave, permitido) {
     draftPermissions
   );
 
-  const scrollTop = obterScrollPermissoesUsuarioAdmin();
-  renderAdministracaoPreservandoScrollPermissoes(scrollTop);
+  renderAdministracao();
 }
 
-function alternarTodosModulosPermissoesPerfil(expandir) {
-  const modulos = construirEstruturaPermissoesUsuario(state.admin.recursos || []);
-  state.admin.permissionModal.expandedModules = modulos.reduce((acc, modulo) => {
-    acc[modulo.chave] = Boolean(expandir);
-    return acc;
-  }, {});
-  renderAdministracao();
+function alternarTodosModulosMatrizAdmin(expandir) {
+  document.querySelectorAll('.profile-module:not([hidden]) .profile-toggle').forEach(botao => {
+    definirExpansaoModuloMatrizAdmin(botao, expandir);
+  });
+  atualizarExpansaoMatrizAdmin();
 }
 
 function aplicarLoteGlobalPermissoesPerfil(perfilId, permitido) {
@@ -6625,6 +6316,7 @@ function aplicarLoteGlobalPermissoesPerfil(perfilId, permitido) {
 }
 
 async function salvarPermissoesPerfilAdmin(perfilId, fecharAoSalvar = false) {
+  if (!pode('admin.permissoes', 'update') || state.admin.perfilPermissoesId !== perfilId || state.admin.permissionModal.applying) return;
   const originalPermissions = state.admin.permissionModal.originalProfilePermissions || {};
   const draftPermissions = state.admin.permissionModal.draftProfilePermissions || {};
   const chaves = new Set([
@@ -6681,6 +6373,7 @@ async function salvarPermissoesPerfilAdmin(perfilId, fecharAoSalvar = false) {
     }
 
     await abrirPermissoesPerfilAdmin(perfilId, {
+      skipRouteUpdate: true,
       manterMensagem: true,
       messageSuccess: 'Permissões do perfil atualizadas.'
     });
@@ -6770,7 +6463,7 @@ function atualizarRotaCadastroAdmin(entidade, id = '', modo = 'novo', { replace 
   else window.history.pushState({}, '', url);
 }
 
-function restaurarRotaCadastroAdmin(entidade) {
+function restaurarRotaCadastroAdmin(entidade, { replace = false } = {}) {
   const rotas = {
     categorias: 'cadastros/categorias',
     grupos: 'cadastros/grupos',
@@ -6783,7 +6476,8 @@ function restaurarRotaCadastroAdmin(entidade) {
   const url = new URL(window.location.href);
   url.pathname = `${montarCaminhoHub('administracao').replace(/\/+$/g, '')}/${rotas[entidade]}`;
   url.hash = '';
-  window.history.pushState({}, '', url);
+  if (replace) window.history.replaceState({}, '', url);
+  else window.history.pushState({}, '', url);
 }
 
 function renderRegistrosAdmin(entidade, records) {
@@ -6887,6 +6581,7 @@ function abrirModalNovoRegistro(entidade) {
   }
 
   if (entidade === 'perfis') {
+    state.admin.message = '';
     state.admin.editando.perfis = '';
     state.admin.perfilModalEtapa = 'dados';
     state.admin.perfilModalDraft = {
@@ -6922,29 +6617,15 @@ function fecharModalNovoRegistro() {
 function abrirModalUsuarioAdmin(id = '') {
   const modo = id ? (pode('admin.usuarios', 'update') ? 'edit' : 'view') : 'novo';
   atualizarRotaCadastroAdmin('usuarios', id, modo);
+  resetarFluxoModalUsuarioAdmin(false);
   state.admin.modalNovo = 'usuarios';
-  state.admin.editando.usuarios = id || '';
-  state.admin.usuarioModalEtapa = 'dados';
+  state.admin.editando.usuarios = id;
   state.admin.message = '';
-  state.admin.permissionModal = {
-    expandedModules: state.admin.permissionModal?.expandedModules || {},
-    applying: false,
-    moduleUpdating: '',
-    originalEffects: {},
-    draftEffects: {},
-    originalProfilePermissions: {},
-    draftProfilePermissions: {},
-    dirty: false,
-    submitMode: ''
-  };
-  state.admin.credencialModal = {
-    senhaTemporaria: '',
-    senhaCopiada: false
-  };
   renderAdministracao();
 }
 
 function voltarEtapaModalUsuarioAdmin() {
+  state.admin.message = '';
   state.admin.usuarioModalEtapa = 'dados';
   const id = state.admin.editando.usuarios || '';
   if (id) {
@@ -6962,7 +6643,7 @@ function gerarSenhaAleatoriaAdmin(tamanho = 14) {
 
 async function gerarSenhaTemporariaUsuarioAdmin() {
   const usuarioId = state.admin.editando.usuarios || '';
-  if (!usuarioId) return;
+  if (!usuarioId || !pode('admin.usuarios', 'update') || state.admin.credencialModal.sincronizando) return;
 
   const senhaTemporaria = gerarSenhaAleatoriaAdmin();
   state.admin.credencialModal = {
@@ -6974,11 +6655,13 @@ async function gerarSenhaTemporariaUsuarioAdmin() {
 
   try {
     const response = await chamarApi('setAdminUserPassword', { id: usuarioId, password: senhaTemporaria });
+    if (state.admin.editando.usuarios !== usuarioId) return;
     if (!response.ok) throw new Error(obterMensagemApi(response, 'Não foi possível sincronizar a senha com o Supabase.'));
     state.admin.credencialModal.sincronizando = false;
     state.admin.message = 'Senha provisória sincronizada. O usuário deverá alterá-la no próximo acesso.';
     renderAdministracao();
   } catch (erro) {
+    if (state.admin.editando.usuarios !== usuarioId) return;
     state.admin.credencialModal = { senhaTemporaria: '', senhaCopiada: false, sincronizando: false };
     state.admin.message = erro.message || 'Não foi possível sincronizar a senha com o Supabase.';
     renderAdministracao();
@@ -7000,13 +6683,6 @@ async function copiarSenhaTemporariaUsuarioAdmin() {
     state.admin.message = 'Não foi possível copiar a senha provisória.';
     renderAdministracao();
   }
-}
-
-async function abrirPermissoesPeloModalUsuario(usuarioId) {
-  if (!usuarioId) {
-    return;
-  }
-  await abrirPermissoesUsuarioAdmin(usuarioId);
 }
 
 function obterResumoRegistros(records) {
@@ -7183,6 +6859,7 @@ async function carregarUsuariosAdmin() {
 
     state.admin.usuarios = usuariosResponse.data.records || [];
     state.admin.perfis = perfisResponse.data.records || [];
+    state.admin.perfilPermissoes = perfisResponse.data.permissoes || [];
     state.admin.loading = false;
     renderAdministracao();
     return true;
@@ -7213,8 +6890,7 @@ function definirFormularioUsuarioSalvando(form, salvando) {
 
   form.setAttribute('aria-busy', salvando ? 'true' : 'false');
   const controles = Array.from(form.querySelectorAll('input, select, button'));
-  const selectStatus = document.getElementById(form.id.replace(/_form$/, '_status'));
-  if (selectStatus && !form.contains(selectStatus)) controles.push(selectStatus);
+  controles.push(...form.closest('.profiles').querySelectorAll('.profile-heading button, .profile-tabs button'));
 
   controles.forEach(controle => {
     if (salvando) {
@@ -7227,22 +6903,12 @@ function definirFormularioUsuarioSalvando(form, salvando) {
   });
 
   const botaoSalvar = form.querySelector('[data-admin-user-submit]');
-  if (botaoSalvar) botaoSalvar.textContent = salvando ? 'Salvando...' : 'Salvar';
-
-  const botaoFechar = form.closest('.admin-user-page')?.querySelector('.admin-user-back-btn');
-  if (botaoFechar) {
-    if (salvando) {
-      botaoFechar.dataset.adminUserDisabledBeforeSave = String(botaoFechar.disabled);
-      botaoFechar.disabled = true;
-    } else if (botaoFechar.dataset.adminUserDisabledBeforeSave !== undefined) {
-      botaoFechar.disabled = botaoFechar.dataset.adminUserDisabledBeforeSave === 'true';
-      delete botaoFechar.dataset.adminUserDisabledBeforeSave;
-    }
-  }
+  if (botaoSalvar) botaoSalvar.textContent = salvando ? 'Salvando...' : 'Salvar usuário';
 }
 
 async function salvarUsuarioAdmin(event, id) {
   event?.preventDefault?.();
+  if (!pode('admin.usuarios', id ? 'update' : 'create') || state.admin.loading || state.admin.credencialModal.sincronizando) return;
   const prefixo = id ? `usuario_${id}` : 'usuario_novo';
   const form = document.getElementById(`${prefixo}_form`);
   if (!form?.reportValidity()) return;
@@ -7253,19 +6919,8 @@ async function salvarUsuarioAdmin(event, id) {
     mensagemErro.hidden = true;
   }
 
-  const payload = {
-    id,
-    nome: document.getElementById(`${prefixo}_nome`)?.value || '',
-    nome_usuario: document.getElementById(`${prefixo}_nome_usuario`)?.value || '',
-    email: document.getElementById(`${prefixo}_email`)?.value || '',
-    cpf: document.getElementById(`${prefixo}_cpf`)?.value || '',
-    telefone: document.getElementById(`${prefixo}_telefone`)?.value || '',
-    perfil_id: document.getElementById(`${prefixo}_perfil`)?.value || '',
-    status: document.getElementById(`${prefixo}_status`)?.value || 'pendente',
-    password: document.getElementById(`${prefixo}_senha_admin`)?.value?.trim()
-      || document.querySelector('.admin-user-password-value')?.textContent?.trim()
-      || ''
-  };
+  guardarDadosUsuarioAdmin(form);
+  const payload = { ...state.admin.usuarioDraft, password: state.admin.credencialModal.senhaTemporaria || '' };
 
   try {
     state.admin.loading = true;
@@ -7278,16 +6933,16 @@ async function salvarUsuarioAdmin(event, id) {
       throw new Error(obterMensagemApi(response, 'Não foi possível salvar o usuário.'));
     }
 
+    if (id && state.admin.permissionModal.dirty) {
+      await atualizarResumoUsuariosAdmin();
+      state.admin.usuarioDraft = null;
+      state.admin.loading = false;
+      state.admin.message = 'Cadastro salvo. As permissões adicionais ainda têm alterações pendentes.';
+      renderAdministracao();
+      return;
+    }
     restaurarRotaCadastroAdmin('usuarios');
-    state.admin.editando.usuarios = '';
-    state.admin.modalNovo = '';
-    state.admin.usuarioModalEtapa = 'dados';
-    state.admin.usuarioPermissoesId = '';
-    state.admin.usuarioPermissoes = [];
-    state.admin.credencialModal = {
-      senhaTemporaria: '',
-      senhaCopiada: false
-    };
+    resetarFluxoModalUsuarioAdmin(false);
     const senhaProvisoria = response.data?.temporary_password || '';
     const usuariosCarregados = await carregarUsuariosAdmin();
     if (!usuariosCarregados) return;
@@ -7337,21 +6992,11 @@ async function excluirUsuarioAdmin(id) {
 
   const formularioUsuario = document.getElementById(`usuario_${id}_form`);
   const botaoExcluir = formularioUsuario?.querySelector('[data-admin-user-delete]');
-  const selectStatus = formularioUsuario
-    ? document.getElementById(formularioUsuario.id.replace(/_form$/, '_status'))
-    : null;
-
   try {
     state.admin.loading = true;
     state.admin.message = '';
     if (formularioUsuario) {
-      formularioUsuario.setAttribute('aria-busy', 'true');
-      const controles = Array.from(formularioUsuario.querySelectorAll('input, select, button'));
-      if (selectStatus && !formularioUsuario.contains(selectStatus)) controles.push(selectStatus);
-      controles.forEach(controle => {
-        controle.dataset.adminUserDisabledBeforeDelete = String(controle.disabled);
-        controle.disabled = true;
-      });
+      definirFormularioUsuarioSalvando(formularioUsuario, true);
       if (botaoExcluir) botaoExcluir.textContent = 'Excluindo...';
     } else {
       renderAdministracao();
@@ -7384,15 +7029,7 @@ async function excluirUsuarioAdmin(id) {
         mensagemErro.textContent = mensagem;
         mensagemErro.hidden = false;
       }
-      formularioUsuario.removeAttribute('aria-busy');
-      formularioUsuario.querySelectorAll('[data-admin-user-disabled-before-delete]').forEach(controle => {
-        controle.disabled = controle.dataset.adminUserDisabledBeforeDelete === 'true';
-        delete controle.dataset.adminUserDisabledBeforeDelete;
-      });
-      if (selectStatus?.dataset.adminUserDisabledBeforeDelete !== undefined) {
-        selectStatus.disabled = selectStatus.dataset.adminUserDisabledBeforeDelete === 'true';
-        delete selectStatus.dataset.adminUserDisabledBeforeDelete;
-      }
+      definirFormularioUsuarioSalvando(formularioUsuario, false);
       if (botaoExcluir) botaoExcluir.textContent = 'Excluir usuário';
     } else {
       state.admin.message = mensagem;
@@ -7408,6 +7045,14 @@ async function abrirPermissoesUsuarioAdmin(id, options = {}) {
     return;
   }
 
+  const admin = state.admin;
+  if (!id || !admin.usuarios.some(item => item.id === id)) {
+    admin.message = 'Usuário não encontrado.';
+    renderAdministracao();
+    return;
+  }
+  if (admin.editando.usuarios !== id) resetarFluxoModalUsuarioAdmin(false);
+  const retomar = !options.skipRouteUpdate && admin.usuarioPermissoesId === id;
   state.admin.modalNovo = 'usuarios';
   state.admin.editando.usuarios = id;
   state.admin.usuarioModalEtapa = 'permissoes';
@@ -7415,12 +7060,18 @@ async function abrirPermissoesUsuarioAdmin(id, options = {}) {
     atualizarRotaCadastroAdmin('usuarios', id, 'permissions');
   }
 
+  if (retomar) {
+    admin.message = '';
+    renderAdministracao();
+    return;
+  }
+  const telaAtual = () => admin.aba === 'usuarios' && admin.editando.usuarios === id && admin.usuarioModalEtapa === 'permissoes';
   try {
     state.admin.loading = true;
     if (!options.manterMensagem) {
       state.admin.message = '';
     }
-    state.admin.usuarioPermissoesId = id;
+    state.admin.usuarioPermissoesId = '';
     renderAdministracao();
 
     const chamadas = [
@@ -7436,6 +7087,7 @@ async function abrirPermissoesUsuarioAdmin(id, options = {}) {
     }
 
     const [response, responsePerfis] = await Promise.all(chamadas);
+    if (!telaAtual()) return;
 
     if (!response.ok) {
       throw new Error(obterMensagemApi(response, 'Não foi possível carregar permissões individuais.'));
@@ -7453,6 +7105,7 @@ async function abrirPermissoesUsuarioAdmin(id, options = {}) {
     }, {});
     const originalEffects = mapearPermissoesUsuarioPorChave(response.data.permissoes || []);
 
+    state.admin.usuarioPermissoesId = id;
     state.admin.recursos = recursos;
     state.admin.usuarioPermissoes = response.data.permissoes || [];
     if (responsePerfis) {
@@ -7460,6 +7113,7 @@ async function abrirPermissoesUsuarioAdmin(id, options = {}) {
     }
     state.admin.permissionModal = {
       expandedModules,
+      searchTerm: state.admin.permissionModal.searchTerm || '',
       applying: false,
       moduleUpdating: '',
       originalEffects,
@@ -7478,6 +7132,7 @@ async function abrirPermissoesUsuarioAdmin(id, options = {}) {
     state.admin.loading = false;
     renderAdministracao();
   } catch (erro) {
+    if (!telaAtual()) return;
     state.admin.loading = false;
     state.admin.message = erro.message || 'Erro ao carregar permissões individuais.';
     renderAdministracao();
@@ -7488,134 +7143,8 @@ function fecharPermissoesUsuarioAdmin() {
   voltarEtapaModalUsuarioAdmin();
 }
 
-function alternarModuloPermissoesUsuario(moduloChave) {
-  const scrollTop = obterScrollPermissoesUsuarioAdmin();
-  state.admin.permissionModal.expandedModules[moduloChave] = !(state.admin.permissionModal.expandedModules?.[moduloChave] !== false);
-  renderAdministracaoPreservandoScrollPermissoes(scrollTop);
-}
-
-function atualizarInterfacePermissoesUsuarioAdmin(usuarioId, recursoChave) {
-  const usuario = (state.admin.usuarios || []).find(item => item.id === usuarioId) || {};
-  const recurso = (state.admin.recursos || []).find(item => item.chave === recursoChave);
-  const permissoesUsuarioPorChave = state.admin.permissionModal?.draftEffects || {};
-  const perfilPermissoesPorChave = obterPermissoesPerfilPorChave(state.admin.perfilPermissoes || []);
-  const linha = [...document.querySelectorAll('.admin-user-page.is-permissions-stage .permission-table tr[data-resource-key]')]
-    .find(item => item.dataset.resourceKey === recursoChave);
-
-  if (recurso && linha) {
-    OPCOES_PERMISSAO_PERFIL.forEach(opcao => {
-      const input = linha.querySelector(`[data-permission-group="${opcao.id}"]`);
-      const acoes = obterAcoesTecnicasPermissaoUsuarioAgrupadas(recurso, opcao);
-      if (!input || !acoes.length) return;
-
-      const resultados = acoes.map(acao => obterResultadoFinalPermissaoUsuario(usuario, perfilPermissoesPorChave, permissoesUsuarioPorChave, recursoChave, acao));
-      const efeitos = acoes.map(acao => permissoesUsuarioPorChave[`${recursoChave}:${acao}`] || '');
-      const marcado = resultados.every(Boolean);
-      const parcial = resultados.some(Boolean) && !marcado;
-      const herdado = efeitos.every(efeito => !efeito);
-      const fontesMistas = efeitos.some(Boolean) && efeitos.some(efeito => !efeito);
-      const estado = herdado
-        ? parcial ? 'herdada do perfil, com resultado misto' : 'herdada do perfil'
-        : fontesMistas
-          ? parcial ? 'mista entre herança do perfil e ajustes individuais' : 'combina herança do perfil e ajustes individuais'
-          : parcial ? 'personalizada com resultado misto' : 'personalizada para este usuário';
-
-      input.checked = marcado;
-      input.classList.toggle('is-mixed', parcial);
-      input.classList.toggle('is-inherited', herdado);
-      input.classList.toggle('is-source-mixed', fontesMistas && !parcial);
-      if (parcial) input.setAttribute('aria-checked', 'mixed');
-      else input.removeAttribute('aria-checked');
-      input.title = estado;
-      input.setAttribute('aria-label', `${opcao.label}: ${recurso.rotulo_recurso || recurso.nome || recurso.chave} — ${estado}`);
-    });
-  }
-
-  const modulo = construirEstruturaPermissoesUsuario(state.admin.recursos || [])
-    .find(item => item.linhas.some(itemRecurso => itemRecurso.chave === recursoChave));
-  const card = modulo && [...document.querySelectorAll('.admin-user-page.is-permissions-stage [data-module-key]')]
-    .find(item => item.dataset.moduleKey === modulo.chave);
-  if (modulo && card) {
-    const concedidas = modulo.linhas.reduce((total, itemRecurso) => total + OPCOES_PERMISSAO_PERFIL.filter(opcao => {
-      const acoes = obterAcoesTecnicasPermissaoUsuarioAgrupadas(itemRecurso, opcao);
-      return acoes.length > 0 && acoes.every(acao => obterResultadoFinalPermissaoUsuario(usuario, perfilPermissoesPorChave, permissoesUsuarioPorChave, itemRecurso.chave, acao));
-    }).length, 0);
-    const resumo = card.querySelector('.permission-module-summary > span:nth-child(2)');
-    if (resumo) {
-      resumo.classList.toggle('has-grants', concedidas > 0);
-      resumo.textContent = `${concedidas} ${concedidas === 1 ? 'concedida' : 'concedidas'}`;
-    }
-  }
-
-  const modal = state.admin.permissionModal || {};
-  const quantidade = obterQuantidadeAlteracoesPermissoesUsuario(modal.originalEffects, modal.draftEffects);
-  const contador = document.querySelector('.admin-user-page.is-permissions-stage .permission-unsaved-count');
-  if (contador?.lastChild) {
-    contador.lastChild.nodeValue = ` ${quantidade ? `${quantidade} ${quantidade === 1 ? 'alteração não salva' : 'alterações não salvas'}` : 'Nenhuma alteração pendente'}`;
-  }
-  document.querySelectorAll('.admin-user-page.is-permissions-stage .admin-user-permissions-actions-right button').forEach(botao => {
-    botao.disabled = Boolean(modal.applying || !modal.dirty);
-  });
-}
-
-function alternarCheckboxPermissaoUsuario(usuarioId, recursoChave, acao, marcado) {
-  const usuario = (state.admin.usuarios || []).find(item => item.id === usuarioId) || {};
-  const perfilPermissoesPorChave = obterPermissoesPerfilPorChave(state.admin.perfilPermissoes || []);
-  const modal = state.admin.permissionModal || {};
-  const permissoesUsuarioPorChave = { ...(modal.draftEffects || {}) };
-  const efeito = obterEfeitoAoAlternarPermissaoUsuario(
-    usuario,
-    perfilPermissoesPorChave,
-    permissoesUsuarioPorChave,
-    recursoChave,
-    acao,
-    marcado
-  );
-
-  const chave = `${recursoChave}:${acao}`;
-  permissoesUsuarioPorChave[chave] = efeito;
-  state.admin.permissionModal.draftEffects = permissoesUsuarioPorChave;
-  state.admin.permissionModal.dirty = verificarAlteracoesPermissoesUsuario(
-    state.admin.permissionModal.originalEffects,
-    permissoesUsuarioPorChave
-  );
-  atualizarInterfacePermissoesUsuarioAdmin(usuarioId, recursoChave);
-}
-
-function alternarCheckboxPermissaoUsuarioGrupo(usuarioId, recursoChave, grupoId, marcado) {
-  const usuario = (state.admin.usuarios || []).find(item => item.id === usuarioId) || {};
-  const grupo = OPCOES_PERMISSAO_PERFIL.find(opcao => opcao.id === grupoId);
-  const recurso = (state.admin.recursos || []).find(item => item.chave === recursoChave);
-
-  if (!grupo || !recurso) return;
-
-  const perfilPermissoesPorChave = obterPermissoesPerfilPorChave(state.admin.perfilPermissoes || []);
-  const modal = state.admin.permissionModal || {};
-  const permissoesUsuarioPorChave = { ...(modal.draftEffects || {}) };
-  const acoes = obterAcoesTecnicasPermissaoUsuarioAgrupadas(recurso, grupo);
-
-  acoes.forEach(acao => {
-    const efeito = obterEfeitoAoAlternarPermissaoUsuario(
-      usuario,
-      perfilPermissoesPorChave,
-      permissoesUsuarioPorChave,
-      recursoChave,
-      acao,
-      marcado
-    );
-    permissoesUsuarioPorChave[`${recursoChave}:${acao}`] = efeito;
-  });
-
-  state.admin.permissionModal.draftEffects = permissoesUsuarioPorChave;
-  state.admin.permissionModal.dirty = verificarAlteracoesPermissoesUsuario(
-    state.admin.permissionModal.originalEffects,
-    permissoesUsuarioPorChave
-  );
-  atualizarInterfacePermissoesUsuarioAdmin(usuarioId, recursoChave);
-}
-
 function aplicarLoteModuloPermissoesUsuario(usuarioId, moduloChave, efeito) {
-  const scrollTop = obterScrollPermissoesUsuarioAdmin();
+  if (!podeGerenciarPermissoesUsuarioAdmin(usuarioId)) return;
   const modulos = construirEstruturaPermissoesUsuario(state.admin.recursos || []);
   const modulo = modulos.find(item => item.chave === moduloChave);
 
@@ -7636,23 +7165,11 @@ function aplicarLoteModuloPermissoesUsuario(usuarioId, moduloChave, efeito) {
     state.admin.permissionModal.originalEffects,
     draftEffects
   );
-  renderAdministracaoPreservandoScrollPermissoes(scrollTop);
-}
-
-function alternarTodosModulosPermissoesUsuario(expandidos) {
-  const scrollTop = obterScrollPermissoesUsuarioAdmin();
-  const modulos = construirEstruturaPermissoesUsuario(state.admin.recursos || []);
-  const expandedModules = modulos.reduce((acc, modulo) => {
-    acc[modulo.chave] = expandidos;
-    return acc;
-  }, {});
-
-  state.admin.permissionModal.expandedModules = expandedModules;
-  renderAdministracaoPreservandoScrollPermissoes(scrollTop);
+  renderAdministracao();
 }
 
 function aplicarLoteGlobalPermissoesUsuario(usuarioId, efeito) {
-  const scrollTop = obterScrollPermissoesUsuarioAdmin();
+  if (!podeGerenciarPermissoesUsuarioAdmin(usuarioId)) return;
   const modulos = construirEstruturaPermissoesUsuario(state.admin.recursos || []);
   const draftEffects = { ...(state.admin.permissionModal.draftEffects || {}) };
 
@@ -7669,10 +7186,11 @@ function aplicarLoteGlobalPermissoesUsuario(usuarioId, efeito) {
     state.admin.permissionModal.originalEffects,
     draftEffects
   );
-  renderAdministracaoPreservandoScrollPermissoes(scrollTop);
+  renderAdministracao();
 }
 
 async function salvarPermissoesUsuarioAdmin(usuarioId, fecharAoSalvar = false) {
+  if (!podeGerenciarPermissoesUsuarioAdmin(usuarioId)) return;
   const originalEffects = state.admin.permissionModal.originalEffects || {};
   const draftEffects = state.admin.permissionModal.draftEffects || {};
   const chaves = new Set([
@@ -7736,9 +7254,9 @@ async function salvarPermissoesUsuarioAdmin(usuarioId, fecharAoSalvar = false) {
   }
 }
 
-async function carregarPerfisAdmin() {
+async function carregarPerfisAdmin(mensagem = '') {
   state.admin.loading = true;
-  state.admin.message = '';
+  state.admin.message = mensagem;
   renderAdministracao();
 
   try {
@@ -7773,6 +7291,7 @@ function editarPerfilAdmin(id) {
   state.admin.modalNovo = 'perfis';
   state.admin.perfilModalEtapa = 'dados';
   state.admin.perfilModalDraft = {
+    id,
     slug: perfil.slug || '',
     nome: perfil.nome || '',
     descricao: perfil.descricao || '',
@@ -7784,7 +7303,9 @@ function editarPerfilAdmin(id) {
 }
 
 async function salvarPerfilAdmin(id) {
+  if (!pode('admin.perfis', 'update') || state.admin.editando.perfis !== id || state.admin.loading) return;
   const payload = obterDadosPerfilModalAdmin(id);
+  state.admin.perfilModalDraft = payload;
   const mensagemValidacao = validarDadosBasicosPerfilAdmin(payload);
 
   if (mensagemValidacao) {
@@ -7804,6 +7325,14 @@ async function salvarPerfilAdmin(id) {
       throw new Error(obterMensagemApi(response, 'Não foi possível salvar o perfil.'));
     }
 
+    if (state.admin.permissionModal.dirty) {
+      Object.assign(state.admin.perfis.find(item => item.id === id), payload);
+      state.admin.loading = false;
+      state.admin.message = 'Perfil salvo. As permissões ainda têm alterações pendentes.';
+      renderAdministracao();
+      return;
+    }
+    restaurarRotaCadastroAdmin('perfis');
     state.admin.editando.perfis = '';
     state.admin.modalNovo = '';
     state.admin.perfilModalEtapa = 'dados';
@@ -7813,8 +7342,7 @@ async function salvarPerfilAdmin(id) {
       descricao: '',
       status: 'ativo'
     };
-    state.admin.message = 'Perfil salvo.';
-    await carregarPerfisAdmin();
+    await carregarPerfisAdmin('Perfil salvo.');
   } catch (erro) {
     state.admin.loading = false;
     state.admin.message = erro.message || 'Erro ao salvar perfil.';
@@ -7884,8 +7412,8 @@ async function excluirPerfilAdmin(id) {
       dirty: false,
       submitMode: ''
     };
-    state.admin.message = 'Perfil excluído.';
-    await carregarPerfisAdmin();
+    restaurarRotaCadastroAdmin('perfis');
+    await carregarPerfisAdmin('Perfil excluído.');
   } catch (erro) {
     state.admin.loading = false;
     state.admin.message = erro.message || 'Erro ao excluir perfil.';
@@ -7975,8 +7503,7 @@ async function salvarNovoPerfilComPermissoesAdmin() {
       submitMode: ''
     };
     restaurarRotaCadastroAdmin('perfis');
-    state.admin.message = 'Perfil criado com permissões.';
-    await carregarPerfisAdmin();
+    await carregarPerfisAdmin('Perfil criado com permissões.');
   } catch (erro) {
     state.admin.permissionModal.applying = false;
     state.admin.permissionModal.submitMode = '';
@@ -8256,9 +7783,10 @@ function renderLinkItem(item, gestor) {
           </div>
       </div>
 
-      ${gestor ? `
+      ${gestor || pode('central_senhas', 'delete') ? `
         <div class="crud-actions">
-          <button class="icon-btn" type="button" onclick="editarLinkItem('${escapeAttr(item.id)}')" title="Editar" aria-label="Editar link">✎</button>
+          ${gestor ? `<button class="icon-btn" type="button" onclick="editarLinkItem('${escapeAttr(item.id)}')" title="Editar" aria-label="Editar link">✎</button>` : ''}
+          ${pode('central_senhas', 'delete') ? `<button class="icon-btn" type="button" onclick="excluirLinkItem('${escapeAttr(item.id)}')" title="Excluir" aria-label="Excluir link"><i data-lucide="trash-2" aria-hidden="true"></i></button>` : ''}
         </div>
       ` : ''}
     </article>
@@ -8372,6 +7900,22 @@ function fecharModalNovoLink() {
   state.links.salvando = false;
   state.links.salvo = false;
   renderLinksUteis();
+}
+
+async function excluirLinkItem(id) {
+  if (!pode('central_senhas', 'delete')) return;
+  const link = state.links.items.find(item => item.id === id);
+  if (!window.confirm(`Excluir o link “${link?.titulo || 'sem título'}”? Essa ação não pode ser desfeita.`)) return;
+
+  const response = await chamarApi('deleteLinkItem', { id });
+  if (!response.ok) {
+    state.links.message = obterMensagemApi(response, 'Não foi possível excluir o link.');
+    renderLinksUteis();
+    return;
+  }
+
+  state.favoritos = (state.favoritos || []).filter(item => item.id !== id);
+  await carregarLinksUteis();
 }
 
 async function salvarLinkItem(id) {
@@ -8509,6 +8053,8 @@ async function carregarDadosIniciaisSilencioso({ usuarioEsperadoId = '' } = {}) 
   state.usuario = response.data.usuario;
   state.config = response.data.config;
   state.cards = response.data.cards || [];
+  state.homeModulos = response.data.homeModulos || [];
+  state.homePreferencias = response.data.homePreferencias ?? null;
   state.homeModuleSettings = response.data.homeModuleSettings || { modules: [], submodules: [] };
   state.avisos = response.data.avisos || [];
   state.aniversariantes = response.data.aniversariantes || [];
@@ -8675,11 +8221,11 @@ function renderToolbarSenhas(gestor) {
     <div class="links-toolbar password-manager-toolbar ${gestor ? 'is-manager' : ''}">
       <label class="password-manager-search">
         <i data-lucide="search" aria-hidden="true"></i>
-        <input type="search" value="${escapeAttr(state.passwords.busca || '')}" placeholder="Buscar por seguradora, título, login ou descrição..." aria-label="Buscar acessos" oninput="alterarBuscaSenha(this.value)">
+        <input type="search" value="${escapeAttr(state.passwords.busca || '')}" placeholder="Buscar acessos" title="Buscar por seguradora, título, login ou descrição" aria-label="Buscar acessos" oninput="alterarBuscaSenha(this.value)">
       </label>
       <div class="password-manager-filter-menu">
         <button class="icon-btn password-manager-filter-button ${totalFiltrosAtivos ? 'is-active' : ''}" type="button" onclick="alternarFiltrosSenhas()" aria-haspopup="dialog" aria-expanded="${state.passwords.filtrosAbertos ? 'true' : 'false'}" aria-label="Filtros${totalFiltrosAtivos ? `: ${totalFiltrosAtivos} ativos` : ''}" title="Filtros${totalFiltrosAtivos ? ` (${totalFiltrosAtivos})` : ''}">
-          <i data-lucide="filter" aria-hidden="true"></i>${totalFiltrosAtivos ? `<span>${totalFiltrosAtivos}</span>` : ''}
+          <i data-lucide="filter" aria-hidden="true"></i> Filtros${totalFiltrosAtivos ? `<span>${totalFiltrosAtivos}</span>` : ''}
         </button>
         ${state.passwords.filtrosAbertos ? `
           <div class="password-manager-filter-popover" role="dialog" aria-label="Filtros dos acessos">
@@ -8708,7 +8254,7 @@ function renderToolbarSenhas(gestor) {
           </div>
         ` : ''}
       </div>
-      ${pode('central_senhas', 'create') ? '<button class="add-small-btn password-manager-add" type="button" onclick="abrirCadastroSeguradora(\'\')"><i data-lucide="plus" aria-hidden="true"></i> Adicionar acesso</button>' : ''}
+
     </div>
   `;
 }
@@ -8964,7 +8510,7 @@ function renderModalSenha() {
 
           <section class="password-manager-form-section password-manager-access-notes" aria-labelledby="edicao_secao_observacoes">
             <div class="password-manager-form-section-heading"><span class="password-manager-step-number">3</span><div><h4 id="edicao_secao_observacoes">Observações</h4></div></div>
-            <label class="password-manager-form-field"><span class="password-manager-visually-hidden">Observações adicionais</span><span class="password-manager-input-shell password-manager-textarea-shell"><i data-lucide="file-text" aria-hidden="true"></i><textarea id="senha_descricao" class="config-input" placeholder="Descreva informações adicionais, observações, etc.">${escapeHtml(item.descricao || '')}</textarea></span></label>
+            <label class="password-manager-form-field"><span class="central-notes-label">Observações adicionais</span><span class="password-manager-input-shell password-manager-textarea-shell"><i data-lucide="file-text" aria-hidden="true"></i><textarea id="senha_descricao" class="config-input" placeholder="Descreva informações adicionais, observações, etc.">${escapeHtml(item.descricao || '')}</textarea></span></label>
           </section>
         </div>
 
@@ -9033,7 +8579,7 @@ function renderLinhaAcessoSeguradora() {
       </section>
       <section class="password-manager-form-section password-manager-access-notes" aria-label="Observações do acesso">
         <div class="password-manager-form-section-heading"><span class="password-manager-step-number">3</span><div><h4>Observações</h4></div></div>
-        <label class="password-manager-form-field"><span class="password-manager-visually-hidden">Observações adicionais</span><span class="password-manager-input-shell password-manager-textarea-shell"><i data-lucide="file-text" aria-hidden="true"></i><textarea class="config-input" name="descricao" placeholder="Descreva informações adicionais, observações, etc."></textarea></span></label>
+        <label class="password-manager-form-field"><span class="central-notes-label">Observações adicionais</span><span class="password-manager-input-shell password-manager-textarea-shell"><i data-lucide="file-text" aria-hidden="true"></i><textarea class="config-input" name="descricao" placeholder="Descreva informações adicionais, observações, etc."></textarea></span></label>
       </section>
     </div>
   `;
@@ -9402,7 +8948,7 @@ function resetarEstadoGerarLinksAr() {
   state.ar.parceiroBusca = '';
   state.ar.resultado = null;
   state.ar.alertas = [];
-  state.ar.aba = 'inicio';
+  state.ar.aba = obterPrimeiraAbaDisponivelAr();
   state.ar.campoProdutoAtivo = '';
   state.ar.message = '';
 }
@@ -9425,7 +8971,6 @@ async function carregarPainelAr() {
 
     state.ar.produtos = response.data.produtos || [];
     state.ar.parceiros = response.data.parceiros || [];
-    state.ar.historico = response.data.historico || [];
     state.ar.loading = false;
     renderPainelAr();
   } catch (erro) {
@@ -9559,74 +9104,7 @@ function restaurarEstadoInteracaoAr(snapshot) {
   });
 }
 
-let menuMaisArAberto = null;
-
-function obterFaixaMenuAr() {
-  const largura = typeof window === 'undefined' ? 1280 : window.innerWidth;
-  if (largura <= 480) return 'compact';
-  if (largura <= 760) return 'mobile';
-  if (largura <= 1000) return 'tablet';
-  return 'desktop';
-}
-
-let faixaMenuArAtual = obterFaixaMenuAr();
-
-function fecharMenuMaisAr() {
-  if (!menuMaisArAberto) return;
-  limparMenusAcoesGlobais();
-  menuMaisArAberto.menu.hidden = true;
-  menuMaisArAberto.trigger.setAttribute('aria-expanded', 'false');
-  menuMaisArAberto = null;
-}
-
-function renderMenuPrincipalAr({ podeHistorico, incluirCrm = false, incluirCrm2 = false }) {
-  const itens = [
-    ['inicio', 'Início', true],
-    ['gerar', 'Gerar links', podeAcessarAbaAr('gerar')],
-    ['crm2', 'CRM 2.0', incluirCrm2 && podeAcessarAbaAr('crm2')],
-    ['produtos', 'Lista de produtos', podeAcessarAbaAr('produtos')],
-    ['validacoes', 'Validações', podeAcessarAbaAr('validacoes')],
-    ['historico', 'Histórico', podeHistorico],
-    ['crm', 'CRM', incluirCrm && podeAcessarAbaAr('crm')],
-  ].filter(([id, , permitido]) => {
-    const item = obterSubmoduloArPorAba(id);
-    return permitido && (!item || submoduloHomeEstaAtivo(item));
-  });
-  const faixa = obterFaixaMenuAr();
-  const limite = faixa === 'compact' ? 2 : faixa === 'mobile' ? 3 : faixa === 'tablet' ? 4 : itens.length;
-  const principais = itens.slice(0, limite);
-  const secundarias = itens.slice(limite);
-  const renderItem = ([id, nome]) => `<button class="hub-module-nav-item ${id === 'inicio' ? 'ar-home-tab' : ''} ${['crm2', 'crm2-cadastro', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes'].includes(state.ar.aba) && id === 'crm2' || state.ar.aba === id ? 'active is-active' : ''}" type="button" onclick="selecionarAbaAr('${id}')" ${id === 'inicio' ? 'title="Início" aria-label="Início"' : ''}>${id === 'inicio' ? '<i data-lucide="house" aria-hidden="true"></i>' : nome}</button>`;
-
-  return `<div class="module-tabs hub-module-nav" role="group" aria-label="Visualização do Painel AR">${principais.map(renderItem).join('')}${secundarias.length ? `
-    <div class="hub-responsive-more">
-      <button class="hub-responsive-more-trigger ${secundarias.some(([id]) => id === state.ar.aba || (id === 'crm2' && ['crm2', 'crm2-cadastro', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes'].includes(state.ar.aba))) ? 'is-active' : ''}" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ar-module-more-menu" data-ar-more-trigger><span>Mais</span><span aria-hidden="true">⌄</span></button>
-      <div id="ar-module-more-menu" class="hub-responsive-more-menu" role="menu" aria-label="Mais opções" hidden>${secundarias.map(([id, nome]) => renderItem([id, nome]).replace('<button ', '<button role="menuitem" ')).join('')}</div>
-    </div>` : ''}</div>`;
-}
-
-document.addEventListener('click', event => {
-  const trigger = event.target.closest?.('[data-ar-more-trigger]');
-  if (trigger) {
-    event.preventDefault();
-    event.stopPropagation();
-    const menu = document.getElementById(trigger.getAttribute('aria-controls') || '');
-    if (!menu) return;
-    const abrir = menu.hidden;
-    fecharMenuMaisAr();
-    if (!abrir) return;
-    menu.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
-    menuMaisArAberto = { menu, trigger };
-    abrirMenuAcaoGlobal(trigger, menu, { minWidth: 190, maxWidth: 320, gap: 6, flipVertical: true });
-    return;
-  }
-  if (menuMaisArAberto && event.target.closest?.('[role="menuitem"]')) {
-    fecharMenuMaisAr();
-    return;
-  }
-  if (menuMaisArAberto && !menuMaisArAberto.menu.contains(event.target)) fecharMenuMaisAr();
-});
+const ABAS_CRM2_AR = ['crm2', 'crm2-cadastro', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes'];
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && state.ar.validacoes.lancamentoManual.aberto) {
@@ -9637,32 +9115,11 @@ document.addEventListener('keydown', event => {
     fecharFiltrosValidacoesAr();
     return;
   }
-  if (event.key !== 'Escape' || !menuMaisArAberto) return;
-  event.preventDefault();
-  const trigger = menuMaisArAberto.trigger;
-  fecharMenuMaisAr();
-  trigger.focus();
-});
-
-window.addEventListener('resize', () => {
-  const faixaAtual = obterFaixaMenuAr();
-  if (faixaAtual === faixaMenuArAtual || !document.querySelector('.ar-panel-header .hub-module-nav')) return;
-  faixaMenuArAtual = faixaAtual;
-  fecharMenuMaisAr();
-  renderPainelAr();
 });
 
 function renderConteudoAr() {
   if (!podeAcessarAbaAr(state.ar.aba)) {
-    state.ar.aba = 'inicio';
-  }
-
-  if (state.ar.aba === 'inicio') {
-    return renderInicioPainelAr();
-  }
-
-  if (state.ar.aba === 'historico') {
-    return renderHistoricoAr();
+    state.ar.aba = obterPrimeiraAbaDisponivelAr();
   }
 
   if (state.ar.aba === 'produtos') {
@@ -11541,33 +10998,6 @@ function selecionarPaginaCrmAr(pagina) {
   carregarCrmAr(proximaPagina);
 }
 
-function renderInicioPainelAr() {
-  return `
-    <section class="ar-home-shell">
-      <div class="ar-dashboard-placeholder"></div>
-    </section>
-  `;
-}
-
-function renderArHomeCard(aba, titulo, descricao, meta) {
-  return `
-    <article class="ar-home-card" role="button" tabindex="0" onclick="selecionarAbaAr('${escapeAttr(aba)}')" onkeydown="acionarCardAr(event, '${escapeAttr(aba)}')">
-      <div>
-        <span>${escapeHtml(meta)}</span>
-        <h3>${escapeHtml(titulo)}</h3>
-        <p>${escapeHtml(descricao)}</p>
-      </div>
-      <strong aria-hidden="true">›</strong>
-    </article>
-  `;
-}
-
-function acionarCardAr(event, aba) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
-    selecionarAbaAr(aba);
-  }
-}
 
 function renderValidacoesAr() {
   const validacoes = state.ar.validacoes;
@@ -11583,8 +11013,19 @@ function renderValidacoesAr() {
   }
 
   return `
-    <section class="ar-validacoes">
-      ${validacoes.message ? `<p class="admin-message">${escapeHtml(validacoes.message)}</p>` : ''}
+    <section class="ar-validacoes hub-ds-panel">
+      <header class="val-top">
+        <h1><i data-lucide="clipboard-list" aria-hidden="true"></i>Validações</h1>
+        ${renderSubnavValidacoesAr()}
+        <div class="val-actions">
+          ${validacoes.aba === 'emitir' ? `
+            ${pode('painel_ar.validacoes', 'importar') ? '<button class="hub-ds-button ar-validacoes-action-with-icon" type="button" onclick="abrirModalLancamentoManualValidacoesAr()"><i data-lucide="plus" aria-hidden="true"></i><span>Lançamento</span></button>' : ''}
+            <button class="hub-ds-button ar-validacoes-action-with-icon ar-validacoes-tax-action" type="button" onclick="abrirConfiguracaoImpostosValidacoesAr()" aria-label="Configurar impostos do recibo" title="Configurar impostos do recibo"><i data-lucide="settings" aria-hidden="true"></i><span class="ar-validacoes-action-copy"><strong>Impostos</strong></span></button>
+
+          ` : validacoes.aba === 'consultar' ? '<button class="hub-ds-button" type="button" onclick="carregarValidacoesAr()">Atualizar</button>' : ''}
+        </div>
+      </header>
+      ${validacoes.message ? `<p class="hub-ds-message">${escapeHtml(validacoes.message)}</p>` : ''}
       ${renderConteudoValidacoesAr()}
     </section>
   `;
@@ -11595,22 +11036,16 @@ function renderSubnavValidacoesAr() {
   const podeEmitir = pode('painel_ar.validacoes', 'emitir_recibo');
   const podeImportar = pode('painel_ar.validacoes', 'importar');
   const itens = [
-    ['emitir', 'Emitir recibo', podeEmitir],
-    ['consultar', 'Consultar recibos', true],
-    ['importacao', 'Importar recibos', podeImportar]
-  ].filter(([, , permitido]) => permitido);
-  const faixa = obterFaixaMenuAr();
-  const limite = faixa === 'compact' ? 2 : faixa === 'mobile' ? 3 : faixa === 'tablet' ? 4 : itens.length;
-  const principais = itens.slice(0, limite);
-  const secundarias = itens.slice(limite);
-  const renderItem = ([id, nome]) => `<button class="hub-subnav-item ${validacoes.aba === id ? 'active is-active' : ''}" role="tab" aria-selected="${validacoes.aba === id}" type="button" onclick="selecionarSubabaValidacoesAr('${id}')">${nome}</button>`;
-
-  return `
-    <div class="hub-subnav hub-responsive-subnav" role="tablist" aria-label="Paginas internas de Validacoes">
-      ${principais.map(renderItem).join('')}
-      ${secundarias.length ? `<div class="hub-responsive-more"><button class="hub-responsive-more-trigger ${secundarias.some(([id]) => id === validacoes.aba) ? 'is-active' : ''}" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ar-validacoes-more-menu" data-ar-more-trigger><span>Mais</span><span aria-hidden="true">⌄</span></button><div id="ar-validacoes-more-menu" class="hub-responsive-more-menu" role="menu" aria-label="Mais opções" hidden>${secundarias.map(([id, nome]) => renderItem([id, nome]).replace('role="tab"', 'role="menuitem"')).join('')}</div></div>` : ''}
-    </div>
-  `;
+    ['emitir', 'Pendentes', podeEmitir],
+    ['consultar', 'Recibos emitidos', true],
+    ['importacao', 'Importar', podeImportar]
+  ];
+  return `<nav class="val-tabs" aria-label="Validações">
+    ${itens.filter(([, , permitido]) => permitido).map(([id, nome]) => `
+      <button type="button" aria-pressed="${validacoes.aba === id}" onclick="selecionarSubabaValidacoesAr('${id}')">
+        ${nome}${id === 'emitir' ? `<span class="hub-ds-count">${validacoes.pendentes.length}</span>` : ''}
+      </button>`).join('')}
+  </nav>`;
 }
 
 function renderConteudoValidacoesAr() {
@@ -11641,35 +11076,19 @@ function renderEmitirReciboAr() {
 
   return `
     <div class="ar-validacoes-panel">
-      <div class="ar-validacoes-toolbar">
-        <div class="ar-validacoes-toolbar-actions">
-          <div class="ar-validacoes-header-actions">
-            <button class="secondary-btn" type="button" onclick="selecionarSubabaValidacoesAr('consultar')">Recibos Emitidos</button>
-            ${pode('painel_ar.validacoes', 'importar') ? '<button class="secondary-btn" type="button" onclick="selecionarSubabaValidacoesAr(\'importacao\')">Importar recibos</button>' : ''}
-            ${pode('painel_ar.validacoes', 'importar') ? '<button class="secondary-btn ar-validacoes-action-with-icon" type="button" onclick="abrirModalLancamentoManualValidacoesAr()"><i data-lucide="plus" aria-hidden="true"></i><span>Lançamento</span></button>' : ''}
-            <button class="secondary-btn ar-validacoes-action-with-icon ar-validacoes-tax-action" type="button" onclick="abrirConfiguracaoImpostosValidacoesAr()" aria-label="Configurar impostos do recibo" title="Configurar impostos do recibo"><i data-lucide="settings" aria-hidden="true"></i><span class="ar-validacoes-action-copy"><strong>Impostos</strong></span></button>
-          </div>
-
-        </div>
-
+      <div class="val-tools">
         <form class="ar-validacoes-filters" role="search" aria-label="Filtros principais dos recibos" onsubmit="event.preventDefault(); carregarValidacoesAr()">
-          <input class="config-input ar-validacoes-filter-partner" value="${escapeAttr(filtros.parceiro)}" placeholder="Parceiro ou código" aria-label="Buscar por parceiro ou código do vendedor" oninput="alterarFiltroValidacoesAr('parceiro', this.value)">
-          <input class="config-input ar-validacoes-filter-date" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="${escapeAttr(formatarDataFiltroValidacoesAr(filtros.dataInicio))}" placeholder="Data inicial" aria-label="Data inicial" oninput="mascararDataDigitadaValidacoesAr(this)" onchange="alterarFiltroDataValidacoesAr('dataInicio', this.value)">
-          <input class="config-input ar-validacoes-filter-date" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="${escapeAttr(formatarDataFiltroValidacoesAr(filtros.dataFim))}" placeholder="Data final" aria-label="Data final" oninput="mascararDataDigitadaValidacoesAr(this)" onchange="alterarFiltroDataValidacoesAr('dataFim', this.value)">
-          <button class="icon-btn ar-validacoes-search-button" type="submit" aria-label="Aplicar filtros" title="Aplicar filtros" ${validacoes.loading ? 'disabled' : ''}><i data-lucide="search" aria-hidden="true"></i></button>
-          <button class="secondary-btn ar-validacoes-filter-trigger ${filtrosAvancadosAtivos ? 'is-active' : ''}" type="button" onclick="abrirFiltrosValidacoesAr()" aria-haspopup="dialog" aria-controls="ar-validacoes-filter-modal" aria-expanded="${validacoes.filtrosModalAberto ? 'true' : 'false'}" aria-label="Filtros${filtrosAvancadosAtivos ? ` (${filtrosAvancadosAtivos} ativos)` : ''}" title="Filtros"><i data-lucide="sliders-horizontal" aria-hidden="true"></i>${filtrosAvancadosAtivos ? `<span class="ar-validacoes-filter-count" aria-hidden="true">${filtrosAvancadosAtivos}</span>` : ''}</button>
-          <button class="icon-btn ar-validacoes-refresh-button" type="button" onclick="carregarValidacoesAr()" aria-label="Atualizar lançamentos" title="Atualizar lançamentos" ${validacoes.loading ? 'disabled' : ''}><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
+          <input class="hub-ds-input ar-validacoes-filter-partner" value="${escapeAttr(filtros.parceiro)}" placeholder="Parceiro ou código" aria-label="Buscar por parceiro ou código do vendedor" oninput="alterarFiltroValidacoesAr('parceiro', this.value)">
+          <input class="hub-ds-input ar-validacoes-filter-date" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="${escapeAttr(formatarDataFiltroValidacoesAr(filtros.dataInicio))}" placeholder="Data inicial" aria-label="Data inicial" oninput="mascararDataDigitadaValidacoesAr(this)" onchange="alterarFiltroDataValidacoesAr('dataInicio', this.value)">
+          <input class="hub-ds-input ar-validacoes-filter-date" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="${escapeAttr(formatarDataFiltroValidacoesAr(filtros.dataFim))}" placeholder="Data final" aria-label="Data final" oninput="mascararDataDigitadaValidacoesAr(this)" onchange="alterarFiltroDataValidacoesAr('dataFim', this.value)">
+          <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ar-validacoes-search-button" type="submit" aria-label="Aplicar filtros" title="Aplicar filtros" ${validacoes.loading ? 'disabled' : ''}><i data-lucide="search" aria-hidden="true"></i></button>
+          <button class="hub-ds-button ar-validacoes-filter-trigger ${filtrosAvancadosAtivos ? 'is-active' : ''}" type="button" onclick="abrirFiltrosValidacoesAr()" aria-haspopup="dialog" aria-controls="ar-validacoes-filter-modal" aria-expanded="${validacoes.filtrosModalAberto ? 'true' : 'false'}" aria-label="Filtros${filtrosAvancadosAtivos ? ` (${filtrosAvancadosAtivos} ativos)` : ''}" title="Filtros"><i data-lucide="sliders-horizontal" aria-hidden="true"></i>Filtros${filtrosAvancadosAtivos ? `<span class="ar-validacoes-filter-count" aria-hidden="true">${filtrosAvancadosAtivos}</span>` : ''}</button>
+          <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ar-validacoes-refresh-button" type="button" onclick="carregarValidacoesAr()" aria-label="Atualizar lançamentos" title="Atualizar lançamentos" ${validacoes.loading ? 'disabled' : ''}><i data-lucide="refresh-cw" aria-hidden="true"></i></button>
         </form>
-      </div>
-
-      ${renderBarraSelecaoValidacoesAr(totalSelecionado)}
-      <div class="ar-validacoes-table-toolbar">
-        <div class="ar-validacoes-summary ar-validacoes-emit-summary">
-          <div><span>Pendentes</span><strong>${validacoes.pendentes.length}</strong></div>
-          <div><span>Total pendente</span><strong>${formatarMoedaNumeroAr(totalPendente)}</strong></div>
-        </div>
+        <div class="val-total">Total pendente <strong>${formatarMoedaNumeroAr(totalPendente)}</strong></div>
       </div>
       ${renderTabelaValidacoesPendentesAr()}
+      ${renderBarraSelecaoValidacoesAr(totalSelecionado)}
       ${renderModalFiltrosValidacoesAr()}
       ${renderModalConfiguracaoImpostosValidacoesAr()}
       ${renderLancamentoManualValidacoesAr()}
@@ -11684,25 +11103,25 @@ function renderModalFiltrosValidacoesAr() {
 
   return `
     <div class="modal-backdrop ar-validacoes-filter-backdrop" role="presentation" onclick="fecharFiltrosValidacoesAr(event)">
-      <section id="ar-validacoes-filter-modal" class="small-modal ar-validacoes-filter-modal" role="dialog" aria-modal="true" aria-labelledby="ar-validacoes-filter-title" tabindex="-1" onclick="event.stopPropagation()">
+      <section id="ar-validacoes-filter-modal" class="small-modal hub-ds-dialog ar-validacoes-filter-modal" role="dialog" aria-modal="true" aria-labelledby="ar-validacoes-filter-title" tabindex="-1" onclick="event.stopPropagation()">
         <header class="small-modal-header">
           <div>
-            <span class="hub-page-kicker">Emitir recibo</span>
-            <h3 id="ar-validacoes-filter-title">Mais filtros</h3>
+            <span class="hub-ds-crumb">Emitir recibo</span>
+            <h3 class="hub-ds-heading" id="ar-validacoes-filter-title">Mais filtros</h3>
             <p>Escolha critérios adicionais para localizar os lançamentos.</p>
           </div>
-          <button class="icon-btn ar-validacoes-filter-close" type="button" onclick="fecharFiltrosValidacoesAr()" aria-label="Fechar filtros" title="Fechar filtros"><i data-lucide="x" aria-hidden="true"></i></button>
+          <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ar-validacoes-filter-close" type="button" onclick="fecharFiltrosValidacoesAr()" aria-label="Fechar filtros" title="Fechar filtros"><i data-lucide="x" aria-hidden="true"></i></button>
         </header>
         <form class="ar-validacoes-filter-form" onsubmit="aplicarFiltrosAvancadosValidacoesAr(event)">
-          <label><span>Código da entidade</span><input class="config-input" name="codigoEntidade" value="${escapeAttr(filtros.codigoEntidade)}" placeholder="Código da entidade"></label>
-          <label><span>Produto</span><input class="config-input" name="produto" value="${escapeAttr(filtros.produto)}" placeholder="Produto"></label>
-          <label><span>Pedido</span><input class="config-input" name="pedido" value="${escapeAttr(filtros.pedido)}" placeholder="Número do pedido"></label>
-          <label><span>Nome do cliente</span><input class="config-input" name="cliente" value="${escapeAttr(filtros.cliente)}" placeholder="Nome do cliente"></label>
-          <footer class="small-modal-actions ar-validacoes-filter-actions">
-            <button class="secondary-btn" type="button" onclick="limparFiltrosValidacoesAr()"><i data-lucide="rotate-ccw" aria-hidden="true"></i> Limpar filtros</button>
+          <label class="hub-ds-field"><span>Código da entidade</span><input class="hub-ds-input" name="codigoEntidade" value="${escapeAttr(filtros.codigoEntidade)}" placeholder="Código da entidade"></label>
+          <label class="hub-ds-field"><span>Produto</span><input class="hub-ds-input" name="produto" value="${escapeAttr(filtros.produto)}" placeholder="Produto"></label>
+          <label class="hub-ds-field"><span>Pedido</span><input class="hub-ds-input" name="pedido" value="${escapeAttr(filtros.pedido)}" placeholder="Número do pedido"></label>
+          <label class="hub-ds-field"><span>Nome do cliente</span><input class="hub-ds-input" name="cliente" value="${escapeAttr(filtros.cliente)}" placeholder="Nome do cliente"></label>
+          <footer class="hub-ds-form-actions ar-validacoes-filter-actions">
+            <button class="hub-ds-button" type="button" onclick="limparFiltrosValidacoesAr()"><i data-lucide="rotate-ccw" aria-hidden="true"></i> Limpar filtros</button>
             <div>
-              <button class="secondary-btn" type="button" onclick="fecharFiltrosValidacoesAr()">Cancelar</button>
-              <button class="save-btn" type="submit" ${validacoes.loading ? 'disabled' : ''}><i data-lucide="filter" aria-hidden="true"></i> Aplicar filtros</button>
+              <button class="hub-ds-button" type="button" onclick="fecharFiltrosValidacoesAr()">Cancelar</button>
+              <button class="hub-ds-button hub-ds-button--primary" type="submit" ${validacoes.loading ? 'disabled' : ''}><i data-lucide="filter" aria-hidden="true"></i> Aplicar filtros</button>
             </div>
           </footer>
         </form>
@@ -11720,10 +11139,10 @@ function renderModalConfiguracaoImpostosValidacoesAr() {
 
   return `
     <div class="modal-backdrop ar-impostos-modal-backdrop" role="presentation" onclick="if(event.target === this) fecharConfiguracaoImpostosValidacoesAr()">
-      <section class="small-modal ar-impostos-modal" role="dialog" aria-modal="true" aria-labelledby="ar-impostos-modal-title">
+      <section class="small-modal hub-ds-dialog ar-impostos-modal" role="dialog" aria-modal="true" aria-labelledby="ar-impostos-modal-title">
         <div class="small-modal-header">
-          <h3 id="ar-impostos-modal-title">Configurar impostos do recibo</h3>
-          <button class="icon-btn" type="button" onclick="fecharConfiguracaoImpostosValidacoesAr()" aria-label="Fechar">×</button>
+          <h3 class="hub-ds-heading" id="ar-impostos-modal-title">Configurar impostos do recibo</h3>
+          <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button" type="button" onclick="fecharConfiguracaoImpostosValidacoesAr()" aria-label="Fechar configuração de impostos" title="Fechar"><i data-lucide="x" aria-hidden="true"></i></button>
         </div>
         <p class="ar-impostos-modal-help">Os percentuais serão calculados sobre a comissão bruta em cada nova emissão. Recibos emitidos mantêm os valores e nomes usados na data da emissão.</p>
         ${impostos.loading ? renderHubLoading('Carregando impostos...') : `
@@ -11732,20 +11151,20 @@ function renderModalConfiguracaoImpostosValidacoesAr() {
               <div class="ar-impostos-item">
                 <div><strong>${escapeHtml(item.nome)}</strong><span>${escapeHtml(formatarPercentualImpostoValidacoesAr(item.percentual))}%</span></div>
                 <div class="ar-impostos-item-actions">
-                  <button class="secondary-btn" type="button" onclick="editarImpostoValidacoesAr('${escapeAttr(item.id)}')">Editar</button>
-                  <button class="secondary-btn danger" type="button" onclick="excluirImpostoValidacoesAr('${escapeAttr(item.id)}')">Excluir</button>
+                  <button class="hub-ds-button hub-ds-button--sm" type="button" onclick="editarImpostoValidacoesAr('${escapeAttr(item.id)}')">Editar</button>
+                  <button class="hub-ds-button hub-ds-button--danger hub-ds-button--sm" type="button" onclick="excluirImpostoValidacoesAr('${escapeAttr(item.id)}')">Excluir</button>
                 </div>
               </div>
-            `).join('') : '<p class="quick-link-empty">Nenhum imposto cadastrado.</p>'}
+            `).join('') : '<p class="hub-ds-message">Nenhum imposto cadastrado.</p>'}
           </div>
           <p class="ar-impostos-total">Percentual total configurado: <strong>${escapeHtml(formatarPercentualImpostoValidacoesAr(totalPercentual))}%</strong></p>
           <form class="ar-impostos-form" onsubmit="event.preventDefault(); salvarImpostoValidacoesAr()">
             <h4>${form.id ? 'Editar imposto' : 'Novo imposto'}</h4>
-            <label><span>Nome do imposto</span><input class="config-input" type="text" maxlength="80" value="${escapeAttr(form.nome)}" oninput="alterarCampoImpostoValidacoesAr('nome', this.value)" required></label>
-            <label><span>Percentual (%)</span><input class="config-input" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${escapeAttr(form.percentual)}" oninput="alterarCampoImpostoValidacoesAr('percentual', this.value)" required></label>
-            <div class="small-modal-actions">
-              ${form.id ? '<button class="secondary-btn" type="button" onclick="novoImpostoValidacoesAr()">Novo</button>' : ''}
-              <button class="save-btn" type="submit" ${impostos.saving ? 'disabled' : ''}>${impostos.saving ? 'Salvando...' : form.id ? 'Salvar alterações' : 'Adicionar imposto'}</button>
+            <label class="hub-ds-field"><span>Nome do imposto</span><input class="hub-ds-input" type="text" maxlength="80" value="${escapeAttr(form.nome)}" oninput="alterarCampoImpostoValidacoesAr('nome', this.value)" required></label>
+            <label class="hub-ds-field"><span>Percentual (%)</span><input class="hub-ds-input" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="${escapeAttr(form.percentual)}" oninput="alterarCampoImpostoValidacoesAr('percentual', this.value)" required></label>
+            <div class="hub-ds-form-actions">
+              ${form.id ? '<button class="hub-ds-button" type="button" onclick="novoImpostoValidacoesAr()">Novo</button>' : ''}
+              <button class="hub-ds-button hub-ds-button--primary" type="submit" ${impostos.saving ? 'disabled' : ''}>${impostos.saving ? 'Salvando...' : form.id ? 'Salvar alterações' : 'Adicionar imposto'}</button>
             </div>
           </form>
         `}
@@ -11895,25 +11314,40 @@ function renderBarraSelecaoValidacoesAr(totalSelecionado) {
   const parceiro = obterNomeParceiroValidacaoAr(primeiro) || 'Parceiro selecionado';
 
   return `
-    <div class="ar-validacoes-selection-bar">
+    <div class="hub-ds-selection" role="status">
       <div>
-        <strong>${selecionados.length} lançamento(s) selecionado(s)</strong>
+        <strong>${selecionados.length} ${selecionados.length === 1 ? 'selecionado' : 'selecionados'}</strong>
         <span>${escapeHtml(parceiro)} · ${escapeHtml(formatarMoedaNumeroAr(totalSelecionado))}</span>
       </div>
-      <button class="secondary-btn" type="button" onclick="limparSelecaoValidacoesAr()">Limpar</button>
-      <button class="save-btn" type="button" onclick="emitirReciboValidacoesAr()" ${podeEmitir && !loading ? '' : 'disabled'}>Emitir recibo</button>
+      <button class="hub-ds-button" type="button" onclick="limparSelecaoValidacoesAr()">Limpar</button>
+      <button class="hub-ds-button hub-ds-button--primary" type="button" onclick="emitirReciboValidacoesAr()" ${podeEmitir && !loading ? '' : 'disabled'}>Emitir recibo</button>
     </div>
   `;
+}
+
+function chaveParceiroReciboAr(item) {
+  return item.parceiro_id || item.cod_vendedor || item.parceiro_nome || item.codigo_entidade || 'sem-parceiro';
+}
+
+function selecaoParceiroReciboAr() {
+  const { pendentes, selecionados } = state.ar.validacoes;
+  const ids = new Set(selecionados);
+  const primeiro = pendentes.find(item => ids.has(item.id));
+  const chave = primeiro && chaveParceiroReciboAr(primeiro);
+  const elegiveis = primeiro ? pendentes.filter(item => chaveParceiroReciboAr(item) === chave) : pendentes;
+  const unico = elegiveis.length > 0 && elegiveis.every(item => chaveParceiroReciboAr(item) === chaveParceiroReciboAr(elegiveis[0]));
+  return { ids, chave, elegiveis, unico };
 }
 
 function renderTabelaValidacoesPendentesAr() {
   const { pendentes, selecionados, loading } = state.ar.validacoes;
   const { campo: campoOrdenado, direcao } = state.ar.validacoes.ordenacaoPendentes;
   const pendentesOrdenados = ordenarListaPendentesValidacoesAr(pendentes, campoOrdenado, direcao);
-  const todosSelecionados = pendentes.length > 0 && pendentes.every(item => selecionados.includes(item.id));
+  const { ids, chave, elegiveis, unico } = selecaoParceiroReciboAr();
+  const todosSelecionados = unico && elegiveis.every(item => ids.has(item.id));
   const cabecalhoOrdenavel = (rotulo, campo) => {
     const ativo = campoOrdenado === campo;
-    return `<button class="ar-validacoes-sort" type="button" onclick="ordenarPendentesValidacoesAr('${campo}')" aria-label="Ordenar por ${rotulo}${ativo ? (direcao === 'asc' ? ', crescente' : ', decrescente') : ''}"><span>${rotulo}</span></button>`;
+    return `<button class="ar-validacoes-sort" type="button" onclick="ordenarPendentesValidacoesAr('${campo}')" aria-label="Ordenar por ${rotulo}${ativo ? (direcao === 'asc' ? ', crescente' : ', decrescente') : ''}"><span>${rotulo}</span><span aria-hidden="true">${ativo ? (direcao === 'asc' ? '↑' : '↓') : '↕'}</span></button>`;
   };
 
   if (loading) {
@@ -11925,14 +11359,15 @@ function renderTabelaValidacoesPendentesAr() {
   }
 
   return renderHubDataTable({
-    wrapperClass: 'ar-validacoes-table-wrap',
+    wrapperClass: 'ar-validacoes-table-wrap hub-ds-compact-table',
+    scrollLabel: 'Lançamentos pendentes',
     itemLabel: 'lançamentos',
     ariaLabel: 'Paginação de lançamentos pendentes',
     tableHtml: `
       <table class="hub-data-table ar-validacoes-data-table" data-hub-pagination-key="ar-validacoes-pendentes" data-hub-pagination-data-change-page="${state.ar.validacoes.paginaPendentes}">
         <thead>
           <tr>
-            <th><input type="checkbox" ${todosSelecionados ? 'checked' : ''} onchange="alternarTodasValidacoesVisiveisAr(this.checked)" aria-label="Selecionar todos os lançamentos pendentes em todas as páginas"></th>
+            <th><input type="checkbox" ${todosSelecionados ? 'checked' : ''} onchange="alternarTodasValidacoesVisiveisAr(this.checked)" ${unico ? '' : 'disabled'} aria-label="Selecionar lançamentos do mesmo parceiro em todas as páginas" title="Selecione primeiro um parceiro para marcar seus lançamentos"></th>
             <th>${cabecalhoOrdenavel('Parceiro', 'parceiro')}</th>
             <th>${cabecalhoOrdenavel('Data', 'data')}</th>
             <th>${cabecalhoOrdenavel('Produto', 'produto')}</th>
@@ -11944,7 +11379,7 @@ function renderTabelaValidacoesPendentesAr() {
         <tbody>
           ${pendentesOrdenados.map(item => `
             <tr class="${selecionados.includes(item.id) ? 'selected' : ''}">
-              <td><input type="checkbox" ${selecionados.includes(item.id) ? 'checked' : ''} onchange="alternarValidacaoSelecionadaAr('${escapeAttr(item.id)}')" aria-label="Selecionar lançamento de ${escapeAttr(obterNomeParceiroValidacaoAr(item) || 'parceiro')}"></td>
+              <td><input type="checkbox" ${selecionados.includes(item.id) ? 'checked' : ''} ${chave != null && chaveParceiroReciboAr(item) !== chave ? 'disabled title="Selecione apenas um parceiro por recibo"' : ''} onchange="alternarValidacaoSelecionadaAr('${escapeAttr(item.id)}')" aria-label="Selecionar lançamento de ${escapeAttr(obterNomeParceiroValidacaoAr(item) || 'parceiro')}"></td>
               <td title="${escapeAttr([obterNomeParceiroValidacaoAr(item) || '-', item.cod_vendedor].filter(Boolean).join(' · '))}"><strong>${escapeHtml(obterNomeParceiroValidacaoAr(item) || '-')}</strong>${item.cod_vendedor ? `<small>${escapeHtml(item.cod_vendedor)}</small>` : ''}</td>
               <td title="${escapeAttr(formatarDataCurtaAr(item.data_validacao))}">${escapeHtml(formatarDataCurtaAr(item.data_validacao))}</td>
               <td title="${escapeAttr(item.produto || '-')}">${escapeHtml(item.produto || '-')}</td>
@@ -11966,27 +11401,27 @@ function renderLancamentoManualValidacoesAr() {
   const form = manual.form;
   return `
     <div class="modal-backdrop ar-validacoes-manual-backdrop" role="presentation" onclick="fecharModalLancamentoManualValidacoesAr(event)">
-      <section class="small-modal ar-validacoes-manual-modal" role="dialog" aria-modal="true" aria-labelledby="ar-validacoes-manual-title" onclick="event.stopPropagation()">
+      <section class="small-modal hub-ds-dialog ar-validacoes-manual-modal" role="dialog" aria-modal="true" aria-labelledby="ar-validacoes-manual-title" onclick="event.stopPropagation()">
         <header class="small-modal-header">
           <div>
-            <span class="hub-page-kicker">Emitir recibo</span>
-            <h3 id="ar-validacoes-manual-title">Lançamento manual</h3>
+            <span class="hub-ds-crumb">Emitir recibo</span>
+            <h3 class="hub-ds-heading" id="ar-validacoes-manual-title">Lançamento manual</h3>
             <p>Cadastre um lançamento pendente para emissão de recibo.</p>
           </div>
-          <button class="icon-btn" type="button" onclick="fecharModalLancamentoManualValidacoesAr()" aria-label="Fechar lançamento manual" title="Fechar"><i data-lucide="x" aria-hidden="true"></i></button>
+          <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button" type="button" onclick="fecharModalLancamentoManualValidacoesAr()" aria-label="Fechar lançamento manual" title="Fechar"><i data-lucide="x" aria-hidden="true"></i></button>
         </header>
         <form class="ar-validacoes-manual-form" onsubmit="criarLancamentoManualValidacoesAr(event)">
-          <label class="ar-validacoes-manual-partner-field"><span>Parceiro *</span><input id="ar_manual_parceiro" class="config-input" name="parceiro" value="${escapeAttr(form.parceiro)}" placeholder="Digite para buscar parceiro" autocomplete="off" required oninput="alterarBuscaParceiroLancamentoManualValidacoesAr(this)" onfocus="filtrarParceirosLancamentoManualValidacoesAr(this)" onkeydown="navegarSugestoesParceiroLancamentoManualAr(event, this)" onblur="window.setTimeout(() => fecharSugestoesParceiroLancamentoManualAr(this), 150)"><div id="ar_manual_parceiro_sugestoes" class="ar-validacoes-manual-partner-suggestions" role="listbox" aria-label="Parceiros encontrados" hidden></div></label>
-          <label><span>Código do vendedor</span><input id="ar_manual_codigo" class="config-input" name="codigo" value="${escapeAttr(form.codigo)}" placeholder="Código do vendedor"></label>
-          <label><span>Data de validação *</span><input id="ar_manual_data" class="config-input" name="data" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="${escapeAttr(form.data)}" placeholder="DD/MM/AAAA" oninput="mascararDataDigitadaValidacoesAr(this)" required></label>
-          <label><span>Produto *</span><input id="ar_manual_produto" class="config-input" name="produto" value="${escapeAttr(form.produto)}" placeholder="Produto" required></label>
-          <label><span>Pedido</span><input id="ar_manual_pedido" class="config-input" name="pedido" value="${escapeAttr(form.pedido)}" placeholder="Número do pedido"></label>
-          <label><span>Nome do cliente</span><input id="ar_manual_cliente" class="config-input" name="cliente" value="${escapeAttr(form.cliente)}" placeholder="Nome do cliente"></label>
-          <label><span>Valor da comissão *</span><input id="ar_manual_valor" class="config-input" name="valor" type="number" step="0.01" value="${escapeAttr(form.valor)}" placeholder="0,00" required></label>
-          ${manual.message ? `<p class="admin-message error ar-validacoes-manual-message" role="alert">${escapeHtml(manual.message)}</p>` : ''}
-          <footer class="small-modal-actions ar-validacoes-manual-actions">
-            <button class="secondary-btn" type="button" onclick="fecharModalLancamentoManualValidacoesAr()">Cancelar</button>
-            <button class="save-btn" type="submit" ${state.ar.validacoes.loading ? 'disabled' : ''}>${state.ar.validacoes.loading ? 'Salvando...' : 'Salvar lançamento'}</button>
+          <label class="hub-ds-field ar-validacoes-manual-partner-field"><span>Parceiro *</span><input id="ar_manual_parceiro" class="hub-ds-input" name="parceiro" value="${escapeAttr(form.parceiro)}" placeholder="Digite para buscar parceiro" autocomplete="off" required oninput="alterarBuscaParceiroLancamentoManualValidacoesAr(this)" onfocus="filtrarParceirosLancamentoManualValidacoesAr(this)" onkeydown="navegarSugestoesParceiroLancamentoManualAr(event, this)" onblur="window.setTimeout(() => fecharSugestoesParceiroLancamentoManualAr(this), 150)"><div id="ar_manual_parceiro_sugestoes" class="ar-validacoes-manual-partner-suggestions" role="listbox" aria-label="Parceiros encontrados" hidden></div></label>
+          <label class="hub-ds-field"><span>Código do vendedor</span><input id="ar_manual_codigo" class="hub-ds-input" name="codigo" value="${escapeAttr(form.codigo)}" placeholder="Código do vendedor"></label>
+          <label class="hub-ds-field"><span>Data de validação *</span><input id="ar_manual_data" class="hub-ds-input" name="data" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="${escapeAttr(form.data)}" placeholder="DD/MM/AAAA" oninput="mascararDataDigitadaValidacoesAr(this)" required></label>
+          <label class="hub-ds-field"><span>Produto *</span><input id="ar_manual_produto" class="hub-ds-input" name="produto" value="${escapeAttr(form.produto)}" placeholder="Produto" required></label>
+          <label class="hub-ds-field"><span>Pedido</span><input id="ar_manual_pedido" class="hub-ds-input" name="pedido" value="${escapeAttr(form.pedido)}" placeholder="Número do pedido"></label>
+          <label class="hub-ds-field"><span>Nome do cliente</span><input id="ar_manual_cliente" class="hub-ds-input" name="cliente" value="${escapeAttr(form.cliente)}" placeholder="Nome do cliente"></label>
+          <label class="hub-ds-field"><span>Valor da comissão *</span><input id="ar_manual_valor" class="hub-ds-input" name="valor" type="number" step="0.01" value="${escapeAttr(form.valor)}" placeholder="0,00" required></label>
+          ${manual.message ? `<p class="hub-ds-error ar-validacoes-manual-message" role="alert">${escapeHtml(manual.message)}</p>` : ''}
+          <footer class="hub-ds-form-actions ar-validacoes-manual-actions">
+            <button class="hub-ds-button" type="button" onclick="fecharModalLancamentoManualValidacoesAr()">Cancelar</button>
+            <button class="hub-ds-button hub-ds-button--primary" type="submit" ${state.ar.validacoes.loading ? 'disabled' : ''}>${state.ar.validacoes.loading ? 'Salvando...' : 'Salvar lançamento'}</button>
           </footer>
         </form>
       </section>
@@ -12000,31 +11435,19 @@ function renderConsultarRecibosAr() {
 
   return `
     <div class="ar-validacoes-panel">
-      <div class="ar-validacoes-header">
-        <div class="ar-validacoes-title">
-          <span class="ar-eyebrow">Validações</span>
-          <h3>Consultar recibos</h3>
-          <p>Localize recibos por número, parceiro, pedido ou cliente.</p>
-        </div>
-        <div class="ar-validacoes-header-actions">
-          <button class="secondary-btn" type="button" onclick="selecionarSubabaValidacoesAr('emitir')">Voltar para emissão</button>
-          <button class="secondary-btn" type="button" onclick="carregarValidacoesAr()">Atualizar</button>
-        </div>
-      </div>
-
       <form class="ar-recibos-filters" role="search" aria-label="Buscar recibos emitidos" onsubmit="aplicarFiltrosRecibosValidacoesAr(event)">
-        <input class="config-input" name="numero" value="${escapeAttr(filtrosRecibos.numero)}" placeholder="Nº do recibo" aria-label="Número do recibo" oninput="alterarFiltroRecibosValidacoesAr('numero', this.value)">
-        <input class="config-input" name="parceiro" value="${escapeAttr(filtrosRecibos.parceiro)}" placeholder="Parceiro" aria-label="Parceiro" oninput="alterarFiltroRecibosValidacoesAr('parceiro', this.value)">
-        <input class="config-input" name="pedido" value="${escapeAttr(filtrosRecibos.pedido)}" placeholder="Nº do pedido" aria-label="Número do pedido" oninput="alterarFiltroRecibosValidacoesAr('pedido', this.value)">
-        <input class="config-input" name="cliente" value="${escapeAttr(filtrosRecibos.cliente)}" placeholder="Nome do cliente" aria-label="Nome do cliente" oninput="alterarFiltroRecibosValidacoesAr('cliente', this.value)">
-        <button class="icon-btn ar-recibos-search-button" type="submit" aria-label="Buscar recibos" title="Buscar recibos"><i data-lucide="search" aria-hidden="true"></i></button>
+        <input class="hub-ds-input" name="numero" value="${escapeAttr(filtrosRecibos.numero)}" placeholder="Nº do recibo" aria-label="Número do recibo" oninput="alterarFiltroRecibosValidacoesAr('numero', this.value)">
+        <input class="hub-ds-input" name="parceiro" value="${escapeAttr(filtrosRecibos.parceiro)}" placeholder="Parceiro" aria-label="Parceiro" oninput="alterarFiltroRecibosValidacoesAr('parceiro', this.value)">
+        <input class="hub-ds-input" name="pedido" value="${escapeAttr(filtrosRecibos.pedido)}" placeholder="Nº do pedido" aria-label="Número do pedido" oninput="alterarFiltroRecibosValidacoesAr('pedido', this.value)">
+        <input class="hub-ds-input" name="cliente" value="${escapeAttr(filtrosRecibos.cliente)}" placeholder="Nome do cliente" aria-label="Nome do cliente" oninput="alterarFiltroRecibosValidacoesAr('cliente', this.value)">
+        <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ar-recibos-search-button" type="submit" aria-label="Buscar recibos" title="Buscar recibos"><i data-lucide="search" aria-hidden="true"></i></button>
         <details class="hub-row-actions-menu ar-recibos-status-filter-menu" data-hub-action-menu data-hub-action-min-width="170" data-hub-action-max-width="220" data-hub-action-gap="6" data-hub-action-flip-vertical="true" data-hub-action-keyboard="true" data-hub-action-focus="selected">
-          <summary class="icon-btn ${filtrosRecibos.status !== 'todos' ? 'is-active' : ''}" aria-haspopup="menu" aria-label="Filtrar por status${filtrosRecibos.status !== 'todos' ? `: ${escapeAttr(obterRotuloStatusHub(filtrosRecibos.status))}` : ''}" title="Filtrar por status"><i data-lucide="filter" aria-hidden="true"></i></summary>
+          <summary class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ${filtrosRecibos.status !== 'todos' ? 'is-active' : ''}" aria-haspopup="menu" aria-label="Filtrar por status${filtrosRecibos.status !== 'todos' ? `: ${escapeAttr(obterRotuloStatusHub(filtrosRecibos.status))}` : ''}" title="Filtrar por status"><i data-lucide="filter" aria-hidden="true"></i></summary>
           <div class="hub-row-actions-popover" data-hub-action-popover role="menu" aria-label="Filtrar recibos por status">
             ${[['emitido', 'Emitidos'], ['quitado', 'Quitados'], ['cancelado', 'Cancelados'], ['todos', 'Todos']].map(([status, rotulo]) => `<button type="button" role="menuitemradio" aria-checked="${filtrosRecibos.status === status ? 'true' : 'false'}" onclick="alterarStatusFiltroRecibosValidacoesAr('${status}')">${rotulo}${filtrosRecibos.status === status ? '<i data-lucide="check" aria-hidden="true"></i>' : ''}</button>`).join('')}
           </div>
         </details>
-        <button class="secondary-btn ar-recibos-clear-button" type="button" onclick="limparFiltrosRecibosValidacoesAr()">Limpar</button>
+        <button class="hub-ds-button ar-recibos-clear-button" type="button" onclick="limparFiltrosRecibosValidacoesAr()">Limpar</button>
       </form>
 
       ${loading ? renderHubLoading('Carregando recibos...') : renderTabelaRecibosAr(recibosFiltrados, Object.entries(filtrosRecibos).some(([campo, valor]) => campo === 'status' ? valor !== 'emitido' : String(valor || '').trim()))}
@@ -12077,11 +11500,12 @@ function limparFiltrosRecibosValidacoesAr() {
 function renderTabelaRecibosAr(recibos, temFiltros = false) {
   const podeCancelar = pode('painel_ar.validacoes', 'cancelar_recibo');
   if (!recibos.length) {
-    return temFiltros ? '<p class="quick-link-empty">Nenhum recibo corresponde aos filtros informados.</p>' : '<p class="quick-link-empty">Nenhum recibo emitido até agora.</p>';
+    return temFiltros ? '<p class="hub-ds-message">Nenhum recibo corresponde aos filtros informados.</p>' : '<p class="hub-ds-message">Nenhum recibo emitido até agora.</p>';
   }
 
   return renderHubDataTable({
-    wrapperClass: 'ar-recibos-table',
+    wrapperClass: 'ar-recibos-table hub-ds-compact-table',
+    scrollLabel: 'Recibos emitidos',
     itemLabel: 'recibos',
     ariaLabel: 'Paginação de recibos',
     tableHtml: `
@@ -12103,11 +11527,11 @@ function renderTabelaRecibosAr(recibos, temFiltros = false) {
               <td title="${escapeAttr(recibo.parceiro_nome || '-')}">${escapeHtml(recibo.parceiro_nome || '-')}</td>
               <td>${escapeHtml(formatarDataCurtaAr(recibo.data_emissao))}</td>
               <td>${escapeHtml(formatarMoedaNumeroAr(Number(recibo.valor_total) || 0))}</td>
-              <td><mark class="ar-status-chip ${recibo.status === 'cancelado' ? 'cancelled' : recibo.status === 'quitado' ? 'paid' : ''}">${escapeHtml(obterRotuloStatusHub(recibo.status, '—'))}</mark></td>
+              <td><span class="hub-ds-status ${recibo.status === 'cancelado' ? 'hub-ds-status--danger' : recibo.status === 'quitado' ? 'hub-ds-status--info' : 'hub-ds-status--success'}">${escapeHtml(obterRotuloStatusHub(recibo.status, '—'))}</span></td>
               <td><div class="ar-recibos-actions">
-                <button class="icon-btn ar-recibo-action-icon" type="button" onclick="visualizarReciboValidacoesAr('${escapeAttr(recibo.id)}')" aria-label="Visualizar recibo ${escapeAttr(recibo.numero || '')}" title="Visualizar recibo"><i data-lucide="search" aria-hidden="true"></i></button>
-                ${recibo.status === 'emitido' ? `<button class="icon-btn ar-recibo-action-icon ar-recibo-mark-paid-button" type="button" onclick="marcarReciboQuitadoValidacoesAr(event, '${escapeAttr(recibo.id)}')" ${!podeCancelar ? 'disabled' : ''} aria-label="Marcar recibo ${escapeAttr(recibo.numero || '')} como quitado" title="Marcar como quitado"><i data-lucide="check-circle-2" aria-hidden="true"></i></button>` : ''}
-                <button class="icon-btn ar-recibo-action-icon" type="button" onclick="cancelarReciboValidacoesAr('${escapeAttr(recibo.id)}')" ${recibo.status !== 'emitido' || !podeCancelar ? 'disabled' : ''} aria-label="Cancelar recibo ${escapeAttr(recibo.numero || '')}" title="Cancelar recibo"><i data-lucide="x" aria-hidden="true"></i></button>
+                <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ar-recibo-action-icon" type="button" onclick="visualizarReciboValidacoesAr('${escapeAttr(recibo.id)}')" aria-label="Visualizar recibo ${escapeAttr(recibo.numero || '')}" title="Visualizar recibo"><i data-lucide="search" aria-hidden="true"></i></button>
+                ${recibo.status === 'emitido' ? `<button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ar-recibo-action-icon ar-recibo-mark-paid-button" type="button" onclick="marcarReciboQuitadoValidacoesAr(event, '${escapeAttr(recibo.id)}')" ${!podeCancelar ? 'disabled' : ''} aria-label="Marcar recibo ${escapeAttr(recibo.numero || '')} como quitado" title="Marcar como quitado"><i data-lucide="check-circle-2" aria-hidden="true"></i></button>` : ''}
+                <button class="hub-ds-button hub-ds-button--ghost hub-ds-button--sm hub-ds-icon-button ar-recibo-action-icon" type="button" onclick="cancelarReciboValidacoesAr('${escapeAttr(recibo.id)}')" ${recibo.status !== 'emitido' || !podeCancelar ? 'disabled' : ''} aria-label="Cancelar recibo ${escapeAttr(recibo.numero || '')}" title="Cancelar recibo"><i data-lucide="x" aria-hidden="true"></i></button>
               </div></td>
             </tr>
           `).join('')}
@@ -12242,11 +11666,6 @@ function renderConteudoReciboValidacoesAr(recibo, enderecoCorretora, erroEnderec
 }
 
 function renderImportacaoValidacoesAr() {
-  const itens = [
-    ['Validações', 'Preparado para importação de validações em fase futura.'],
-    ['Renovações', 'Preparado para importação de renovações em fase futura.'],
-    ['Emissões', 'Preparado para importação de emissões em fase futura.']
-  ];
   const repasse = state.ar.validacoes.importacaoRepasse;
   const podeImportarPermissao = pode('painel_ar.validacoes', 'importar');
   const podeExcluirImportacao = pode('painel_ar.validacoes', 'excluir_importacao');
@@ -12255,46 +11674,35 @@ function renderImportacaoValidacoesAr() {
 
   return `
     <div class="ar-validacoes-panel">
-      <div class="ar-validacoes-header">
-        <div class="ar-validacoes-title">
-          <span class="ar-eyebrow">Validações</span>
-          <h3>Importar repasse</h3>
-          <p>Importe o repasse por mês-base, ajuste o mapeamento das colunas e gere lançamentos pendentes de recibo.</p>
-        </div>
-        <div class="ar-validacoes-header-actions">
-          <button class="secondary-btn" type="button" onclick="selecionarSubabaValidacoesAr('emitir')">Voltar para emissão</button>
-        </div>
-      </div>
-
       <section class="ar-import-repasse">
         <div class="ar-import-repasse-header">
           <div>
-            <strong>Repasse</strong>
+            <strong>Importar repasse</strong>
             <span>Selecione a planilha e informe o mês-base antes de importar.</span>
           </div>
-          <button class="secondary-btn" type="button" onclick="limparImportacaoRepasseAr()">Limpar</button>
+          <button class="hub-ds-button" type="button" onclick="limparImportacaoRepasseAr()">Limpar</button>
         </div>
 
         <div class="ar-import-controls">
-          <label>
+          <label class="hub-ds-field">
             <span>Mês-base</span>
-            <input class="config-input" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/AAAA" maxlength="7" value="${escapeAttr(formatarEntradaMesBaseRepasseAr(repasse.mesBase))}" oninput="mascararEntradaMesBaseRepasseAr(this)" onchange="alterarMesBaseRepasseAr(this.value)">
+            <input class="hub-ds-input" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/AAAA" maxlength="7" value="${escapeAttr(formatarEntradaMesBaseRepasseAr(repasse.mesBase))}" oninput="mascararEntradaMesBaseRepasseAr(this)" onchange="alterarMesBaseRepasseAr(this.value)">
           </label>
-          <label class="ar-import-file-dropzone${podeSelecionarArquivo ? '' : ' is-disabled'}" ondragover="arrastarArquivoRepasseAr(event, this)" ondragleave="sairArrasteArquivoRepasseAr(event, this)" ondrop="soltarArquivoRepasseAr(event, this)">
+          <label class="hub-ds-field ar-import-file-dropzone${podeSelecionarArquivo ? '' : ' is-disabled'}" ondragover="arrastarArquivoRepasseAr(event, this)" ondragleave="sairArrasteArquivoRepasseAr(event, this)" ondrop="soltarArquivoRepasseAr(event, this)">
             <span>Planilha de repasse</span>
-            <input class="config-input" type="file" accept=".xlsx,.xls" onchange="processarArquivoRepasseAr(event)" ${podeSelecionarArquivo ? '' : 'disabled'}>
+            <input class="ar-import-file-input" type="file" accept=".xlsx,.xls" onchange="processarArquivoRepasseAr(event)" ${podeSelecionarArquivo ? '' : 'disabled'}>
             ${repasse.arquivoNome ? `<small>${escapeHtml(repasse.arquivoNome)}</small>` : ''}
           </label>
-          <button class="save-btn" type="button" onclick="importarRepasseValidacoesAr()" ${podeImportar ? '' : 'disabled'}>
+          <button class="hub-ds-button hub-ds-button--primary" type="button" onclick="importarRepasseValidacoesAr()" ${podeImportar ? '' : 'disabled'}>
             ${repasse.loading ? 'Importando...' : 'Importar repasse'}
           </button>
         </div>
 
-        ${repasse.message ? `<p class="admin-message">${escapeHtml(repasse.message)}</p>` : ''}
+        ${repasse.message ? `<p class="hub-ds-message">${escapeHtml(repasse.message)}</p>` : ''}
         ${repasse.loteExistente ? `
           <div class="ar-import-existing">
             <p>Já existe importação de repasse para ${escapeHtml(formatarMesBaseRepasseAr(repasse.mesBase))}. Para importar novamente, exclua este mês-base primeiro.</p>
-            <button class="secondary-btn danger" type="button" onclick="excluirMesBaseRepasseAr()" ${repasse.loading || !podeExcluirImportacao ? 'disabled' : ''}>Excluir mês-base</button>
+            <button class="hub-ds-button hub-ds-button--danger hub-ds-button--sm" type="button" onclick="excluirMesBaseRepasseAr()" ${repasse.loading || !podeExcluirImportacao ? 'disabled' : ''}>Excluir mês-base</button>
           </div>
         ` : ''}
         ${repasse.resumo ? renderResumoImportacaoRepasseAr(repasse) : ''}
@@ -12303,14 +11711,7 @@ function renderImportacaoValidacoesAr() {
         ${repasse.linhas.length ? renderPreviewImportacaoRepasseAr(repasse.linhas) : ''}
       </section>
 
-      <div class="ar-validacoes-import-grid">
-        ${itens.map(([titulo, texto]) => `
-          <article>
-            <strong>${escapeHtml(titulo)}</strong>
-            <p>${escapeHtml(texto)}</p>
-          </article>
-        `).join('')}
-      </div>
+
     </div>
   `;
 }
@@ -12475,15 +11876,15 @@ function renderMapeamentoRepasseAr(repasse) {
           return `
             <article class="ar-import-mapping-row">
               <div class="ar-import-mapping-source"><strong>${escapeHtml(cabecalho || `Coluna ${indice + 1}`)}</strong><small title="${escapeAttr(valorAmostra)}">Ex.: ${escapeHtml(valorAmostra || 'sem valor')}</small></div>
-              <label><span>Campo no sistema</span><select class="config-input" onchange="alterarMapeamentoRepasseAr('${escapeAttr(cabecalho)}', this.value)">
+              <label class="hub-ds-field"><span>Campo no sistema</span><select class="hub-ds-input" onchange="alterarMapeamentoRepasseAr('${escapeAttr(cabecalho)}', this.value)">
                 <option value="ignorar" ${destino === 'ignorar' ? 'selected' : ''}>Ignorar coluna</option>
                 ${opcoes}
                 ${extra ? `<option value="extra:${escapeAttr(extra.chave)}" selected>Campo extra</option>` : ''}
               </select></label>
-              <label class="ar-import-extra-type${extra ? '' : ' ar-import-column-type'}"><span>Tipo do dado</span><select class="config-input" onchange="alterarTipoColunaRepasseAr('${escapeAttr(cabecalho)}', this.value)"><option value="texto" ${tipoAtual === 'texto' ? 'selected' : ''}>Texto</option><option value="numero" ${tipoAtual === 'numero' ? 'selected' : ''}>Número</option><option value="valor" ${tipoAtual === 'valor' ? 'selected' : ''}>Valor (R$)</option><option value="data" ${tipoAtual === 'data' ? 'selected' : ''}>Data</option></select></label>
+              <label class="hub-ds-field ar-import-extra-type${extra ? '' : ' ar-import-column-type'}"><span>Tipo do dado</span><select class="hub-ds-input" onchange="alterarTipoColunaRepasseAr('${escapeAttr(cabecalho)}', this.value)"><option value="texto" ${tipoAtual === 'texto' ? 'selected' : ''}>Texto</option><option value="numero" ${tipoAtual === 'numero' ? 'selected' : ''}>Número</option><option value="valor" ${tipoAtual === 'valor' ? 'selected' : ''}>Valor (R$)</option><option value="data" ${tipoAtual === 'data' ? 'selected' : ''}>Data</option></select></label>
               ${extra
-                ? `<label class="ar-import-extra-label"><span>Nome do campo extra</span><input class="config-input" value="${escapeAttr(extra.rotulo)}" onchange="renomearCampoExtraRepasseAr('${escapeAttr(extra.chave)}', this.value)"></label><label class="ar-import-extra-save"><input type="checkbox" ${extra.salvarProximas !== false ? 'checked' : ''} onchange="alterarPersistenciaCampoExtraRepasseAr('${escapeAttr(extra.chave)}', this.checked)"><span>Salvar para próximas importações</span></label>`
-                : `<button class="secondary-btn" type="button" onclick="adicionarCampoExtraRepasseAr('${escapeAttr(cabecalho)}')">Adicionar como campo extra</button>`}
+                ? `<label class="hub-ds-field ar-import-extra-label"><span>Nome do campo extra</span><input class="hub-ds-input" value="${escapeAttr(extra.rotulo)}" onchange="renomearCampoExtraRepasseAr('${escapeAttr(extra.chave)}', this.value)"></label><label class="ar-import-extra-save"><input type="checkbox" ${extra.salvarProximas !== false ? 'checked' : ''} onchange="alterarPersistenciaCampoExtraRepasseAr('${escapeAttr(extra.chave)}', this.checked)"><span>Salvar para próximas importações</span></label>`
+                : `<button class="hub-ds-button" type="button" onclick="adicionarCampoExtraRepasseAr('${escapeAttr(cabecalho)}')">Adicionar como campo extra</button>`}
             </article>
           `;
         }).join('')}
@@ -12604,8 +12005,8 @@ function renderPreviewImportacaoRepasseAr(linhas) {
         <strong>Prévia do repasse</strong>
         <span>${linhas.length} linha(s) · ${escapeHtml(formatarMoedaNumeroAr(total))}</span>
       </div>
-      <div class="ar-import-preview-table">
-        <table class="ar-import-preview-grid">
+      <div class="ar-import-preview-table hub-ds-table-scroll" tabindex="0" role="region" aria-label="Prévia das linhas importadas">
+        <table class="ar-import-preview-grid hub-ds-table">
           <thead><tr>${colunas.map(([rotulo]) => `<th>${escapeHtml(rotulo)}</th>`).join('')}</tr></thead>
           <tbody>${linhas.slice(0, 10).map(linha => `
             <tr>${colunas.map(([, obterValor]) => `<td>${escapeHtml(obterValor(linha))}</td>`).join('')}</tr>
@@ -12620,14 +12021,10 @@ function renderPreviewImportacaoRepasseAr(linhas) {
 function renderGeradorLinksAr() {
   return `
     <section class="ar-mvp-shell">
-      <div class="ar-flow ar-flow-grid">
-  <section class="ar-flow-card ar-flow-product">
+      <div class="ar-flow ar-flow-grid hub-ds-flow">
+  <section class="ar-flow-card ar-flow-product hub-ds-panel">
     <div class="ar-flow-card-header">
-      <span class="ar-step-number">1</span>
-      <div>
-        <h3>Produto</h3>
-        <p>Selecione o certificado digital desejado.</p>
-      </div>
+      <h2 class="hub-ds-heading">Produto</h2>
     </div>
 
     <div class="ar-flow-card-body">
@@ -12635,13 +12032,9 @@ function renderGeradorLinksAr() {
     </div>
   </section>
 
-  <section class="ar-flow-card ar-flow-partner">
+  <section class="ar-flow-card ar-flow-partner hub-ds-panel">
     <div class="ar-flow-card-header">
-      <span class="ar-step-number">2</span>
-      <div>
-        <h3>Parceiro</h3>
-        <p>Selecione o parceiro responsável pelo atendimento.</p>
-      </div>
+      <h2 class="hub-ds-heading">Parceiro</h2>
     </div>
 
     <div class="ar-flow-card-body">
@@ -12649,13 +12042,9 @@ function renderGeradorLinksAr() {
     </div>
   </section>
 
-  <section class="ar-flow-card ar-flow-budget">
+  <section class="ar-flow-card ar-flow-budget hub-ds-panel">
     <div class="ar-flow-card-header">
-      <span class="ar-step-number">3</span>
-      <div>
-        <h3>Resumo do produto</h3>
-        <p>Confira os valores antes de gerar os links.</p>
-      </div>
+      <h2 class="hub-ds-heading">Resumo do produto</h2>
     </div>
 
     <div class="ar-flow-card-body">
@@ -12663,16 +12052,16 @@ function renderGeradorLinksAr() {
     </div>
   </section>
 
-  <section class="ar-flow-card ar-flow-links">
+  <section class="ar-flow-card ar-flow-links hub-ds-panel">
     <div class="ar-flow-card-header">
-      <span class="ar-step-number">4</span>
-      <div class="ar-links-header-action">
-        ${renderAcaoGerarLinksAr()}
-      </div>
+      <h2 class="hub-ds-heading">Links</h2>
     </div>
 
     <div class="ar-flow-card-body">
-      ${renderResultadoAr()}
+      <div class="ar-links-header-action">
+        ${renderAcaoGerarLinksAr()}
+      </div>
+      <div class="ar-links-result">${renderResultadoAr()}</div>
     </div>
   </section>
 </div>
@@ -12689,17 +12078,13 @@ function renderAcaoGerarLinksAr() {
       ${state.ar.gerando ? `
         <p class="ar-action-status" role="status">Gerando links automaticamente...</p>
       ` : state.ar.message ? `
-        <p class="ar-action-status is-error" role="alert">Não foi possível gerar os links.</p>
-        <button class="secondary-btn ar-retry-links-btn" type="button" onclick="gerarLinksAr()">Tentar novamente</button>
+        <p class="ar-action-status is-error" role="alert">${escapeHtml(state.ar.message)}</p>
+        ${produto && parceiro ? '<button class="secondary-btn ar-retry-links-btn" type="button" onclick="gerarLinksAr()">Tentar novamente</button>' : ''}
       ` : state.ar.resultado ? `
         <p class="ar-action-status is-success" role="status">Links gerados automaticamente.</p>
-      ` : !produto || !parceiro ? `
-        <p class="ar-action-hint">
-          Selecione um produto e um parceiro para gerar os links automaticamente.
-        </p>
-      ` : `
+      ` : produto && parceiro ? `
         <p class="ar-action-status" role="status">Preparando geração automática...</p>
-      `}
+      ` : ''}
     </div>
   `;
 }
@@ -12708,7 +12093,8 @@ function renderPainelParceiroMvpAr() {
   const parceiro = obterParceiroSelecionadoAr();
 
   return `
-    <label class="ar-autocomplete-wrap ar-partner-search-wrap">
+    <label class="ar-autocomplete-wrap ar-partner-search-wrap hub-ds-field">
+      <span>Buscar parceiro</span>
       <div class="ar-autocomplete-field">
         <input
           id="ar_parceiro_busca"
@@ -12821,7 +12207,8 @@ function renderPainelProdutoMvpAr() {
 }
 function renderBuscaProdutoUnicaAr() {
   return `
-    <label class="ar-autocomplete-wrap ar-product-search-wrap">
+    <label class="ar-autocomplete-wrap ar-product-search-wrap hub-ds-field">
+      <span>Buscar produto</span>
       <div class="ar-autocomplete-field">
         <input
           id="ar_produto_busca"
@@ -13001,11 +12388,13 @@ function renderListaProdutosAr() {
 
   return `
     <section>
-      <div class="ar-products-content-shell" style="--ar-products-content-width: ${larguraContainerLista}px">
-        <div class="ar-toolbar">
+      <div class="ar-products-content-shell hub-ds-panel" style="--ar-products-content-width: ${larguraContainerLista}px">
+        <div class="ar-toolbar hub-ds-toolbar">
+          <h1><i data-lucide="package" aria-hidden="true"></i>Lista de produtos</h1>
+          <span class="hub-ds-count" role="status" aria-label="Total de produtos" id="produtos-total">${produtosFiltradosAr().length}</span>
           <label class="ar-products-search-control">
             <i data-lucide="search" aria-hidden="true"></i>
-            <input type="search" value="${escapeAttr(state.ar.busca)}" placeholder="Buscar por descrição, AC, modelo, validade ou SKU..." oninput="alterarBuscaAr(this.value)">
+            <input type="search" value="${escapeAttr(state.ar.busca)}" class="hub-ds-input" placeholder="Buscar produto, AC ou SKU" aria-label="Buscar por descrição, AC, modelo, validade ou SKU" oninput="alterarBuscaAr(this.value)">
           </label>
           <div class="ar-products-toolbar-actions">
             <div class="ar-products-filter-menu">
@@ -13017,14 +12406,12 @@ function renderListaProdutosAr() {
                 aria-expanded="${state.ar.filtrosListaAberto ? 'true' : 'false'}"
                 title="${escapeAttr(rotuloBotaoFiltros)}"
               >
-                <i class="ar-products-filter-icon" data-lucide="filter" aria-hidden="true"></i>
+                <i class="ar-products-filter-icon" data-lucide="filter" aria-hidden="true"></i>Filtros${totalFiltrosAtivos ? ` (${totalFiltrosAtivos})` : ''}
               </button>
               ${state.ar.filtrosListaAberto ? renderDropdownFiltrosListaProdutosAr() : ''}
             </div>
             <details class="ar-products-sort-menu">
-              <summary class="secondary-btn ar-products-settings-btn" aria-label="Configurações de exibição" title="Configurações de exibição">
-                <i data-lucide="settings-2" aria-hidden="true"></i>
-              </summary>
+              <summary class="secondary-btn ar-products-settings-btn" aria-label="Ordenar grupos" title="Ordenar grupos"><span data-produtos-ordem>${state.ar.ordenacaoGruposProdutos === 'desc' ? 'Z–A' : 'A–Z'}</span></summary>
               <div class="ar-products-sort-dropdown" role="group" aria-label="Ordenar grupos de produtos">
                 <span>Ordem dos grupos</span>
                 <button type="button" class="${state.ar.ordenacaoGruposProdutos === 'asc' ? 'is-selected' : ''}" aria-pressed="${state.ar.ordenacaoGruposProdutos === 'asc'}" onclick="definirOrdenacaoGruposProdutosAr('asc')">A–Z</button>
@@ -13040,7 +12427,7 @@ function renderListaProdutosAr() {
           ${renderTabelaProdutosAr()}
         </div>
       </div>
-      ${renderBarraProdutosSelecionadosAr()}
+      <div id="produtos-selecao">${renderBarraProdutosSelecionadosAr()}</div>
       ${renderModalVisualizacaoProdutosAr()}
     </section>
   `;
@@ -13109,35 +12496,37 @@ function renderTabelaProdutosAr() {
 
   return `
     ${renderMensagemListaProdutosAr()}
-    <div class="ar-products-table-wrap">
+    <div class="ar-products-table-wrap hub-ds-compact-table" tabindex="0" role="region" aria-label="Lista de produtos">
+      <div class="ar-products-table produtos-colunas" role="table" aria-label="Colunas de produtos" style="${obterEstiloLargurasColunasProdutosAr()}">
+              <div class="ar-products-row ar-products-head hub-ds-compact-head" role="row">
+                ${renderCabecalhoColunaProdutosAr('', 0, produtos.every(p => state.ar.produtosListaSelecionados.includes(p.id)))}
+                ${renderCabecalhoColunaProdutosAr('Descrição do produto', 1)}
+                ${renderCabecalhoColunaProdutosAr('Com desconto', 2)}
+                ${renderCabecalhoColunaProdutosAr('Padrão', 3)}
+                ${renderCabecalhoColunaProdutosAr('SKU', 4)}
+              </div>
+      </div>
       ${grupos.map(grupo => {
         const emEdicao = state.ar.edicaoProdutosGrupo?.nome === grupo.nome;
 
         return `
-        <div class="ar-products-group-shell">
+        <div class="ar-products-group-shell hub-ds-group">
           <details
-            class="ar-products-group ${obterClasseGrupoProdutosAr(grupo.nome)}"
+            class="ar-products-group hub-ds-group-items ${obterClasseGrupoProdutosAr(grupo.nome)}"
             data-group="${escapeAttr(grupo.nome)}"
-            ${state.ar.gruposProdutosExpandidos?.[grupo.nome] ? 'open' : ''}
+            ${(state.ar.gruposProdutosExpandidos?.[grupo.nome] ?? true) ? 'open' : ''}
             ontoggle="registrarEstadoGrupoProdutosAr(this); atualizarBotaoToggleTodosProdutosAr()"
           >
-            <summary><span>${escapeHtml(grupo.nome)}</span></summary>
+            <summary><span>${escapeHtml(grupo.nome)}</span><small class="hub-ds-count">${grupo.produtos.length}</small></summary>
             <div class="ar-products-table" role="table" aria-label="Produtos ${escapeAttr(grupo.nome)}" style="${obterEstiloLargurasColunasProdutosAr()}">
-              <div class="ar-products-row ar-products-head" role="row">
-                ${renderCabecalhoColunaProdutosAr('', 0)}
-                ${renderCabecalhoColunaProdutosAr('Descrição do produto', 1)}
-                ${renderCabecalhoColunaProdutosAr('$ Com Desconto', 2)}
-                ${renderCabecalhoColunaProdutosAr('$ Padrão', 3)}
-                ${renderCabecalhoColunaProdutosAr('SKU', 4)}
-              </div>
       ${grupo.produtos.map(produto => {
                 const temPrecoComDesconto = parseMoedaAr(produto.preco_com_desconto) != null;
                 const selecionado = state.ar.produtosListaSelecionados.includes(produto.id);
                 const rascunho = state.ar.edicaoProdutosGrupo?.rascunho?.[produto.id];
                 return `
-                  <article class="ar-products-row ${emEdicao ? 'is-editing' : ''}" role="row">
+                  <article class="ar-products-row hub-ds-compact-row ${emEdicao ? 'is-editing' : ''}" role="row">
                     <span class="ar-products-select-cell">
-                      <input type="checkbox" aria-label="Selecionar ${escapeAttr(produto.descricao_comercial || produto.produto || 'Produto')}" ${selecionado ? 'checked' : ''} onchange="alternarProdutoListaSelecionadoAr('${escapeAttr(produto.id)}')">
+                      <input type="checkbox" data-produto-id="${escapeAttr(produto.id)}" aria-label="Selecionar ${escapeAttr(produto.descricao_comercial || produto.produto || 'Produto')}" ${selecionado ? 'checked' : ''} onchange="alternarProdutoListaSelecionadoAr('${escapeAttr(produto.id)}')">
                     </span>
                     ${emEdicao && rascunho ? `
                       <span class="ar-products-edit-cell">
@@ -13164,7 +12553,7 @@ function renderTabelaProdutosAr() {
               ${state.ar.novoProdutoGrupo?.grupo === grupo.nome ? renderLinhaNovoProdutoGrupoAr(grupo) : ''}
             </div>
           </details>
-          <div class="ar-products-group-actions" data-group="${escapeAttr(grupo.nome)}">
+          <div class="ar-products-group-actions hub-ds-group-actions" data-group="${escapeAttr(grupo.nome)}">
             ${state.ar.novoProdutoGrupo?.grupo === grupo.nome ? `
               <button
                 class="ar-products-group-action-btn ar-products-group-cancel-btn"
@@ -13217,7 +12606,7 @@ function renderTabelaProdutosAr() {
   `;
 }
 
-const LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR = [74, 760, 150, 150, 220];
+const LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR = [56, 300, 158, 154, 180];
 const LARGURA_MINIMA_COLUNAS_PRODUTOS_AR = [56, 300, 120, 120, 180];
 const LARGURA_MAXIMA_COLUNA_PRODUTOS_AR = 900;
 const CHAVE_LARGURAS_COLUNAS_PRODUTOS_AR = 'hub-ar-produtos-larguras-colunas-v2';
@@ -13241,11 +12630,23 @@ function obterLargurasColunasProdutosAr() {
 }
 
 function obterEstiloLargurasColunasProdutosAr() {
-  return `--ar-products-columns: ${obterLargurasColunasProdutosAr().map(largura => `${largura}px`).join(' ')};`;
+  const [selecao, descricao, desconto, padrao, sku] = obterLargurasColunasProdutosAr();
+  return `--ar-products-columns: ${selecao}px minmax(${descricao}px, 1fr) ${sku}px ${padrao}px ${desconto}px;`;
 }
 
-function renderCabecalhoColunaProdutosAr(rotulo, indice) {
-  return `<span>${rotulo}<button class="ar-products-column-resizer" type="button" data-column-index="${indice}" aria-label="Redimensionar coluna${rotulo ? ` ${escapeAttr(rotulo)}` : ''}" title="Arraste para redimensionar a coluna"></button></span>`;
+document.getElementById('app').addEventListener('change', event => {
+  if (!event.target.matches('[data-selecionar-produtos]') || state.ar.aba !== 'produtos') return;
+  const ids = new Set(state.ar.produtosListaSelecionados);
+  for (const produto of produtosFiltradosAr()) {
+    if (event.target.checked) ids.add(produto.id);
+    else ids.delete(produto.id);
+  }
+  state.ar.produtosListaSelecionados = [...ids];
+  atualizarSelecaoProdutosAr();
+});
+
+function renderCabecalhoColunaProdutosAr(rotulo, indice, marcado = false) {
+  return `<span role="columnheader">${rotulo || `<input type="checkbox" data-selecionar-produtos aria-label="Selecionar todos os produtos filtrados" ${marcado ? 'checked' : ''}>`}<button class="ar-products-column-resizer" type="button" data-column-index="${indice}" aria-label="Redimensionar coluna${rotulo ? ` ${escapeAttr(rotulo)}` : ''}" title="Arraste para redimensionar a coluna"></button></span>`;
 }
 
 function salvarLargurasColunasProdutosAr() {
@@ -13725,7 +13126,7 @@ function renderBarraProdutosSelecionadosAr() {
   if (!total) return '';
 
   return `
-    <div class="ar-products-selection-bar" role="status">
+    <div class="hub-ds-selection" role="status">
       <strong>${total} produto${total === 1 ? '' : 's'} selecionado${total === 1 ? '' : 's'}</strong>
       <button class="secondary-btn" type="button" onclick="limparProdutosListaSelecionadosAr()">Limpar</button>
       ${state.ar.listaStatusProdutos === 'ativo' ? `
@@ -13757,7 +13158,7 @@ function renderLinhaNovoProdutoGrupoAr(grupo) {
     : '<option value="">Sem AC definida neste grupo</option>';
 
   return `
-    <article class="ar-products-row ar-products-new-row" role="row" aria-label="Novo produto">
+    <article class="ar-products-row hub-ds-compact-row ar-products-new-row" role="row" aria-label="Novo produto">
       <span class="ar-products-select-cell" aria-hidden="true"></span>
       <span class="ar-products-edit-cell ar-products-new-description-cell">
         <input class="ar-products-edit-input ar-products-new-input" type="text" maxlength="300" placeholder="Descrição do produto *" aria-label="Descrição do produto" value="${escapeAttr(draft.descricao)}" oninput="alterarRascunhoNovoProdutoGrupoAr('descricao', this.value)" ${draft.salvando ? 'disabled' : ''} autocomplete="off">
@@ -14317,10 +13718,11 @@ function renderResultadoAr() {
   const resultado = state.ar.resultado;
 
   if (!resultado) {
+    if (state.ar.gerando || state.ar.message) return '';
     return `
       <div class="ar-empty-state">
         <strong>Nenhum link gerado ainda</strong>
-        <p>Depois de selecionar produto e parceiro, clique em gerar links para visualizar o resultado.</p>
+        <p>Os links são gerados automaticamente após selecionar produto e parceiro.</p>
       </div>
     `;
   }
@@ -14441,26 +13843,6 @@ function obterLinksResultadoAr() {
   };
 }
 
-function renderHistoricoAr() {
-  if (!state.ar.historico.length) {
-    return '<p class="quick-link-empty">Nenhum link AR gerado até agora.</p>';
-  }
-
-  return `
-    <div class="audit-list">
-      ${state.ar.historico.map(item => `
-        <article class="audit-row ar-audit-row">
-          <span>${escapeHtml(item.data_geracao || '-')}</span>
-          <strong>${escapeHtml(item.produto || 'Produto')}</strong>
-          <span>${escapeHtml(item.parceiro || '-')}</span>
-          <span>${escapeHtml(item.grupo || '-')}</span>
-          <small>${escapeHtml(item.usuario || '')}</small>
-        </article>
-      `).join('')}
-    </div>
-  `;
-}
-
 function alterarBuscaAr(valor) {
   state.ar.busca = valor;
   window.clearTimeout(state.ar.buscaTimer);
@@ -14485,9 +13867,14 @@ function atualizarListaProdutosDomAr() {
   );
 
   resultado.innerHTML = renderTabelaProdutosAr();
+  atualizarSelecaoProdutosAr();
+  document.getElementById('produtos-total').textContent = produtosFiltradosAr().length;
+  document.querySelector('[data-produtos-ordem]').textContent = state.ar.ordenacaoGruposProdutos === 'desc' ? 'Z–A' : 'A–Z';
 
   resultado.querySelectorAll('.ar-products-group[data-group]').forEach(grupo => {
-    if (expansaoGrupos.has(grupo.dataset.group)) {
+    if (state.ar.novoProdutoGrupo?.grupo === grupo.dataset.group || state.ar.edicaoProdutosGrupo?.nome === grupo.dataset.group) {
+      grupo.open = true;
+    } else if (expansaoGrupos.has(grupo.dataset.group)) {
       grupo.open = expansaoGrupos.get(grupo.dataset.group);
     }
   });
@@ -14638,13 +14025,31 @@ function alternarProdutoListaSelecionadoAr(id) {
   }
 
   state.ar.produtosListaSelecionados = Array.from(selecionados);
-  renderPainelAr();
+  atualizarSelecaoProdutosAr();
+}
+
+function atualizarSelecaoProdutosAr() {
+  const barra = document.getElementById('produtos-selecao');
+  if (!barra) return renderPainelAr();
+  const selecionados = new Set(state.ar.produtosListaSelecionados.map(String));
+  const linhas = document.querySelectorAll('#ar_produtos_lista_resultado input[data-produto-id]');
+  let marcados = 0;
+  for (const campo of linhas) {
+    campo.checked = selecionados.has(campo.dataset.produtoId);
+    if (campo.checked) marcados++;
+  }
+  const todos = document.querySelector('[data-selecionar-produtos]');
+  if (todos) {
+    todos.checked = marcados === linhas.length;
+    todos.indeterminate = marcados > 0 && marcados < linhas.length;
+  }
+  barra.innerHTML = renderBarraProdutosSelecionadosAr();
 }
 
 function limparProdutosListaSelecionadosAr() {
   state.ar.produtosListaSelecionados = [];
   state.ar.modalVisualizacaoProdutos = false;
-  renderPainelAr();
+  atualizarSelecaoProdutosAr();
 }
 
 function abrirVisualizacaoProdutosClienteAr() {
@@ -14886,7 +14291,7 @@ function atualizarGeradorLinksDomAr() {
   const produto = fluxo.querySelector('.ar-flow-product .ar-flow-card-body');
   const parceiro = fluxo.querySelector('.ar-flow-partner .ar-flow-card-body');
   const resumo = fluxo.querySelector('.ar-flow-budget .ar-flow-card-body');
-  const links = fluxo.querySelector('.ar-flow-links .ar-flow-card-body');
+  const links = fluxo.querySelector('.ar-links-result');
   const acaoLinks = fluxo.querySelector('.ar-links-header-action');
 
   if (!produto || !parceiro || !resumo || !links || !acaoLinks) {
@@ -15081,6 +14486,9 @@ async function carregarValidacoesAr(manterMensagem = false, pendenteAlvoId = '')
 }
 
 function alternarValidacaoSelecionadaAr(id) {
+  const item = selecaoParceiroReciboAr().elegiveis.find(registro => String(registro.id) === String(id));
+  if (!item) return;
+  id = item.id;
   const selecionados = state.ar.validacoes.selecionados;
 
   if (selecionados.includes(id)) {
@@ -15093,7 +14501,9 @@ function alternarValidacaoSelecionadaAr(id) {
 }
 
 function alternarTodasValidacoesVisiveisAr(marcar) {
-  const idsPendentes = state.ar.validacoes.pendentes.map(item => item.id);
+  const { elegiveis, unico } = selecaoParceiroReciboAr();
+  if (marcar && !unico) return;
+  const idsPendentes = elegiveis.map(item => item.id);
 
   if (marcar) {
     state.ar.validacoes.selecionados = Array.from(new Set([
@@ -15355,9 +14765,7 @@ async function emitirReciboValidacoesAr() {
     return;
   }
 
-  const chavesParceiro = new Set(selecionados.map(item => {
-    return item.parceiro_id || item.cod_vendedor || item.parceiro_nome || item.codigo_entidade || 'sem-parceiro';
-  }));
+  const chavesParceiro = new Set(selecionados.map(chaveParceiroReciboAr));
 
   if (chavesParceiro.size > 1) {
     state.ar.validacoes.message = 'Selecione lançamentos de um único parceiro para emitir o recibo.';
@@ -16543,13 +15951,11 @@ function renderHubBreadcrumbItem(item, index, itens) {
   `;
 }
 
-function renderHubBreadcrumb() {
-  const itens = obterBreadcrumbHub();
-
+function renderHubBreadcrumb(itens = obterBreadcrumbHub(), separador = '>') {
   return `
     <nav class="hub-breadcrumb" aria-label="Caminho da página">
       ${itens.map((item, index) => `
-        ${index > 0 ? '<span class="hub-breadcrumb-separator" aria-hidden="true">&gt;</span>' : ''}
+        ${index > 0 ? `<span class="hub-breadcrumb-separator" aria-hidden="true">${escapeHtml(separador)}</span>` : ''}
         ${renderHubBreadcrumbItem(item, index, itens)}
       `).join('')}
     </nav>
@@ -16650,7 +16056,7 @@ function sincronizarContextoArPelaRota() {
     return;
   }
 
-  const abasValidas = ['inicio', 'gerar', 'produtos', 'validacoes', 'historico', 'crm', 'crm2-cadastro', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes'];
+  const abasValidas = ['gerar', 'produtos', 'validacoes', 'crm', 'crm2-cadastro', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes'];
   if (principal === '200') {
     state.ar.aba = 'crm2';
     return;
@@ -16718,53 +16124,53 @@ function renderHubUserBox() {
   `;
 }
 
-function renderHubTopbar() {
-  const nomeSistema = state.config?.nome_sistema || 'PAINEL TRANSMARES';
-  const subtitulo = state.config?.subtitulo_sistema || 'Central operacional da Transmares Corretora de Seguros';
-
+function renderHubTopbar(breadcrumb = obterBreadcrumbHub(), acoes = '') {
   return `
-    <header class="topbar">
-      <button
-        class="hub-mobile-menu-toggle"
-        type="button"
-        onclick="alternarMenuSidebarHub()"
-        aria-label="${state.sidebar.collapsed ? 'Abrir menu principal' : 'Fechar menu principal'}"
-        aria-expanded="${state.sidebar.collapsed ? 'false' : 'true'}"
-        aria-controls="hub-sidebar"
-        title="${state.sidebar.collapsed ? 'Abrir menu principal' : 'Fechar menu principal'}"
-      >
-        <i data-lucide="menu" aria-hidden="true"></i>
-      </button>
-      ${renderHeaderLogo()}
-      <div class="brand">
-        <h1>${escapeHtml(nomeSistema)}</h1>
-        <p>${escapeHtml(subtitulo)}</p>
-      </div>
-
-      <div class="hub-header-notification-actions">
-        ${renderHubNotificationBell()}
-        ${renderHubInternalNoticesBell()}
-      </div>
-      ${renderHubUserBox()}
-    </header>
+    <div class="hub-vidro-navegacao no-print">
+      ${renderCabecalhoVidro(breadcrumb, 'hub-ds-header', acoes)}
+    </div>
   `;
 }
 
-function renderHubInternalNoticesBell() {
-  const naoLidos = MOCK_CENTRAL_AVISOS.filter(aviso => !aviso.lido).length;
-
-  return `
-    <button class="hub-notification-bell hub-internal-notices-bell" type="button" onclick="abrirPainelAvisosInternosHub()" aria-label="Avisos internos" title="Avisos internos">
-      <span aria-hidden="true">📣</span>
-      <span class="hub-notification-count" data-hub-internal-notice-count ${naoLidos ? '' : 'hidden'}>${naoLidos}</span>
-    </button>
-  `;
+function itemMenuAbrangeRotaVidro(item, rota, modulo) {
+  if (item.id === modulo || item.moduleId === modulo) return true;
+  const [caminhoAtual, hashAtual = ''] = rota.split('#');
+  const corresponde = [item.route, item.legacyRoute].filter(Boolean).some(destino => {
+    const [caminho, hash = ''] = normalizarRotaComparacaoHub(destino).split('#');
+    if (caminho === '/') return rota === '/';
+    if (hash) return caminho === caminhoAtual && (hashAtual === hash || hashAtual.startsWith(`${hash}/`));
+    return caminho === caminhoAtual || caminhoAtual.startsWith(`${caminho}/`);
+  });
+  return corresponde || item.children?.some(filho => itemMenuAbrangeRotaVidro(filho, rota, modulo)) || false;
 }
+
+function mostrarModuloAtivoNaCapsula(root) {
+  const seletor = '.hub-vidro-menu-global, .hub-vidro-produtos .hub-ds-nav, .hub-vidro-validacoes .hub-ds-nav';
+  const menu = root.matches?.(seletor) ? root : root.querySelector?.(seletor);
+  const restaurar = menu?.dataset.hubRestaurarFoco;
+  if (restaurar) {
+    delete menu.dataset.hubRestaurarFoco;
+    menu.querySelector(`[data-hub-nav-id="${CSS.escape(restaurar)}"]`)?.focus({ preventScroll: true });
+  }
+  const foco = document.activeElement;
+  const ativo = menu?.contains(foco) ? foco : menu?.querySelector('[aria-current]');
+  if (!ativo || menu.scrollWidth <= menu.clientWidth) return;
+  const borda = menu.getBoundingClientRect();
+  const item = ativo.getBoundingClientRect();
+  if (item.right > borda.right - 6) menu.scrollLeft += item.right - borda.right + 6;
+  else if (item.left < borda.left + 6) menu.scrollLeft += item.left - borda.left - 6;
+}
+
+document.getElementById('app').addEventListener('focusin', event => {
+  const menu = event.target.closest('.hub-vidro-menu-global');
+  if (menu && !event.target.closest('.hub-cascata')) mostrarModuloAtivoNaCapsula(menu);
+});
+window.addEventListener('resize', () => mostrarModuloAtivoNaCapsula(document.getElementById('app')));
 
 function obterCaminhoMenuHub(item = {}) {
   const rota = item.legacyRoute || item.route || '/';
   const [pathname = '/', hash = ''] = String(rota || '/').split('#');
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const caminho = pathname === '/'
     ? (base ? `${base}/` : '/')
     : `${base || ''}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
@@ -16773,7 +16179,7 @@ function obterCaminhoMenuHub(item = {}) {
 }
 
 function obterRotaRelativaAtualHub() {
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const pathname = window.location.pathname || '/';
   const rota = base ? pathname.slice(base.length) : pathname;
   const normalizada = rota.replace(/\/+$/g, '') || '/';
@@ -16808,7 +16214,7 @@ function normalizarRotaSubmoduloHome(rota = '') {
 }
 
 function obterAliasCanonicoRotaHub() {
-  const base = obterBaseHub();
+  const base = obterBaseHub(window.location.pathname);
   const pathname = window.location.pathname || '/';
   const caminhoRelativo = (base ? pathname.slice(base.length) : pathname)
     .replace(/^\/+|\/+$/g, '')
@@ -16866,13 +16272,19 @@ function submoduloHomeEstaAtivoPorChave(chave) {
   return submoduloHomeEstaAtivo(HOME_SUBMODULES.find(item => item.key === chave));
 }
 
+// O Painel AR não tem tela de entrada: abre a primeira aba liberada ao perfil.
+function obterPrimeiraAbaDisponivelAr() {
+  return ['gerar', 'crm2', 'produtos', 'validacoes', 'crm'].find(aba => {
+    const item = obterSubmoduloArPorAba(aba);
+    return item && submoduloHomeEstaAtivo(item) && podeAcessarAbaAr(aba);
+  }) || 'gerar';
+}
+
 function obterSubmoduloArPorAba(aba) {
   const chavePorAba = {
-    inicio: 'painel_ar.inicio',
     gerar: 'painel_ar.gerar_links',
     produtos: 'painel_ar.produtos',
     validacoes: 'painel_ar.validacoes',
-    historico: 'painel_ar.historico',
     crm: 'painel_ar.crm',
     crm2: 'painel_ar.crm_2',
     'crm2-cadastro': 'painel_ar.crm2.cadastro_pf',
@@ -16885,18 +16297,6 @@ function obterSubmoduloArPorAba(aba) {
     'crm2-automacoes': 'painel_ar.crm2.automacoes'
   };
   return HOME_SUBMODULES.find(item => item.key === chavePorAba[aba]) || null;
-}
-
-function submoduloHomeEstaVisivel(item) {
-  if (!item || !submoduloHomeEstaAtivo(item)) return false;
-  const recurso = (state.homeModuleSettings?.submodules || []).find(submodule => submodule.key === item.key);
-  const modulo = (state.homeModuleSettings?.modules || []).find(candidate => candidate.slug === item.parent);
-  const grupo = item.group
-    ? (state.homeModuleSettings?.submodules || []).find(submodule => submodule.key === item.group)
-    : null;
-  return recurso?.exibir_home !== false
-    && modulo?.exibir_home !== false
-    && grupo?.exibir_home !== false;
 }
 
 function itemMenuEstaAtivoHub(item = {}) {
@@ -17441,6 +16841,7 @@ function iniciarIconesLucideHub() {
       mutation.addedNodes.forEach(node => {
         if (node.nodeType === Node.ELEMENT_NODE) {
           aplicarIconesLucideHub(node);
+          mostrarModuloAtivoNaCapsula(node);
         }
       });
     });
@@ -17483,7 +16884,7 @@ function fecharMenusAoClicarForaHub(event) {
   const dentroDoSidebar = alvo?.closest?.('.hub-sidebar');
   const acionadorDoSidebar = alvo?.closest?.('.hub-mobile-menu-toggle');
 
-  if (!state.sidebar.collapsed && !state.sidebar.pinned && !dentroDoSidebar && !acionadorDoSidebar) {
+  if (!state.sidebar.collapsed && !state.sidebar.pinned && !dentroDoSidebar && !acionadorDoSidebar && document.querySelector('#hub-sidebar')) {
     state.sidebar.collapsed = true;
     state.sidebar.floatingGroupId = '';
     renderizarRotaAtual();
@@ -17504,13 +16905,10 @@ function navegarMenuSidebarHub(caminho) {
 
 function renderHubShell({ tituloPagina, descricaoPagina, conteudo, classeConteudo = '' }) {
   return `
-    <main class="dashboard hub-layout ${state.sidebar.collapsed ? 'is-sidebar-collapsed' : ''} ${state.sidebar.pinned ? 'is-sidebar-pinned' : ''}">
+    <main class="dashboard hub-layout hub-ds hub-vidro-operacional hub-vidro-layout">
       ${renderHubTopbar()}
       <div class="hub-shell">
-        ${renderHubSidebar()}
         <section class="hub-page-content ${escapeAttr(classeConteudo)}">
-          ${renderHubBreadcrumb()}
-
           ${conteudo}
         </section>
       </div>
@@ -17519,76 +16917,11 @@ function renderHubShell({ tituloPagina, descricaoPagina, conteudo, classeConteud
 }
 
 function atualizarLayoutHubEspecial() {
-  const main = document.querySelector('#app > main.hub-layout');
-  const topbar = main?.querySelector(':scope > .topbar');
-  const shell = main?.querySelector(':scope > .hub-shell');
-  const sidebar = shell?.querySelector(':scope > .hub-sidebar');
-
-  if (!main || !topbar || !shell || !sidebar) return false;
-
-  main.classList.remove('is-sidebar-collapsed', 'is-sidebar-pinned');
-  const classes = `${state.sidebar.collapsed ? 'is-sidebar-collapsed' : ''} ${state.sidebar.pinned ? 'is-sidebar-pinned' : ''}`.trim();
-  classes.split(/\s+/).filter(Boolean).forEach(classe => main.classList.add(classe));
-
-  topbar.outerHTML = renderHubTopbar();
-  sidebar.outerHTML = renderHubSidebar();
+  const navegacao = document.querySelector('#app > .hub-vidro-layout > .hub-vidro-navegacao');
+  if (!navegacao) return false;
+  navegacao.outerHTML = renderHubTopbar();
   return true;
 }
-
-const renderDashboardHubPhase1 = function() {
-  document.getElementById('app').innerHTML = renderHubShell({
-    tituloPagina: 'Inicio',
-    descricaoPagina: 'Visao consolidada do Hub com atalhos, comunicados e acesso aos modulos operacionais.',
-    conteudo: `
-      <section class="info-grid">
-        <div class="info-card">
-          <div class="info-card-header">
-            <span class="info-icon">📢</span>
-            <h2>Avisos internos</h2>
-          </div>
-          ${renderAvisos()}
-        </div>
-
-        <div class="info-card">
-          <div class="info-card-header">
-            <span class="info-icon">🎂</span>
-            <h2>Aniversariantes</h2>
-          </div>
-          ${renderAniversariantes()}
-        </div>
-      </section>
-
-      <section class="quick-links-strip">
-        <div class="quick-links-title">
-          <span>★</span>
-          <strong>Links rápidos</strong>
-        </div>
-
-        <div class="quick-links-list">
-          ${renderFavoritos()}
-        </div>
-      </section>
-
-      <div class="section-title">
-        <h2>Módulos ${renderBotaoConfigurarModulosHome()}</h2>
-        <p>Acesse as principais áreas operacionais do painel.</p>
-      </div>
-
-      <section class="module-grid">
-        ${state.cards.map(card => `
-          <article class="module-card" role="button" tabindex="0" onclick="abrirModulo('${escapeAttr(card.id)}')" onkeydown="acionarCardModulo(event, '${escapeAttr(card.id)}')">
-            <div class="module-card-top">
-              <h3>${escapeHtml(card.titulo)}</h3>
-              <span class="module-card-arrow" aria-hidden="true">›</span>
-            </div>
-          </article>
-        `).join('')}
-      </section>
-
-      ${renderModalConfigurarModulosHome()}
-    `
-  });
-};
 
 const renderizarRotaAtualHubPhase2 = async function() {
   limparMenusAcoesGlobais();
@@ -17609,13 +16942,8 @@ const renderizarRotaAtualHubPhase2 = async function() {
 
   if (rotaRelativa === 'painel-ar' && !window.location.hash) {
     const abaAtual = obterSubmoduloArPorAba(state.ar.aba);
-    const abasDisponiveis = ['gerar', 'inicio', 'produtos', 'validacoes', 'historico', 'crm', 'crm2', 'crm2-cadastro', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes'];
     if (!abaAtual || !submoduloHomeEstaAtivo(abaAtual) || !podeAcessarAbaAr(state.ar.aba)) {
-      const primeiraAbaDisponivel = abasDisponiveis.find(aba => {
-        const item = obterSubmoduloArPorAba(aba);
-        return item && submoduloHomeEstaAtivo(item) && podeAcessarAbaAr(aba);
-      });
-      if (primeiraAbaDisponivel) state.ar.aba = primeiraAbaDisponivel;
+      state.ar.aba = obterPrimeiraAbaDisponivelAr();
     }
   }
   if (rotaRelativa === 'central-senhas' && !normalizarAbaCentralSenhasPorStatus()) {
@@ -17785,6 +17113,35 @@ const renderModuloIndisponivelHubPhase1 = function(idModulo) {
 };
 
 const renderAdministracaoHubPhase1 = function() {
+  const perfis = state.admin.aba === 'perfis';
+  const usuarios = state.admin.aba === 'usuarios';
+  if ((perfis || usuarios || state.admin.aba === 'parceiros-indicacao') && podeAcessarAbaAdmin(state.admin.aba)) {
+    const grupos = encontrarItemMenuHub('administracao')?.children || [];
+    const modo = state.admin.parceiroModal?.aberto && state.admin.parceiroModal.modo;
+    const cadastro = { label: usuarios ? 'Usuários' : perfis ? 'Perfis de Acesso' : 'Parceiros de indicação', path: montarCaminhoHub('administracao') + '/cadastros/' + state.admin.aba };
+    const breadcrumb = [{ label: 'HUB', path: montarCaminhoHub() }, { label: 'Administração', path: montarCaminhoHub('administracao') }, cadastro];
+    if (perfis && state.admin.modalNovo === 'perfis') {
+      breadcrumb.push({ label: state.admin.perfilModalEtapa === 'permissoes' ? 'Permissões' : state.admin.editando.perfis ? 'Dados do perfil' : 'Adicionar perfil' });
+    } else if (usuarios && state.admin.modalNovo === 'usuarios') {
+      breadcrumb.push({ label: state.admin.usuarioModalEtapa === 'permissoes' ? 'Permissões adicionais' : state.admin.editando.usuarios ? 'Dados do usuário' : 'Adicionar usuário' });
+    } else if (!perfis && !usuarios && modo) {
+      breadcrumb.push({ label: modo === 'view' ? 'Visualizar parceiro' : modo === 'edit' ? 'Editar parceiro' : 'Adicionar parceiro' });
+    }
+    montarTelaOperacionalVidro({
+      classe: 'hub-vidro-admin',
+      breadcrumb,
+      menu: `<nav class="hub-ds-nav" aria-label="Administração">
+        ${grupos.map(grupo => `<button type="button" data-hub-nav-grupo="${escapeAttr(grupo.id)}" aria-haspopup="menu" aria-expanded="false" ${grupo.id === 'administracao-cadastros' ? 'aria-current="true"' : ''}>${escapeHtml(grupo.label)}</button>`).join('')}
+      </nav>`,
+      conteudo: usuarios ? renderUsuariosAdmin() : perfis ? renderPerfisAdmin() : renderParceirosIndicacaoAdmin()
+    });
+    if ((perfis || usuarios) && document.querySelector('.profile-permissions')) {
+      filtrarMatrizPermissoesAdmin(state.admin.permissionModal.searchTerm || '', true);
+    }
+    // Após uma validação, o foco vai para o primeiro campo com erro.
+    document.querySelector('.profile-editor .profile-form [aria-invalid="true"]')?.focus();
+    return;
+  }
   document.getElementById('app').innerHTML = renderHubShell({
     tituloPagina: 'Administracao',
     descricaoPagina: 'Configuracoes, cadastros e governanca do Hub em uma estrutura mais consistente com o restante do sistema.',
@@ -17864,13 +17221,9 @@ const renderCentralSenhasHubPhase1 = function() {
       ? 'Links úteis por área, com acesso conforme as permissões do seu perfil.'
       : (podeGerenciar ? 'Gestao de acessos e historico operacional.' : 'Consulta dos acessos liberados ao seu perfil.'),
     conteudo: `
-      <section class="admin-panel password-manager">
+      <section class="admin-panel password-manager central-vidro">
         <div class="admin-panel-header">
-          <div>
-            <h2>${escapeHtml(titulo)}</h2>
-            <p>${state.passwords.aba === 'links'
-              ? 'Consulte links úteis da área selecionada.'
-              : (podeGerenciar ? 'Listagem e cadastro de acessos.' : 'Consulte os acessos disponíveis.')}</p>
+          <div class="central-title"><i data-lucide="key-round" aria-hidden="true"></i><h2>${escapeHtml(titulo)}</h2>
           </div>
           ${podeAcessos || podeLinks ? `
             <div class="module-tabs" role="group" aria-label="Visualização da Central de Senhas">
@@ -17878,6 +17231,7 @@ const renderCentralSenhasHubPhase1 = function() {
               ${podeLinks ? `<button class="${state.passwords.aba === 'links' ? 'active' : ''}" type="button" onclick="selecionarAbaSenhas('links')">Links Úteis</button>` : ''}
             </div>
           ` : ''}
+      ${state.passwords.aba === 'acessos' && pode('central_senhas', 'create') ? '<button class="add-small-btn password-manager-add" type="button" onclick="abrirCadastroSeguradora(\'\')"><i data-lucide="plus" aria-hidden="true"></i> Adicionar acesso</button>' : ''}
         </div>
 
         ${state.passwords.aba === 'links' ? renderToolbarLinks(podeGerenciar, podeCriarLink) : ''}
@@ -17901,9 +17255,49 @@ const renderPainelArHubPhase1 = function() {
   const crm2CadastroRoute = obterContextoRotaHub().principal;
   window.crm2PfArActive = state.ar.aba === 'crm2-pf' || (state.ar.aba === 'crm2-cadastro' && crm2CadastroRoute === '201');
   window.hubRemoveFormFooterPortals?.();
-  fecharMenuMaisAr();
-  const podeHistorico = podeAcessarAbaAr('historico');
   const podeGerenciarParceiros = pode('admin', 'view') && pode('admin.parceiros_indicacao', 'view');
+
+  const produtos = state.ar.aba === 'produtos';
+  const validacoes = state.ar.aba === 'validacoes';
+  if ((produtos || validacoes || state.ar.aba === 'gerar') && podeAcessarAbaAr(state.ar.aba) && submoduloHomeEstaAtivo(obterSubmoduloArPorAba(state.ar.aba))) {
+    montarTelaOperacionalVidro({
+      classe: validacoes ? 'hub-vidro-validacoes' : produtos ? 'hub-vidro-produtos' : 'hub-vidro-ar',
+      breadcrumb: [
+        { label: 'HUB', path: montarCaminhoHub() },
+        { label: 'Painel AR', path: montarCaminhoHub('painel-ar') },
+        { label: validacoes ? 'Validações' : produtos ? 'Lista de produtos' : 'Gerar links' }
+      ],
+      menuPrincipal: true,
+      conteudo: produtos || validacoes ? `
+        ${state.ar.message ? `<p class="admin-message" role="status">${escapeHtml(state.ar.message)}</p>` : ''}
+        ${state.ar.loading ? renderHubLoading('Carregando...') : validacoes ? renderValidacoesAr() : renderListaProdutosAr()}
+        ${podeGerenciarParceiros ? `<button class="hub-ds-button produtos-parceiros" type="button" onclick="navegarParaModulo('administracao', 'parceiros-indicacao')">Gerenciar parceiros</button>` : ''}
+      ` : `
+        <header class="hub-vidro-intro">
+          <div>
+            <h1 class="hub-ds-title">Gerar links</h1>
+            <p class="hub-ds-muted">Selecione um certificado digital e o parceiro responsável pelo atendimento.</p>
+          </div>
+          ${podeGerenciarParceiros ? `<button class="hub-ds-button" type="button" onclick="navegarParaModulo('administracao', 'parceiros-indicacao')">Gerenciar parceiros</button>` : ''}
+        </header>
+        ${state.ar.loading ? renderHubLoading('Carregando produtos e parceiros...') : renderGeradorLinksAr()}
+      `
+    });
+    return;
+  }
+
+  if (ABAS_CRM2_AR.includes(state.ar.aba) && podeAcessarAbaAr(state.ar.aba)) {
+    montarTelaOperacionalVidro({
+      classe: 'hub-vidro-crm2',
+      breadcrumb: obterBreadcrumbHub(),
+      menuPrincipal: true,
+      conteudo: `
+        ${state.ar.message ? `<p class="hub-ds-message" role="status">${escapeHtml(state.ar.message)}</p>` : ''}
+        ${state.ar.loading ? renderHubLoading('Carregando...') : renderConteudoAr()}
+      `
+    });
+    return;
+  }
 
   document.getElementById('app').innerHTML = renderHubShell({
     tituloPagina: 'Painel AR',
@@ -17912,13 +17306,10 @@ const renderPainelArHubPhase1 = function() {
       <section class="admin-panel">
         <div class="admin-panel-header ar-panel-header">
           <div class="ar-panel-title">
-            <button type="button" onclick="selecionarAbaAr('inicio')" title="Ir para o início do Painel AR">
-              <h2>Painel AR Transmares</h2>
-            </button>
+            <h2>Painel AR Transmares</h2>
             <p>Consulte produtos, selecione o parceiro e gere links comerciais.</p>
           </div>
           <div class="ar-panel-actions">
-            ${renderMenuPrincipalAr({ podeHistorico, incluirCrm: true, incluirCrm2: true })}
             ${podeGerenciarParceiros ? `<button class="secondary-btn ar-manage-partners-btn" type="button" onclick="navegarParaModulo('administracao', 'parceiros-indicacao')">Gerenciar parceiros</button>` : ''}
           </div>
         </div>
@@ -18047,7 +17438,10 @@ const selecionarAbaArHubPhase2 = function(aba) {
     ? `validacoes/${state.ar.validacoes.aba || 'consultar'}`
     : aba;
 
-  atualizarHashHub(hash, { replace: true });
+  const destino = new URL(window.location.href);
+  destino.pathname = montarCaminhoHub('painel-ar');
+  destino.hash = hash;
+  window.history.replaceState({}, '', destino);
   state.ar.aba = aba;
   renderPainelAr();
 
@@ -18086,6 +17480,37 @@ const selecionarSubabaValidacoesArHubPhase2 = function(aba) {
 
 const abrirAdministracaoHubPhase2 = async function(preservarMensagem = false) {
   sincronizarContextoAdminPelaRota();
+  const partes = obterPartesDaRotaAtual();
+  const rotaParceiros = partes[0] === 'admin' && partes[1] === 'cadastros' && partes[2] === 'parceiros-indicacao';
+  if (rotaParceiros || state.admin.aba === 'parceiros-indicacao') {
+    if (!pode('admin', 'view') || !podeAcessarAbaAdmin('parceiros-indicacao')) {
+      return renderModuloIndisponivel('administracao');
+    }
+    state.admin.aba = 'parceiros-indicacao';
+    const modal = state.admin.parceiroModal;
+    const [idRota, acaoRota] = rotaParceiros ? partes.slice(3) : [];
+    if (idRota === 'novo' && !acaoRota && pode('admin.parceiros_indicacao', 'create')) {
+      if (modal?.aberto && modal.modo === 'create') return renderAdministracao();
+      if (modal?.aberto) modal.aberto = false;
+      await carregarParceirosIndicacaoAdmin(preservarMensagem);
+      if (obterPartesDaRotaAtual().join('/') === partes.join('/')) abrirModalParceiroIndicacaoAdmin({ manterRota: true });
+      return;
+    }
+    if (idRota && partes.length === 5 && ['visualizar', 'editar'].includes(acaoRota)) {
+      let id;
+      try { id = decodeURIComponent(idRota); } catch { return renderModuloIndisponivel('administracao'); }
+      const modo = acaoRota === 'editar' ? 'edit' : 'view';
+      if (modo === 'edit' && !pode('admin.parceiros_indicacao', 'update')) return renderModuloIndisponivel('administracao');
+      if (modal?.aberto && modal.id === id && modal.modo === modo) return renderAdministracao();
+      if (modal?.aberto) modal.aberto = false;
+      await carregarParceirosIndicacaoAdmin(preservarMensagem);
+      if (obterPartesDaRotaAtual().join('/') === partes.join('/')) await abrirModalParceiroIndicacaoExistenteAdmin(id, modo, { manterRota: true });
+      return;
+    }
+    if (idRota) return renderModuloIndisponivel('administracao');
+    if (modal?.aberto) modal.aberto = false;
+    return carregarParceirosIndicacaoAdmin(preservarMensagem);
+  }
   return abrirAdministracaoOriginal(preservarMensagem);
 };
 
@@ -18098,13 +17523,18 @@ const abrirPainelArHubPhase2 = async function() {
   const contextoRota = obterContextoRotaHub();
   sincronizarContextoArPelaRota();
   const abaDaRota = contextoRota.modulo === 'painel-ar'
-    && ['inicio', 'gerar', 'produtos', 'validacoes', 'historico', 'crm', 'crm2', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes', '200', '201', '202', '203', '204', '205', '206', '207'].includes(contextoRota.principal)
+    && ['gerar', 'produtos', 'validacoes', 'crm', 'crm2', 'crm2-pf', 'crm2-pj', 'crm2-vinculos', 'crm2-pedidos', 'crm2-oportunidades', 'crm2-comunicacao', 'crm2-automacoes', '200', '201', '202', '203', '204', '205', '206', '207'].includes(contextoRota.principal)
     ? state.ar.aba
-    : 'inicio';
+    : obterPrimeiraAbaDisponivelAr();
 
   resetarEstadoGerarLinksAr();
   state.ar.aba = abaDaRota;
   await carregarPainelAr();
+  if (state.ar.aba === 'validacoes' && podeAcessarAbaAr('validacoes')
+      && submoduloHomeEstaAtivo(obterSubmoduloArPorAba('validacoes'))
+      && state.ar.validacoes.aba !== 'importacao' && !state.ar.validacoes.loading) {
+    await carregarValidacoesAr();
+  }
 
   if (state.ar.aba === 'crm' && !state.ar.crm.carregado) {
     await carregarCrmAr();
@@ -18115,7 +17545,6 @@ const abrirAdministracaoOriginal = abrirAdministracao;
 const abrirCentralSenhasOriginal = abrirCentralSenhas;
 const abrirPainelArOriginal = abrirPainelAr;
 
-renderDashboard = renderDashboardHubPhase1;
 renderModuloIndisponivel = renderModuloIndisponivelHubPhase1;
 renderAdministracao = renderAdministracaoHubPhase1;
 renderLinksUteis = renderLinksUteisHubPhase1;
@@ -18371,16 +17800,17 @@ Object.assign(window, {
   abrirModalConfigurarModulosHome,
   navegarParaConfiguracaoModulosHome,
   voltarDaPaginaConfiguracaoModulosHome,
-  abrirPermissoesPeloModalUsuario,
+  guardarDadosUsuarioAdmin,
   abrirPermissoesUsuarioAdmin,
   abrirPermissoesPerfilAdmin,
   avancarPermissoesNovoPerfilAdmin,
   fecharPermissoesPerfilAdmin,
   fecharModalConfigurarModulosHome,
-  alternarModuloPermissoesPerfil,
+  alternarModuloMatrizAdmin,
+  filtrarMatrizPermissoesAdmin,
+  limparBuscaMatrizPermissoesAdmin,
   alternarCheckboxPermissaoPerfil,
   aplicarLoteModuloPermissoesPerfil,
-  acionarCardAr,
   acionarCardModulo,
   alterarBuscaAr,
   alterarBuscaUsuariosAdmin,
@@ -18389,12 +17819,11 @@ Object.assign(window, {
   aplicarMascaraParceiroIndicacao,
   alternarParceiroIndicacaoSelecionadoAdmin,
   alterarStatusModuloHome,
-  alterarVisibilidadeModuloHome,
+  alterarExibicaoModuloHome,
+  alterarVistaModulosHome,
   alterarPermissaoPerfilModulo,
   alterarBuscaModuloHome,
-  alterarAreaModuloHome,
-  alternarGrupoModulosHome,
-  aplicarAcaoLoteAreaModulosHome,
+  aplicarAcaoLoteModulosHome,
   navegarParaSubmoduloHome,
   alternarColunaParceirosIndicacaoAdmin,
   alternarSeletorColunasParceirosIndicacaoAdmin,
@@ -18403,10 +17832,9 @@ Object.assign(window, {
   cancelarLoteParceirosIndicacaoAdmin,
   selecionarFiltroPerfisAdmin,
   selecionarFiltroParceirosIndicacaoAdmin,
-  selecionarFiltroModulosHome,
   selecionarPerfilModulosHome,
   selecionarPaginaPerfisAdmin,
-  alternarTodosModulosPermissoesPerfil,
+  alternarTodosModulosMatrizAdmin,
   aplicarLoteGlobalPermissoesPerfil,
   salvarPermissoesPerfilAdmin,
   alterarFiltroListaProdutosAr,
@@ -18466,10 +17894,9 @@ Object.assign(window, {
   registrarEstadoGrupoProdutosAr,
   definirOrdenacaoGruposProdutosAr,
   abrirVisualizacaoProdutosClienteAr,
-  alternarCheckboxPermissaoUsuario,
-  alternarTodosModulosPermissoesUsuario,
-  filtrarRecursosPermissoesUsuarioAdmin,
+  alternarCheckboxPermissaoUsuarioGrupo,
   descartarAlteracoesPermissoesUsuarioAdmin,
+  descartarAlteracoesPermissoesPerfilAdmin,
   arquivarParceiroIndicacaoAdmin,
   cancelarReciboValidacoesAr,
   marcarReciboQuitadoValidacoesAr,
@@ -18541,7 +17968,9 @@ Object.assign(window, {
   sair,
   salvarConfigAdmin,
   salvarConfigModulosHome,
+  descartarAlteracoesModulosHome,
   salvarLinkItem,
+  excluirLinkItem,
   salvarParceiroIndicacaoAdmin,
   salvarRascunhoColunasParceirosIndicacaoAdmin,
   salvarPermissoesUsuarioAdmin,
@@ -18613,7 +18042,6 @@ Object.assign(window, {
   selecionarProdutoAr,
   selecionarProdutoCompletoAr,
   selecionarSugestaoProdutoAr,
-  alternarModuloPermissoesUsuario,
   aplicarLoteGlobalPermissoesUsuario,
   aplicarLoteModuloPermissoesUsuario,
   visualizarParceiroIndicacaoAdmin,
@@ -18647,7 +18075,7 @@ document.addEventListener('click', event => {
   const tab = event.target?.closest?.('[data-partner-tab]');
   if (!tab) return;
 
-  const modal = tab.closest('.partner-modal');
+  const modal = tab.closest('[data-partner-modal]');
   if (!modal) return;
 
   const aba = tab.dataset.partnerTab || '';
@@ -18655,6 +18083,7 @@ document.addEventListener('click', event => {
     const ativo = item === tab;
     item.classList.toggle('is-active', ativo);
     item.setAttribute('aria-selected', ativo ? 'true' : 'false');
+    item.tabIndex = ativo ? 0 : -1;
   });
   modal.querySelectorAll('[data-partner-tab-panel]').forEach(panel => {
     panel.hidden = panel.dataset.partnerTabPanel !== aba;
@@ -18666,7 +18095,7 @@ document.addEventListener('click', event => {
 
 document.addEventListener('keydown', event => {
   const modal = document.querySelector('[data-partner-modal]');
-  if (!modal) return;
+  if (!modal || event.defaultPrevented || document.querySelector('.hub-vidro-operacional .tm-panel')) return;
 
   const tab = event.target?.closest?.('[data-partner-tab]');
   if (tab && ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
@@ -18753,3 +18182,4 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
   saveButtons[0].click();
 });
+

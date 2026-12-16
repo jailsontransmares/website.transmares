@@ -22,19 +22,12 @@
 .saude-home-card > header h3 { font-size: 15px; margin: 0; }
 .saude-home-table-wrap { border: 1px solid color-mix(in srgb, var(--cor-principal) 10%, transparent); border-radius: 14px; overflow-x: auto; }
 .saude-home-table { border-collapse: collapse; min-width: 850px; width: 100%; }
-.saude-home-table td { border-top: 1px solid var(--borda); font-size: 12px; padding: 10px; vertical-align: middle; }
+.saude-home-table td { border-top: 1px solid var(--borda); padding: 10px; vertical-align: middle; }
 .saude-home-table tbody tr:hover { background: color-mix(in srgb, var(--cor-principal) 3%, var(--card)); }
-.saude-home-table td small { color: var(--texto-suave); display: block; font-size: 10px; margin-top: 3px; }
-.saude-home-code { color: var(--cor-principal); font-weight: 700; white-space: nowrap; }
-.saude-home-status { background: color-mix(in srgb, var(--cor-principal) 8%, var(--card)); border-radius: 99px; color: var(--cor-principal); display: inline-flex; font-size: 10px; font-weight: 700; padding: 5px 8px; white-space: nowrap; }
-.saude-home-status.is-proposta { background: #e9f7ee; color: #087c38; }
-.saude-home-status.is-arquivada { background: #edf0f4; color: #596779; }
+.saude-home-table td small { color: var(--texto-suave); display: block; font-size: var(--hub-ds-text-caption); margin-top: 3px; }
+.saude-home-code { white-space: nowrap; }
 .saude-home-status-cell { align-items: center; display: flex; gap: 6px; white-space: nowrap; }
-.saude-home-open { align-items: center; background: none; border: 0; color: var(--cor-principal); cursor: pointer; display: inline-flex; font: inherit; font-weight: 700; gap: 6px; padding: 4px 6px; }
-.saude-home-open svg { height: 14px; width: 14px; }
-.saude-home-client-open { color: var(--texto); padding: 2px 0; text-align: left; white-space: normal; }
-.saude-home-client-open:hover { color: var(--cor-principal); text-decoration: underline; }
-.saude-home-client-open:focus-visible { border-radius: 3px; outline: 2px solid color-mix(in srgb, var(--cor-principal) 45%, transparent); outline-offset: 2px; }
+.saude-home-client-open { max-width: 100%; white-space: normal; }
 .saude-home-row-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; }
 .saude-home-row-actions .saude-home-row-action, .saude-home-status-cell .saude-home-row-action { flex: 0 0 28px; height: 28px; min-height: 28px; padding: 0; width: 28px; }
 .simulador-saude-page .saude-home-row-action svg { height: 14px; width: 14px; }
@@ -54,5 +47,5 @@
 .saude-home-title-icon { align-items: center; background: var(--cor-principal); border-radius: 50%; color: #fff; display: inline-flex; flex: 0 0 40px; height: 40px; justify-content: center; width: 40px; }
 .saude-home-title-icon svg { height: 23px; width: 23px; }
 .saude-home-card > header { padding: 11px 13px; }
-.saude-home-table td { font-size: 11px; padding: 9px 10px; }
+.saude-home-table td { padding: 9px 10px; }
 @media (max-width: 620px) { .saude-home-title { align-items: flex-start; } .saude-home-title-icon { flex-basis: 34px; height: 34px; width: 34px; } }

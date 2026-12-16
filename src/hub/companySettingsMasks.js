@@ -136,8 +136,6 @@ function moverCepParaInicioEndereco() {
     grid.insertBefore(cepLabel, grid.firstElementChild);
     cepLabel.dataset.cepReposicionado = 'true';
   }
-
-  obterMensagemCep();
 }
 
 function marcarEdicaoManualEndereco(input) {

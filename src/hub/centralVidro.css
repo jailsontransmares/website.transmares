@@ -1,0 +1,63 @@
+.hub-layout .central-vidro.password-manager {
+  width: 100%; margin: 0 auto; padding: clamp(14px,2vw,28px);
+  background: var(--hub-ds-surface); border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-panel-radius); box-shadow: var(--hub-ds-panel-shadow);
+}
+.central-vidro .central-title, .central-vidro .admin-panel-header {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.central-vidro .central-title h2 {font:700 clamp(21px,2.2vw,30px) var(--hub-ds-font);letter-spacing:-.04em;margin:0}
+.central-vidro .central-title > svg {width:42px;height:42px;padding:10px;border-radius:var(--hub-ds-radius-md);background:var(--hub-ds-selected);color:var(--hub-ds-on-selected)}
+.hub-layout .central-vidro .module-tabs {width:auto;margin:0 auto 0 0;padding:4px;border-radius:var(--hub-ds-radius-xl);background:var(--hub-ds-subtle)}
+.hub-layout .central-vidro .password-manager-add {background:var(--hub-ds-accent);color:var(--hub-ds-on-accent);border-radius:var(--hub-ds-radius-sm);min-height:42px;padding:0 15px}
+.hub-layout .central-vidro .password-manager-toolbar {display:flex;gap:10px;margin:18px 0;align-items:center}
+.hub-layout .central-vidro .password-manager-search {flex:1;min-width:0}
+.hub-layout .central-vidro .password-manager-filter-button {display:flex;gap:7px;width:auto;padding:0 14px;height:42px;border-radius:var(--hub-ds-radius-sm)}
+.central-vidro .password-manager-table-card {border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-md);background:var(--hub-ds-control)}
+.central-vidro .password-manager-table thead th {background:var(--hub-ds-subtle);color:var(--hub-ds-muted);font-size:var(--hub-ds-text-label);text-transform:none}
+.central-vidro .password-manager-access-title small {background:var(--hub-ds-subtle);color:var(--hub-ds-muted);padding:4px 9px;border-radius:var(--hub-ds-radius-lg)}
+.hub-layout .central-vidro .password-manager-modal-backdrop {padding:12px;inset:0;background:var(--hub-ds-backdrop);backdrop-filter:blur(5px);place-items:center}
+.hub-layout .central-vidro .password-manager-batch-modal {
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:0;
+  width:min(548px,100%);max-width:100%;height:auto;max-height:calc(100dvh - 28px);
+  padding:0;border-radius:var(--hub-ds-radius-lg);background:var(--hub-ds-control);color:var(--hub-ds-text);
+}
+.central-vidro .password-manager-batch-modal .password-manager-modal-header,
+.central-vidro .password-manager-batch-modal .password-manager-modal-footer {padding:14px 20px;margin:0;background:var(--hub-ds-surface)}
+.central-vidro .password-manager-batch-modal .password-manager-modal-body {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-height:0;overflow:auto;padding:14px 20px;max-height:none;
+}
+.central-vidro .password-manager-batch-modal :is(.password-manager-form-section,.password-manager-batch-item,.password-manager-batch-list) {
+  display:grid;gap:10px;margin:0;padding:0;background:none;border:0;box-shadow:none;min-width:0;
+}
+.central-vidro .password-manager-batch-modal .password-manager-form-section-heading:not(:has(button)) {display:none}
+.central-vidro .password-manager-batch-modal .password-manager-form-section-heading:has(button),
+.central-vidro .password-manager-batch-modal .password-manager-batch-heading {margin:0;padding:0;min-height:0}
+.central-vidro .password-manager-batch-modal .password-manager-form-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:0;
+}
+.central-vidro .password-manager-batch-modal .password-manager-form-grid-credentials {grid-template-columns:1.35fr 1fr .85fr}
+.central-vidro .password-manager-batch-modal .password-manager-form-field {min-width:0;gap:4px;margin:0}
+.central-vidro .password-manager-batch-modal .config-input {min-height:38px;height:38px;font-size:var(--hub-ds-text-control);border-radius:var(--hub-ds-radius-sm)}
+.central-vidro .password-manager-batch-modal textarea.config-input {height:52px;min-height:52px}
+.central-vidro .password-manager-form-error:empty {display:none}
+@media(max-width:650px){
+  .hub-layout .central-vidro .password-manager-batch-modal .password-manager-form-grid {grid-template-columns:minmax(0,1fr)}
+  .hub-layout .central-vidro .password-manager-modal-body {padding:12px}
+  .hub-layout .central-vidro .password-manager-add {width:100%;justify-content:center}
+  .hub-layout .central-vidro .module-tabs {width:100%}
+  .central-vidro .password-manager-search input {min-width:0;width:100%}
+}
+.hub-layout .central-vidro .password-manager-modal-backdrop {
+  display:flex;justify-content:center;align-items:center;padding:12px !important;
+}
+.hub-layout .central-vidro .password-manager-batch-modal {
+  width:min(548px,calc(100vw - 24px)) !important;min-width:0;max-width:100%;
+}
+.central-vidro .password-manager-batch-modal .password-manager-modal-body {
+  grid-template-rows:none;grid-auto-rows:max-content;align-content:start;
+}
+.central-vidro .password-manager-modal-body .password-manager-step-number {display:none}
+.central-vidro .password-manager-modal-body .password-manager-batch-heading {flex-direction:row;align-items:center}
+.central-vidro .password-manager-batch-modal .password-manager-modal-footer button {white-space:nowrap;padding:7px 12px;border-radius:var(--hub-ds-radius-sm)}
+.central-vidro .password-manager-batch-modal .password-manager-modal-footer .save-btn {background:var(--hub-ds-accent);color:var(--hub-ds-on-accent)}
