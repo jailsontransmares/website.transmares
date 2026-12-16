@@ -173,7 +173,10 @@ function parseManualOcrColumnPrices(data) {
     if (row.y0 <= header.row.y1) continue;
     const currencyMatches = [...row.normalized.matchAll(currencyPattern)];
     const matches = currencyMatches.length ? currencyMatches : [...row.normalized.matchAll(decimalPattern)];
-    for (const match of matches) {
+    // Quando a linha traz "valor / vida", esse é o preço por vida: o total da mesma faixa não deve substituí-lo.
+    const isPerLife = match => /^\s*(?:\/|por)\s*v[i1l|]d[a4]/i.test(row.normalized.slice(match.index + match[0].length));
+    const perLifeMatches = matches.filter(isPerLife);
+    for (const match of perLifeMatches.length ? perLifeMatches : matches) {
       const start = match.index + (currencyMatches.length ? match[0].lastIndexOf(match[1]) : 0);
       const x = manualOcrPositionForSpan(row, start, start + (currencyMatches.length ? match[1].length : match[0].length));
       if (x === null) continue;

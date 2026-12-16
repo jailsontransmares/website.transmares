@@ -5,7 +5,8 @@ import { stripTypeScriptTypes } from "node:module";
 
 const source = readFileSync(new URL("../functions/gemini-plan-price-ocr/index.ts", import.meta.url), "utf8");
 const start = new Function("Deno", "fetch", stripTypeScriptTypes(source.replace(/^import "jsr:.*";/m, "")));
-const success = { choices: [{ message: { content: JSON.stringify({ rows: [{ band: "59+", price: 123.45 }] }) } }] };
+const success = { choices: [{ message: { content: JSON.stringify({ rows: [{ band: "59+", per_life: 123.45, total: null, lives: null }] }) } }] };
+const reply = rows => ({ choices: [{ message: { content: JSON.stringify({ rows }) } }] });
 
 function setup(replies, catalogStatus = 200) {
   let handler;
@@ -41,6 +42,16 @@ for (const status of [400, 401, 403, 429]) {
     assert.equal(calls.length, 1);
   });
 }
+
+test("usa o valor por vida e divide o total pelas vidas quando não há valor por vida", async () => {
+  const { run } = setup([[200, reply([
+    { band: "0-18", per_life: 469.3, total: 938.6, lives: 2 },
+    { band: "24-28", per_life: null, total: 1454.82, lives: 2 },
+    { band: "29-33", per_life: null, total: 807.43, lives: 1 },
+    { band: "44-48", per_life: 1198.01, total: null, lives: null }
+  ])]]);
+  assert.deepEqual((await (await run()).json()).prices, { "0-18": 469.3, "24-28": 727.41, "29-33": 807.43, "44-48": 1198.01 });
+});
 
 test("permite modelo configurado sem leitura do catálogo", async () => {
   const { calls, run } = setup([[200, success]], 403);
