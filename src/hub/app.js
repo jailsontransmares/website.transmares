@@ -40,6 +40,7 @@ import {
 import { mountSimuladorSaudeCatalogPage } from './simuladorSaudeCatalogo.js';
 import { mountSimuladorSaudeHomePage } from './simuladorSaudeInicio.js';
 import { mountSimuladorSaudeQuotePage } from './simuladorSaudeCotacao.js';
+import { mountCartasPage } from './cartasPage.js';
 import { getHubAttachmentPreviewKind } from './hubAttachmentManager.js';
 import { initializeHubResizableTables } from './hubResizableTable.js';
 import { chamarApi } from './api.js';
@@ -5045,6 +5046,7 @@ const ACOES_TECNICAS_PERMISSAO_PERFIL = Object.freeze({
   'painel_ar.validacoes.recibos': { view: ['view'], edit: ['emitir_recibo'], delete: ['cancelar_recibo'] },
   central_senhas: { view: ['view', 'view_secret'], edit: ['create', 'update'], delete: ['delete'] },
   simulador_saude: { view: ['view'], edit: ['create', 'update'], delete: ['delete'] },
+  'operacoes.cartas': { view: ['view'], edit: ['create', 'update', 'manage_certificate', 'sign'], delete: ['delete'] },
   'simulador_saude.catalogo': { view: ['view'], edit: ['create', 'update'], delete: ['delete'] },
   admin: { view: ['view'] },
   'admin.usuarios': { view: ['view'], edit: ['create', 'update', 'manage_permissions'], delete: ['delete'] },
@@ -16950,6 +16952,12 @@ const renderizarRotaAtualHubPhase2 = async function() {
     renderModuloIndisponivel('central-senhas');
     return;
   }
+
+  if (rotaRelativa === 'operacoes/cartas') {
+    await mountCartasPage({ renderShell: renderHubShell, pode, navegarParaRota, usuario: state.usuario });
+    return;
+  }
+
   const submoduloSolicitado = obterSubmoduloHomePelaRota(`${rotaRelativa}${window.location.hash || ''}`)
     || (rotaRelativa === 'painel-ar' && !window.location.hash
       ? obterSubmoduloArPorAba(state.ar.aba)
