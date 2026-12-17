@@ -199,8 +199,8 @@ function rodape(modelo, texto, pagina) {
 const AVISO = 'Proposta indicativa, sem valor de oferta vinculante. Valores estimados pela faixa etária de cada beneficiário e pela tabela vigente da operadora; podem mudar sem aviso prévio. A aceitação depende da análise da operadora. Rede, carências e condições variam por região e contrato.';
 
 const GRUPOS = [
-  { id: 'c', classe: 'copart', titulo: 'Com coparticipação', p1: 'Mensalidade menor. Você paga uma parte quando usa consultas, exames e internações.', p2: 'Além da mensalidade, você paga uma parte do procedimento quando usa o plano.' },
-  { id: 's', classe: 'nocopart', titulo: 'Sem coparticipação', p1: 'Mensalidade maior. Você não paga nada a mais quando usa o plano.', p2: 'Você paga só a mensalidade.' }
+  { id: 'c', classe: 'copart', titulo: 'Com coparticipação', p1: 'Você paga uma parte quando usa consultas, exames e internações.', p2: 'Além da mensalidade, você paga uma parte do procedimento quando usa o plano.' },
+  { id: 's', classe: 'nocopart', titulo: 'Sem coparticipação', p1: 'Você não paga nada a mais quando usa o plano.', p2: 'Você paga só a mensalidade.' }
 ];
 
 function paginaComparacao(modelo) {
