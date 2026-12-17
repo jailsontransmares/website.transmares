@@ -5,10 +5,11 @@ import { chamarApi } from './api.js';
 import { SIMULADOR_SAUDE_COTACAO_ROUTE, SIMULADOR_SAUDE_ROUTE } from './simuladorSaudeRoutes.js';
 import { obterBaseHub } from './routeConfig.js';
 import { renderHubRecordHeader } from './recordWorkflow.js';
-import { formatCoparticipacaoTable, isCoparticipacaoTable, normalizeCoparticipacaoTable } from './simuladorSaudeCoparticipacao.js';
 import { normalizeCarenciaTable } from './simuladorSaudeCarencias.js';
 import { consultarCnpj } from './services/cnpjService.js';
+import { obterContextoAcessoHub } from './services/hubAccessContext.js';
 import { encerrarFundoSimuladorSaude, mountSimuladorSaudeHomePage } from './simuladorSaudeInicio.js';
+import { agruparFaixas, celulasCoparticipacao, montarLinhaDoTempo, nomeCurtoCliente, renderPropostaHtml, tituloNome } from './simuladorSaudeProposta.js';
 
 const BANDS = ['0-18', '19-23', '24-28', '29-33', '34-38', '39-43', '44-48', '49-53', '54-58', '59+'];
 const ACCOMMODATIONS = ['Apartamento', 'Enfermaria', 'Ambulatorial'];
@@ -514,61 +515,6 @@ window.saudeQuoteDropManualImage = event => {
   }
   recognizeManualPriceImage(image);
 };
-function proposalDetail(item, key) {
-  const value = item.plan?.detalhes?.[key] ?? item.table?.condicoes?.[key];
-  if (key === 'coparticipacao') {
-    const tableText = formatCoparticipacaoTable(value);
-    if (tableText !== null) return tableText;
-  }
-  if (typeof value === 'string') return value;
-  if (Array.isArray(value)) return value.map(entry => {
-    if (typeof entry === 'string') return entry;
-    if (!entry || typeof entry !== 'object') return String(entry ?? '');
-    if (entry.prazo || entry.cobertura) return `${entry.prazo || ''}: ${entry.cobertura || ''}`.trim();
-    return [entry.nome || entry.procedimento, entry.descricao || entry.endereco, entry.valor_por_vida != null ? `${money(Number(entry.valor_por_vida))} por vida` : ''].filter(Boolean).join(' · ');
-  }).filter(Boolean).join(['coparticipacao', 'carencias'].includes(key) ? '\n' : ' · ');
-  if (value && typeof value === 'object') {
-    if (value.observacao) return value.observacao;
-    return Object.entries(value).filter(([name]) => name !== 'observacao').map(([name, rule]) => {
-      if (!rule || typeof rule !== 'object') return `${name}: ${rule}`;
-      return `${name}: ${rule.valor != null ? money(Number(rule.valor)) : `${rule.percentual ?? ''}%${rule.limite != null ? `, limite ${money(Number(rule.limite))}` : ''}`}`;
-    }).join(['coparticipacao', 'carencias'].includes(key) ? '\n' : ' · ');
-  }
-  return '';
-}
-function proposalDetailCellWidth(columnSpan = 1) {
-  const planCount = Math.max(quote.plans.filter(item => item.selected).length, 1);
-  return Math.max(36, (1047 * 0.76 / planCount) * Math.max(columnSpan, 1) - 10);
-}
-function coparticipacaoProposalTable(value, columnSpan = 1) {
-  if (value == null || value === '') return '';
-  const table = normalizeCoparticipacaoTable(value);
-  const columns = table.colunas.filter(column => column.label || table.linhas.some(row => String(row.celulas[column.id] || '').trim()));
-  const rows = table.linhas.filter(row => columns.some(column => String(row.celulas[column.id] || '').trim()));
-  if (!columns.length || !rows.length) return '';
-  const procedureIndex = Math.max(0, columns.findIndex(column => column.id === 'procedimento' || /procedimento/i.test(column.label)));
-  const procedureWidth = columns.length > 1 ? 58 : 100;
-  const otherColumnWidth = columns.length > 1 ? (100 - procedureWidth) / (columns.length - 1) : 0;
-  const availableWidth = proposalDetailCellWidth(columnSpan);
-  const widths = columns.map((_, index) => index === procedureIndex ? procedureWidth : otherColumnWidth);
-  const fitFont = (text, width) => Math.min(6, Math.max(2.8, (availableWidth * width / 100 - 5) / (String(text || '—').length * 0.56)));
-  return `<div class="copay-detail-table-wrap"><table class="copay-detail-table copay-procedure-detail-table"><colgroup>${widths.map(width => `<col style="width:${width}%">`).join('')}</colgroup><thead><tr>${columns.map((column, index) => `<th style="font-size:${fitFont(column.label || '—', widths[index]).toFixed(1)}px">${esc(column.label || '—')}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${columns.map((column, index) => {
-    const cell = row.celulas[column.id] || '';
-    return `<td style="font-size:${fitFont(cell, widths[index]).toFixed(1)}px">${esc(cell)}</td>`;
-  }).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-function carenciaProposalTable(value, columnSpan = 1) {
-  if (value == null || value === '') return '';
-  const table = normalizeCarenciaTable(value);
-  const rows = table.linhas.filter(row => row.celulas.prazo.trim() || row.celulas.regra.trim());
-  if (!rows.length) return '';
-  const availableWidth = proposalDetailCellWidth(columnSpan);
-  const fitFont = (text, width) => Math.min(6, Math.max(2.8, (availableWidth * width / 100 - 5) / (String(text || '—').length * 0.56)));
-  return `<div class="copay-detail-table-wrap"><table class="copay-detail-table carencia-detail-table"><colgroup><col class="carencia-procedure-column"><col class="carencia-term-column"></colgroup><thead><tr><th style="font-size:${fitFont('Procedimento', 82).toFixed(1)}px">Procedimento</th><th style="font-size:${fitFont('Prazo', 18).toFixed(1)}px">Prazo</th></tr></thead><tbody>${rows.map(row => {
-    const procedure = row.celulas.regra || '—';
-    return `<tr><td style="font-size:${fitFont(procedure, 82).toFixed(1)}px">${esc(procedure)}</td><td style="font-size:${fitFont(row.celulas.prazo, 18).toFixed(1)}px">${esc(row.celulas.prazo || '—')}</td></tr>`;
-  }).join('')}</tbody></table></div>`;
-}
 function carenciasForProposal(item) {
   const catalogPlanId = item.plan?.catalog_plan_id || item.table?.plano_id || item.plan?.id;
   const catalogPlan = quote.catalog.plans.find(plan => plan.id === catalogPlanId);
@@ -1238,11 +1184,6 @@ function operatorVisualClass(name = '') {
   if (token.includes('unimed')) return 'unimed';
   return 'default';
 }
-function proposalOperatorVisualClass(name = '') {
-  const visualClass = operatorVisualClass(name);
-  return visualClass === 'sulamerica' ? 'default' : visualClass;
-}
-
 function operatorMonogram(name = '') {
   const brand = operatorVisualClass(name);
   return ({ sulamerica: 'S', bradesco: 'B', hapvida: 'H', unimed: 'U', default: String(name).trim().slice(0, 1).toUpperCase() || 'O' })[brand];
@@ -1536,6 +1477,7 @@ function serializeSnapshot() {
     version: 1,
     cliente: { nome: quote.company, cnpj: quote.cnpj, cidade: quote.city, tipo_contratacao: quote.type, vigencia: quote.effectiveDate },
     vidas: quote.lives.map(life => ({ ...life })),
+    ...(quote.consultor?.nome ? { consultor: { ...quote.consultor } } : {}),
     planos: quote.plans.map(item => {
       const table = planFor(item.tableId); const plan = planInfo(table); const operator = operatorForEntry(item, plan);
       return { tableId: item.tableId, selected: Boolean(item.selected), table_snapshot: { ...table }, plan_snapshot: { ...plan }, operator_snapshot: { ...operator }, prices_snapshot: { ...pricesFor(item.tableId) }, ...(item.iof_applied ? { prices_base_snapshot: { ...(item.prices_base_snapshot || {}) }, iof_applied: true, iof_percent: item.iof_percent || 2.38 } : {}) };
@@ -1549,7 +1491,7 @@ function resetQuoteDraft() {
   cancelCnpjLookup();
   releaseManualOcrImage();
   quote.addPlan = null;
-  quote.id = ''; quote.code = ''; quote.version = 0; quote.company = ''; quote.cnpj = ''; quote.companySource = 'unset'; quote.city = ''; quote.citySource = 'unset'; quote.cnpjLookupError = ''; quote.type = 'Empresarial (PJ)'; quote.effectiveDate = ''; quote.lives = []; quote.plans = []; quote.expandedGroups = new Set(); quote.operatorFilter = ''; quote.accommodationFilter = ''; quote.copayFilter = ''; quote.drawer = null; quote.notice = ''; quoteToastKey = ''; clearQuoteToast(); quote.saving = false; quote.loading = false; quote.initialized = true; resetQuoteViewState(true); setupStep(0);
+  quote.id = ''; quote.code = ''; quote.version = 0; quote.company = ''; quote.cnpj = ''; quote.companySource = 'unset'; quote.city = ''; quote.citySource = 'unset'; quote.cnpjLookupError = ''; quote.type = 'Empresarial (PJ)'; quote.effectiveDate = ''; quote.lives = []; quote.consultor = null; quote.plans = []; quote.expandedGroups = new Set(); quote.operatorFilter = ''; quote.accommodationFilter = ''; quote.copayFilter = ''; quote.drawer = null; quote.notice = ''; quoteToastKey = ''; clearQuoteToast(); quote.saving = false; quote.loading = false; quote.initialized = true; resetQuoteViewState(true); setupStep(0);
   quote.savedSignature = draftSignature();
 }
 
@@ -1558,6 +1500,7 @@ function applySavedQuote(record) {
   const snapshot = record.snapshot || {}; const client = snapshot.cliente || {};
   quote.id = record.id; quote.code = record.codigo || ''; quote.version = record.snapshot_version || 1; quote.company = client.nome ?? record.cliente_nome ?? ''; quote.cnpj = normalizeCnpj(client.cnpj ?? record.cliente_cnpj ?? ''); quote.city = client.cidade ?? record.cliente_cidade ?? ''; quote.citySource = quote.city ? 'saved' : 'unset'; quote.companySource = 'saved'; quote.cnpjLookupError = ''; quote.type = (client.tipo_contratacao ?? record.tipo_contratacao) === 'Familiar' ? 'Individual' : (client.tipo_contratacao ?? record.tipo_contratacao ?? 'Empresarial (PJ)'); quote.effectiveDate = client.vigencia ?? record.vigencia ?? '';
   quote.lives = Array.isArray(snapshot.vidas) ? snapshot.vidas.map(life => ({ ...life })) : [];
+  quote.consultor = snapshot.consultor?.nome ? { nome: String(snapshot.consultor.nome), telefone: String(snapshot.consultor.telefone || '') } : null;
   quote.plans = Array.isArray(snapshot.planos) ? snapshot.planos.map(normalizeQuotePlanEntry) : [];
   quote.expandedGroups = new Set(); quote.drawer = null; releaseManualOcrImage(); quote.addPlan = null; quote.initialized = true; resetQuoteViewState(!quote.lives.length); quote.wizard = null; quote.savedSignature = draftSignature();
 }
@@ -1995,172 +1938,84 @@ window.saudeQuoteClear = () => {
 };
 
 function proposalHtml(branding, saved, { autoPrint = true } = {}) {
-  const plans = quote.plans.filter(item => item.selected).map(item => ({ ...item, table: planFor(item.tableId), plan: planInfo(planFor(item.tableId)), operator: operatorForEntry(item) }))
-    .map(item => isCurrentPlan(item.table) ? { ...item, plan: { ...item.plan, nome: item.plan.nome ? `${item.plan.nome} (plano atual)` : 'Plano atual' }, operator: { ...item.operator, nome: item.operator.nome || 'Plano atual' } } : item);
-  const operatorClass = item => proposalOperatorVisualClass(item.operator.nome);
-  const proposalOperatorKey = item => isCurrentPlan(item.table) ? 'plano-atual' : String(item.operator?.id || item.operator?.nome || '').trim().toLocaleLowerCase('pt-BR');
-  const sameProposalOperator = (left, right) => proposalOperatorKey(left) === proposalOperatorKey(right);
-  const plansForOperator = item => plans.filter(candidate => sameProposalOperator(candidate, item));
-  const operatorGroupIsContiguous = item => {
-    const group = plansForOperator(item);
-    const first = plans.indexOf(group[0]);
-    return plans.slice(first, first + group.length).every(candidate => sameProposalOperator(candidate, item));
+  const entries = quote.plans.filter(item => item.selected).map(item => {
+    const table = planFor(item.tableId); const plan = planInfo(table);
+    return { ...item, table, plan, operator: operatorForEntry(item, plan) };
+  }).filter(item => item.table.id);
+  const current = entries.find(item => isCurrentPlan(item.table)) || null;
+  const offered = entries.filter(item => !isCurrentPlan(item.table));
+  const operatorKey = item => String(item.operator?.id || item.operator?.nome || '').trim().toLocaleLowerCase('pt-BR');
+  const operatorModel = operator => ({ nome: operator?.nome || 'Operadora', logoUrl: operator?.logo_url || '', cor: safeBrandColor(operator?.cor_marca) || '#4f6d9a', monograma: operatorMonogram(operator?.nome) });
+  // Coparticipação: sem tabela própria, usa a de outro plano com copart da mesma operadora.
+  const copayValue = item => item.plan?.detalhes?.coparticipacao ?? item.table?.condicoes?.coparticipacao;
+  const copayCells = item => {
+    const own = celulasCoparticipacao(copayValue(item));
+    if (own.length) return own;
+    const sibling = offered.find(candidate => candidate !== item && operatorKey(candidate) === operatorKey(item) && isCopay(candidate.table) && celulasCoparticipacao(copayValue(candidate)).length);
+    return sibling ? celulasCoparticipacao(copayValue(sibling)) : [];
   };
-  const coparticipacaoSourceFor = item => plans.find(candidate => sameProposalOperator(candidate, item)
-    && (candidate.table.coparticipacao === true || candidate.table.coparticipacao === 'true')
-    && coparticipacaoProposalTable(candidate.plan?.detalhes?.coparticipacao ?? candidate.table?.condicoes?.coparticipacao))
-    || plans.find(candidate => sameProposalOperator(candidate, item));
-  const carenciasSourceFor = item => plans.find(candidate => sameProposalOperator(candidate, item)
-    && carenciaProposalTable(carenciasForProposal(candidate)))
-    || plans.find(candidate => sameProposalOperator(candidate, item));
+  const livesWithBand = quote.lives.map(life => ({ life, faixa: lifeBand(life) }));
+  const faixas = agruparFaixas(livesWithBand, BANDS);
+  const planos = offered.map(item => ({
+    chave: item.tableId,
+    grupo: isCopay(item.table) ? 'c' : 's',
+    nome: item.plan.nome || 'Plano',
+    abrangencia: item.plan.abrangencia || '',
+    operadora: operatorModel(item.operator),
+    total: planTotal(item.tableId),
+    precosFaixa: Object.fromEntries(faixas.map(({ faixa }) => [faixa, planPrice(item.tableId, livesWithBand.find(entry => entry.faixa === faixa).life)])),
+    coparticipacao: isCopay(item.table) ? copayCells(item) : []
+  }));
+  const familias = groupIds().map(groupId => ({
+    numero: groupNumber(groupId),
+    totais: Object.fromEntries(offered.map(item => [item.tableId, totalsFor(item.tableId, groupId).total])),
+    vidas: livesInGroup(groupId).map(life => ({
+      nome: String(life.nome || '').trim(),
+      titular: life.tipo === 'titular',
+      faixa: lifeBand(life),
+      precos: Object.fromEntries(offered.map(item => [item.tableId, planPrice(item.tableId, life)]))
+    }))
+  }));
+  // Carência é por operadora: usa o primeiro plano da operadora que tenha a tabela preenchida.
+  const hasCarencias = value => normalizeCarenciaTable(value).linhas.some(row => row.celulas.regra.trim() || row.celulas.prazo.trim());
+  const operatorGroups = [];
+  offered.forEach(item => {
+    const group = operatorGroups.find(entry => entry.key === operatorKey(item));
+    if (group) group.items.push(item); else operatorGroups.push({ key: operatorKey(item), items: [item] });
+  });
+  const operadorasCarencia = operatorGroups.map(({ items }) => {
+    const source = items.find(item => hasCarencias(carenciasForProposal(item))) || items[0];
+    return { ...operatorModel(items[0].operator), carencias: carenciasForProposal(source) };
+  });
+  const titulares = quote.lives.filter(life => life.tipo === 'titular').length;
   const brokerName = branding.nome_fantasia || branding.razao_social || 'Transmares Corretora de Seguros';
-  const logo = branding.logo_url || document.querySelector('.brand-logo-slot img')?.src || '';
-  const address = [branding.endereco_logradouro, branding.endereco_numero, branding.endereco_complemento, branding.endereco_bairro, [branding.endereco_cidade, branding.endereco_uf].filter(Boolean).join(' - '), branding.endereco_cep].filter(Boolean).join(', ');
-  const footerCompanyName = String(branding.razao_social || branding.nome_fantasia || brokerName).toLocaleUpperCase('pt-BR');
-  const footerLineOne = [footerCompanyName, branding.cnpj && `CNPJ ${branding.cnpj}`, branding.telefone && `Telefone ${branding.telefone}`, branding.whatsapp && `WhatsApp ${branding.whatsapp}`].filter(Boolean).join(' · ');
-  const footerLineTwo = [branding.email, branding.site].filter(Boolean).join(' · ');
-  const currentDate = new Date().toLocaleDateString('pt-BR');
-  const selectedLives = quote.lives.filter(life => life.tipo === 'titular').length;
-  const dependents = quote.lives.filter(life => life.tipo === 'dependente').length;
-  const comparisonRows = groupIds().map(groupId => {
-    const members = livesInGroup(groupId);
-    const lifeRows = members.map(life => `<tr class="composition-life-row"><td class="group-cell">Família ${groupNumber(groupId)}</td><td>${esc(lifeDisplayName(life))}</td><td>${lifeBand(life) || '—'}</td>${plans.map(item => { if (isCurrentPlan(item.table)) return `<td class="price-${operatorClass(item)}">—</td>`; const price = planPrice(item.tableId, life); return `<td class="price-${operatorClass(item)} ${price === null ? 'is-incomplete' : ''}">${price === null ? 'Preço indisponível' : money(price)}</td>`; }).join('')}</tr>`).join('');
-    const groupTotals = plans.map(item => { if (isCurrentPlan(item.table)) return `<td class="price-${operatorClass(item)}">—</td>`; const result = totalsFor(item.tableId, groupId); return `<td class="price-${operatorClass(item)} ${result.total === null ? 'is-incomplete' : ''}">${result.total === null ? 'Cotação incompleta' : money(result.total)}</td>`; }).join('');
-    return `${lifeRows}<tr class="group-total"><td colspan="3">Total da Família ${groupNumber(groupId)} · ${members.length} vidas</td>${groupTotals}</tr>`;
-  }).join('');
-  const totalCells = plans.map(item => {
-    const total = planTotal(item.tableId);
-    const missing = quote.lives.filter(life => planPrice(item.tableId, life) === null).map(life => `${lifeDisplayName(life)} (${lifeBand(life) || 'idade inválida'})`);
-    return `<td class="price-${operatorClass(item)} ${total === null ? 'is-incomplete' : ''}">${total === null ? `<strong>Cotação incompleta</strong><small>${esc(missing.join(', '))}</small>` : `<strong>${money(total)}</strong>`}</td>`;
-  }).join('');
-  const compositionDetailsWidth = (4 / (4 + plans.length)) * 60;
-  const compositionPlanColumns = plans.map(() => `<col style="width:${(100 - compositionDetailsWidth) / Math.max(plans.length, 1)}%">`).join('');
-  const comparisonHeaders = plans.map(item => `<th class="brand-${operatorClass(item)}"><span class="proposal-operator-name">${esc(item.operator.nome || 'Operadora')}</span><small class="proposal-plan-name">${esc(item.plan.nome || 'Plano')}</small></th>`).join('');
-  const compositionOperatorHeaders = plans.map(item => {
-    const brand = operatorClass(item);
-    const mark = item.operator.logo_url
-      ? `<img src="${esc(item.operator.logo_url)}" alt="Logomarca ${esc(item.operator.nome || 'operadora')}" class="composition-operator-logo">`
-      : `<span class="operator-mark" style="background:${esc(item.operator.cor_marca || '#174A8B')}">${esc(operatorMonogram(item.operator.nome))}</span>`;
-    return `<th class="composition-operator-header is-${brand}">${mark}</th>`;
-  }).join('');
-  const compositionSummaryRows = [
-    ['Acomodação', item => item.table.acomodacao || 'Não informada'],
-    ['Coparticipação', item => item.table.coparticipacao === true || item.table.coparticipacao === 'true' ? 'Sim' : 'Não'],
-    ['Abrangência', item => item.plan.abrangencia || 'Não informada']
-  ].map(([label, getValue]) => `<tr class="composition-condition-row"><th class="composition-condition-label" colspan="3" scope="row">${esc(label)}</th>${plans.map(item => `<td class="price-${operatorClass(item)}">${esc(isCurrentPlan(item.table) && label !== 'Coparticipação' ? '—' : getValue(item))}</td>`).join('')}</tr>`).join('');
-  const networkRows = [
-    ['Modalidade', item => item.plan.modalidade || 'Não informada'],
-    ['Coberturas e serviços', item => proposalDetail(item, 'coberturas') || 'Não informadas.'],
-    ['Adicionais', item => proposalDetail(item, 'adicionais') || 'Não informados neste plano.'],
-    ['Prestadores e unidades', item => proposalDetail(item, 'rede') || 'A relação nominal não está cadastrada neste plano.'],
-    ['Coparticipação por procedimento', item => proposalDetail(item, 'coparticipacao') || 'Não informados neste plano.'],
-    ['Carências', item => proposalDetail(item, 'carencias') || 'Não informadas neste plano.']
-  ].map(([label, getValue]) => `<tr><th>${esc(label)}</th>${plans.map(item => {
-    if (isCurrentPlan(item.table)) return '<td>—</td>';
-    if (label === 'Coparticipação por procedimento') {
-      if (/hapvida/i.test(item.operator?.nome || '')) {
-        const operatorPlans = plansForOperator(item);
-        const firstOperatorPlan = operatorPlans[0];
-        const contiguous = operatorGroupIsContiguous(item);
-        if (contiguous) {
-          if (item !== firstOperatorPlan) return '';
-          const source = coparticipacaoSourceFor(item);
-          const sourceValue = source.plan?.detalhes?.coparticipacao ?? source.table?.condicoes?.coparticipacao;
-          const tableMarkup = coparticipacaoProposalTable(sourceValue, operatorPlans.length);
-          const colspan = operatorPlans.length > 1 ? ` colspan="${operatorPlans.length}"` : '';
-          return `<td class="copay-procedure-cell"${colspan}>${tableMarkup || '—'}</td>`;
-        }
-        if (coparticipacaoSourceFor(item) !== item) return '<td></td>';
-      }
-      if (item.table.coparticipacao !== true && item.table.coparticipacao !== 'true') return '<td>—</td>';
-      const coparticipacao = item.plan?.detalhes?.coparticipacao ?? item.table?.condicoes?.coparticipacao;
-      const tableMarkup = coparticipacaoProposalTable(coparticipacao);
-      if (tableMarkup) return `<td class="copay-procedure-cell">${tableMarkup}</td>`;
-    }
-    if (label === 'Carências') {
-      const operatorPlans = plansForOperator(item);
-      const firstOperatorPlan = operatorPlans[0];
-      const contiguous = operatorGroupIsContiguous(item);
-      if (contiguous && item !== firstOperatorPlan) return '';
-      const source = carenciasSourceFor(item);
-      if (!contiguous && source !== item) return '<td></td>';
-      const span = contiguous ? operatorPlans.length : 1;
-      const carencias = carenciasForProposal(source);
-      const tableMarkup = carenciaProposalTable(carencias, span);
-      const colspan = span > 1 ? ` colspan="${span}"` : '';
-      if (tableMarkup) return `<td class="copay-procedure-cell"${colspan}>${tableMarkup}</td>`;
-      return `<td${colspan}>Não informadas neste plano.</td>`;
-    }
-    return `<td>${esc(getValue(item))}</td>`;
-  }).join('')}</tr>`).join('');
-  const logoMarkup = logo ? `<img src="${esc(logo)}" alt="Logo ${esc(brokerName)}" onerror="this.style.display='none'">` : `<strong class="brand-fallback">${esc(brokerName)}</strong>`;
-  const header = (title, subtitle) => `<header class="proposal-header"><div class="proposal-brand">${logoMarkup}</div><div class="proposal-heading"><h1>${title}</h1><p>${subtitle}</p></div></header>`;
-  const footer = page => `<footer class="proposal-footer"><div class="footer-lines"><strong>${esc(footerLineOne)}</strong>${footerLineTwo ? `<span>${esc(footerLineTwo)}</span>` : ''}${address ? `<span>${esc(address)}</span>` : ''}</div><span class="page-number">${page}/2</span></footer>`;
-  const currentQuoteMeta = `${saved.codigo ? `Cotação #${esc(saved.codigo)}` : 'Cotação'} · Emitida em ${currentDate}`;
-  const printOnLoad = autoPrint ? `<script>window.addEventListener('load',()=>{const imgs=[...document.images];Promise.all(imgs.map(i=>i.complete?Promise.resolve():new Promise(r=>{i.onload=r;i.onerror=r}))).then(()=>setTimeout(()=>window.print(),300))})</script>` : '';
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proposta de Plano de Saúde${quote.code ? ` - ${esc(quote.code)}` : ''}</title><style>
-    @page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{background:#f1f4f8;color:#0b1b3c;font-family:Arial,Helvetica,sans-serif;margin:0}.proposal-page{background:#fff;margin:18px auto;width:297mm;max-width:calc(100% - 32px);display:flex;flex-direction:column;min-height:210mm;padding:10mm 10mm 22mm;position:relative}.proposal-header{align-items:center;border-bottom:1px solid #dce5ef;display:flex;gap:20px;justify-content:space-between;margin-bottom:10px;padding:0 0 9px}.proposal-brand{align-items:center;display:flex;flex:0 0 220px;min-height:32px}.proposal-brand img{display:block;height:auto;max-height:36px;max-width:min(190px,100%);object-fit:contain;object-position:left center;width:auto}.brand-fallback{color:#294895;font-size:14px}.proposal-heading{text-align:right}.proposal-heading h1{font-size:20px;letter-spacing:-.3px;margin:0}.proposal-heading p{color:#536987;font-size:10px;margin:4px 0 0}.client-strip{background:linear-gradient(110deg,#f4f7fb,#f8fafc);border:1px solid #dce5ef;border-radius:7px;display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr;margin-bottom:10px;padding:7px 12px}.client-item{align-items:center;border-right:1px solid #e0e8f1;display:flex;gap:10px;min-width:0;padding:1px 12px}.client-item:first-child{padding-left:2px}.client-item:last-child{border:0}.client-icon{color:#244875;flex:0 0 21px;font-size:19px;font-weight:bold;text-align:center}.client-item span,.client-item strong{display:block}.client-item span{color:#536987;font-size:9px;margin-bottom:3px}.client-item strong{font-size:11px}.client-item small{color:#536987;display:block;font-size:8px;margin-top:2px}.section-heading{margin:11px 0 7px}.section-heading h2{font-size:16px;letter-spacing:-.2px;margin:0}.section-heading p{color:#536987;font-size:9px;margin:3px 0 0}.plan-grid{display:grid;gap:8px;grid-template-columns:repeat(var(--plan-columns,3),minmax(0,1fr));margin-bottom:11px}.plan-card{border:1px solid #dce5ef;border-radius:7px;min-width:0;overflow:hidden}.plan-card>header{align-items:center;background:#f4f7fb;display:flex;gap:7px;justify-content:center;min-height:36px;padding:6px 9px}.plan-card.is-unimed>header{background:#f0faf4}.plan-card.is-hapvida>header{background:#f1f8ff}.plan-card.is-bradesco>header{background:#fff3f4}.operator-mark{align-items:center;background:#294895;border-radius:50%;color:#fff;display:inline-flex;flex:0 0 22px;font-size:10px;font-weight:bold;height:22px;justify-content:center}.is-unimed .operator-mark{background:#079447}.is-hapvida .operator-mark{background:#268ee8}.is-bradesco .operator-mark{background:#c41426}.plan-card>header strong{font-size:11px}.plan-card>header small{color:#536987;flex:1;font-size:9px;font-weight:700;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}.plan-price{color:#294895;font-size:20px;font-weight:800;line-height:1.1;padding:4px 9px 0;text-align:center}.plan-price small{color:#536987;font-size:9px;font-weight:400;margin-left:3px}.plan-card.is-unimed .plan-price{color:#078a3c}.plan-card.is-hapvida .plan-price{color:#075ed2}.plan-card.is-bradesco .plan-price{color:#d20d1b}.plan-price.is-incomplete{color:#9a6200!important;font-size:12px}.plan-features{border-top:1px solid #e5ebf2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 3px}.plan-features>div{align-items:center;border-right:1px solid #e5ebf2;display:flex;gap:5px;min-width:0;padding:2px 5px}.plan-features>div:last-child{border:0}.feature-symbol{color:#244875;flex:0 0 14px;font-size:14px;text-align:center}.plan-features span:last-child{color:#536987;font-size:8px;line-height:1.2}.plan-features strong{color:#0b1b3c;display:block;font-size:8px;margin-top:2px}.proposal-table{border-collapse:collapse;table-layout:fixed;width:100%}.composition-table th,.composition-table td{line-height:1.1;padding:2px 4px}.composition-table th:nth-child(-n+3),.composition-table td:nth-child(-n+3){font-size:7px;padding:1px 2px}.composition-table .life-type{padding:2px 3px;white-space:normal}.proposal-table th,.proposal-table td{border:1px solid #dce5ef;font-size:8px;overflow-wrap:anywhere;padding:5px 6px;text-align:center;vertical-align:middle}.proposal-table thead th{background:#f0f4f9;color:#0b1b3c;font-size:8px}.proposal-table th:first-child,.proposal-table td:first-child{text-align:left}.proposal-table .brand-unimed{background:#079447;color:#fff}.proposal-table .brand-hapvida{background:#268ee8;color:#fff}.proposal-table .brand-bradesco{background:#c41426;color:#fff}.proposal-table .brand-default{background:#294895;color:#fff}.proposal-table thead small{display:block;font-size:7px;font-weight:500;margin-top:2px}.proposal-table .group-cell{font-weight:700;white-space:nowrap}.life-type{background:#dcecff;border-radius:4px;color:#0759c7;display:inline-block;padding:3px 6px}.life-type.dependente{background:#d9f7e5;color:#087b39}.price-unimed{color:#078a3c}.price-hapvida{color:#075ed2}.price-bradesco{color:#c41426}.proposal-table td.is-incomplete{color:#9a6200!important}.proposal-table .group-total td{background:#fff7e3;font-weight:700}.proposal-table .grand-total td{background:#f0f5fc;font-size:9px;font-weight:700}.proposal-table .grand-total td.price-unimed{background:#eaf7ef;color:#078a3c}.proposal-table .grand-total td.price-hapvida{background:#edf6ff;color:#075ed2}.proposal-table .grand-total td.price-bradesco{background:#fff0f2;color:#c41426}.proposal-table .grand-total small{display:block;font-size:7px;font-weight:400;margin-top:2px}.conditions-table th:first-child{width:21%}.conditions-table td{text-align:left;white-space:pre-line}.network-table th:first-child,.copay-table th:first-child{width:24%}.network-table td{text-align:left}.copay-table td{text-align:left;white-space:pre-line}.copay-table td.copay-procedure-cell,.conditions-table td.copay-procedure-cell{padding:3px;white-space:normal}.copay-detail-table{border-collapse:collapse;table-layout:fixed;width:100%}.copay-detail-table th,.copay-detail-table td{border:1px solid #dce5ef;font-size:7px;line-height:1.15;overflow-wrap:anywhere;padding:2px 3px;text-align:left;vertical-align:top}.copay-detail-table th{background:#f0f4f9;font-weight:700}.supplemental-grid{display:grid;grid-template-columns:1fr;margin-top:auto}.important-list{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);column-gap:16px}.supplemental-card{border:1px solid #dce5ef;border-radius:6px;overflow:hidden}.supplemental-card h2{font-size:12px;margin:0;padding:5px 8px}.interpretation-list{list-style:none;margin:0;padding:0}.interpretation-list li{align-items:flex-start;border-top:1px solid #e5ebf2;display:flex;font-size:8px;gap:6px;line-height:1.2;padding:3px 8px}.interpretation-list b{align-items:center;background:#e8f2ff;border-radius:50%;color:#0759c7;display:flex;flex:0 0 14px;height:14px;justify-content:center}.important-list{list-style:none;margin:0;padding:0}.important-list li{border-top:1px solid #e5ebf2;font-size:8px;line-height:1.2;padding:3px 8px}.important-list li:before{color:#294895;content:'ⓘ';font-weight:bold;margin-right:6px}.info-note{background:#f2f7fc;border-left:3px solid #294895;color:#435977;font-size:8px;line-height:1.4;margin:8px 0;padding:7px 9px}.proposal-footer{align-items:end;border-top:1px solid #bfcfe0;bottom:10mm;color:#435977;display:flex;font-size:7px;justify-content:space-between;left:10mm;margin-top:0;padding-top:6px;position:absolute;right:10mm}.proposal-footer strong,.proposal-footer span{display:block}.proposal-footer .footer-lines{flex:1;min-width:0}.proposal-footer span{margin-top:2px;max-width:900px}.proposal-footer .footer-lines span{max-width:none}.page-number{font-size:9px!important;margin:0!important;white-space:nowrap}.actions{background:#fff;margin:12px auto;width:210mm;max-width:calc(100% - 32px);padding:8px 14mm;text-align:right}.actions button{background:#0864c9;border:0;border-radius:5px;color:white;cursor:pointer;font-size:11px;font-weight:bold;padding:9px 14px}@media print{body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}.proposal-page{break-after:page;margin:0;width:auto;max-width:none;min-height:190mm;padding:0 0 14mm}.proposal-page:last-of-type{break-after:auto}.actions{display:none}.proposal-footer{bottom:0;left:0;right:0}.plan-card,.supplemental-card,.info-note{break-inside:avoid}.section-heading{break-after:avoid}.proposal-table thead{display:table-header-group}.proposal-table tr{break-inside:avoid}}@media screen{.proposal-page{box-shadow:0 3px 16px #1b345014}.actions{position:sticky;bottom:0}.client-strip{grid-template-columns:1.4fr 1.2fr 1fr 1fr}}@media screen and (max-width:760px){.proposal-page{padding:18px}.proposal-header{align-items:flex-start;flex-direction:column;gap:8px}.proposal-heading{text-align:left}.proposal-brand{flex-basis:auto}.client-strip{grid-template-columns:1fr 1fr}.client-item:nth-child(2){border-right:0}.plan-grid{grid-template-columns:1fr}.supplemental-grid{grid-template-columns:1fr}.important-list{grid-auto-flow:row;grid-template-columns:1fr;grid-template-rows:none}}
-  </style></head><body>
-    <section class="proposal-page">
-      ${header('Proposta de Plano de Saúde', currentQuoteMeta)}
-      <section class="client-strip"><div class="client-item"><span class="client-icon">▦</span><div><span>Cliente / Empresa</span><strong>${esc(quote.company || '—')}</strong><small>${quote.cnpj ? `CNPJ ${esc(quote.cnpj)}` : ''}${quote.city ? `${quote.cnpj ? ' · ' : ''}${esc(quote.city)}` : ''}</small></div></div><div class="client-item"><span class="client-icon">♟</span><div><span>Total de vidas</span><strong>${quote.lives.length}</strong><small>${selectedLives} titular${selectedLives === 1 ? '' : 'es'} · ${dependents} dependente${dependents === 1 ? '' : 's'}</small></div></div><div class="client-item"><span class="client-icon">▤</span><div><span>Tipo de contratação</span><strong>${esc(quote.type)}</strong></div></div><div class="client-item"><span class="client-icon">▣</span><div><span>Vigência desejada</span><strong>${dateLabel(quote.effectiveDate)}</strong></div></div></section>
-      <section><div class="section-heading"><h2>Cotação</h2></div><div class="proposal-data-table-wrap"><table class="proposal-table composition-table"><colgroup><col style="width:${compositionDetailsWidth * 0.2}%"><col style="width:${compositionDetailsWidth * 0.45}%"><col style="width:${compositionDetailsWidth * 0.35}%">${compositionPlanColumns}</colgroup><thead><tr><th class="composition-plan-stub" colspan="3" aria-hidden="true"></th>${compositionOperatorHeaders}</tr></thead><tbody>${compositionSummaryRows}<tr class="composition-life-headers"><th>Família</th><th>Nome</th><th>Faixa Etária</th>${plans.map(item => `<th class="brand-${operatorClass(item)} proposal-plan-name-cell">${esc(item.plan.nome || 'Plano')}</th>`).join('')}</tr>${comparisonRows}<tr class="grand-total"><td colspan="2">Total da cotação</td><td>${quote.lives.length} vidas</td>${totalCells}</tr></tbody></table></div></section>
-      <div class="info-note">Valores estimados conforme as faixas etárias e a tabela cadastrada. Os valores podem ser alterados sem aviso prévio, conforme condições de cada operadora. Consulte a página das condições de contratação.</div>
-      <div class="supplemental-grid"><section class="supplemental-card supplemental-observations"><h2>Observações importantes</h2><ul class="important-list"><li>Esta proposta é indicativa e não constitui oferta vinculante de contratação.</li><li>A aceitação está sujeita à análise de elegibilidade e às regras comerciais da operadora.</li><li>Rede credenciada, carências e condições podem variar conforme região e contrato.</li><li>Confirme valores e disponibilidade na data efetiva da contratação.</li></ul></section></div>
-      ${footer(1)}
-    </section>
-    <section class="proposal-page">
-      ${header('Informações complementares', 'Página 2 · Condições dos planos')}
-      <style>
-        .proposal-data-table-wrap { border: 1px solid #dce5ef; border-radius: 10px; box-shadow: 0 3px 12px #0f27420d; overflow: hidden; }
-        .proposal-data-table-wrap .proposal-table { border-collapse: collapse; table-layout: fixed; width: 100%; }
-        .proposal-data-table-wrap .proposal-table th, .proposal-data-table-wrap .proposal-table td { border: 0; border-bottom: 1px solid #e5ebf2; font-size: 9px; line-height: 1.25; padding: 6px 8px; text-align: left; vertical-align: top; }
-        .proposal-data-table-wrap .proposal-table thead th { font-size: 8px; font-weight: 700; letter-spacing: .04em; padding: 7px 8px; text-transform: uppercase; vertical-align: middle; }
-        .composition-table thead .proposal-operator-name { font-weight: 400; }
-        .composition-table thead .proposal-plan-name { font-weight: 700; }
-        .composition-table thead .composition-operator-header { background: #f4f7fb !important; padding: 5px 6px !important; text-align: center; vertical-align: middle; }
-        .composition-table thead .composition-operator-header.is-unimed { background: #f0faf4 !important; }
-        .composition-table thead .composition-operator-header.is-hapvida { background: #f1f8ff !important; }
-        .composition-table thead .composition-operator-header.is-bradesco { background: #fff3f4 !important; }
-        .composition-operator-logo { display: block; height: auto; margin: 0 auto; max-height: 24px; max-width: min(76px, 100%); object-fit: contain; object-position: center; vertical-align: middle; width: auto; }
-        .proposal-data-table-wrap .proposal-table thead th:not([class^="brand-"]) { background: #f3f6fa; color: #52657d; }
-        .proposal-data-table-wrap .proposal-table tbody th { background: #f8fafc; color: #23415f; font-size: 9px; font-weight: 700; }
-        .plan-price { font-size: 16px; }
-        .composition-condition-label { background: #f8fafc; color: #23415f; font-size: 8px !important; font-weight: 500 !important; text-transform: uppercase; }
-        .composition-condition-row td { font-size: 8px !important; font-weight: 500; }
-        .composition-life-headers th, .composition-life-headers td { background: #f0f4f9 !important; color: #52657d; font-size: 8px !important; font-weight: 500 !important; letter-spacing: .04em; padding: 4px 6px !important; text-transform: uppercase; }
-        .composition-life-headers .proposal-plan-name-cell { font-weight: 700 !important; }
-        .composition-life-headers .brand-unimed { background: #079447 !important; color: #fff !important; }
-        .composition-life-headers .brand-hapvida { background: #268ee8 !important; color: #fff !important; }
-        .composition-life-headers .brand-bradesco { background: #c41426 !important; color: #fff !important; }
-        .composition-life-headers .brand-default { background: #294895 !important; color: #fff !important; }
-        .composition-life-headers td { border-bottom: 1px solid #e5ebf2; }
-        .proposal-data-table-wrap .proposal-table td.copay-procedure-cell { padding: 3px; }
-        .copay-procedure-detail-table { table-layout: fixed; width: 100%; }
-        .copay-procedure-detail-table th, .copay-procedure-detail-table td { line-height: 1.05; overflow: visible; padding: 1px 2px; white-space: nowrap; }
-        .carencia-detail-table { table-layout: fixed; width: 100%; }
-        .carencia-detail-table .carencia-procedure-column { width: 82%; }
-        .carencia-detail-table .carencia-term-column { width: 18%; }
-        .carencia-detail-table th, .carencia-detail-table td { font-size: 6px; line-height: 1.05; padding: 1px 2px; white-space: nowrap; }
-        .proposal-data-table-wrap .proposal-table tbody tr:not(.group-total):not(.grand-total):nth-child(even) td { background: #f8fafc; }
-        .proposal-data-table-wrap .proposal-table tbody tr:last-child th, .proposal-data-table-wrap .proposal-table tbody tr:last-child td { border-bottom: 0; }
-        @media screen and (max-width:760px) {
-          .composition-table { min-width: 0; table-layout: fixed; width: 100%; }
-          .composition-table col:nth-child(1), .composition-table col:nth-child(3), .composition-table col:nth-child(n+4) { display: none; }
-          .composition-table col:nth-child(2) { width: 100% !important; }
-          .composition-table thead { display: none; }
-          .composition-table tbody .composition-life-headers th:not(:nth-child(2)), .composition-table tbody .composition-life-headers td, .composition-table tbody .composition-life-row td:not(:nth-child(2)) { display: none; }
-          .composition-table tbody .composition-condition-row, .composition-table tbody .group-total, .composition-table tbody .grand-total { display: none; }
-          .composition-table tbody .composition-life-row td:nth-child(2) { font-size: 10px; overflow-wrap: anywhere; text-align: left; }
-        }
-        @media print { .proposal-data-table-wrap { box-shadow: none; } }
-      </style>
-      <section><div class="section-heading"><h2>Principais condições do plano</h2><p>Características cadastradas para os planos comparados. A rede disponível deve ser confirmada para a região e o contrato.</p></div><div class="proposal-data-table-wrap"><table class="proposal-table network-table"><thead><tr><th>CARACTERÍSTICA</th>${comparisonHeaders}</tr></thead><tbody>${networkRows}</tbody></table></div></section>
-      ${footer(2)}
-    </section>
-    <div class="actions"><button onclick="window.print()">▣ &nbsp; Imprimir / Salvar em PDF</button></div>
-    ${printOnLoad}
-  </body></html>`;
+  return renderPropostaHtml({
+    tituloDocumento: `Proposta de Plano de Saúde${quote.code ? ` - ${quote.code}` : ''}`,
+    codigo: saved?.codigo || quote.code || '',
+    emitidaEm: new Date().toLocaleDateString('pt-BR'),
+    corretora: {
+      nome: brokerName,
+      logoUrl: branding.logo_url || document.querySelector('.brand-logo-slot img')?.src || '',
+      razaoSocial: String(branding.razao_social || brokerName).toLocaleUpperCase('pt-BR'),
+      cnpj: branding.cnpj || '', telefone: branding.telefone || '', whatsapp: branding.whatsapp || '', site: branding.site || branding.email || ''
+    },
+    consultor: quote.consultor?.nome ? quote.consultor : null,
+    cliente: {
+      nome: quote.company || '',
+      nomeExibicao: tituloNome(quote.company || ''),
+      nomeCurto: nomeCurtoCliente(quote.company, quote.type === 'Individual'),
+      cnpj: quote.cnpj ? maskCnpj(quote.cnpj) : '',
+      cidade: quote.city || '',
+      vidas: quote.lives.length, titulares, dependentes: quote.lives.length - titulares,
+      tipo: quote.type || '',
+      vigencia: quote.effectiveDate ? dateLabel(quote.effectiveDate) : ''
+    },
+    planoAtual: current ? { operadora: current.operator.nome || '', plano: current.plan.nome || '', coparticipacao: isCopay(current.table), valor: Number.isFinite(current.table.valor_fatura) ? current.table.valor_fatura : null } : null,
+    totalOperadoras: operatorGroups.length,
+    faixas, planos, familias,
+    carencias: montarLinhaDoTempo(operadorasCarencia),
+    operadorasSemCarencia: operadorasCarencia.filter(operadora => !hasCarencias(operadora.carencias))
+  }, { autoPrint });
 }
 
 export async function carregarPropostaSalvaSimuladorSaude(id) {
@@ -2195,6 +2050,9 @@ window.saudeQuoteProposal = async () => {
   if (!proposalWindow) { quote.notice = 'Permita a abertura de nova janela para preparar o PDF.'; rerender(); return; }
   quote.saving = true; quote.notice = ''; rerender();
   try {
+    // Consultor que gerou a proposta: fica salvo na cotação para a proposta reaberta mostrar o mesmo contato.
+    const usuario = obterContextoAcessoHub()?.usuario;
+    if (usuario?.nome) quote.consultor = { nome: String(usuario.nome), telefone: String(usuario.telefone || '') };
     const saved = await persistCurrentQuote('proposta');
     const brandingResponse = await chamarApi('getSimuladorSaudeBrokerBranding');
     const branding = brandingResponse.ok ? brandingResponse.data || {} : {};

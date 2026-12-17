@@ -149,6 +149,7 @@ function normalizarUsuario(registros, authUser, perfis = [], grupos = []) {
     grupo: grupo.nome || '',
     status: usuarioEncontrado.status || 'ativo',
     trocar_senha_proximo_acesso: usuarioEncontrado.trocar_senha_proximo_acesso === true,
+    telefone: usuarioEncontrado.telefone || '',
     preferencia_modo_visual: usuarioEncontrado.preferencia_modo_visual || usuarioEncontrado.modo_visual || ''
   };
 }
