@@ -176,7 +176,6 @@ const crm2PfState = {
 
 let crm2PfPendingLeaveAction = null;
 let crm2PfPendingConfirmAction = null;
-let crm2PfToastTimer = null;
 let crm2PfSearchTimer = null;
 
 function crm2PfHasUnsavedChangesCrm2() {
@@ -1075,30 +1074,21 @@ function rerenderCrm2Phase2() {
   window.requestAnimationFrame(() => { void hydrateHubPdfThumbnails(target.parentElement || document); });
 }
 
-function setMessageCrm2(message = '') {
+function setMessageCrm2(message = '', type = 'success') {
   crm2PfState.message = message;
+  crm2PfState.messageType = type;
+  if (!message) removeCrm2Toast();
 }
 
 function removeCrm2Toast() {
-  if (crm2PfToastTimer) window.clearTimeout(crm2PfToastTimer);
-  crm2PfToastTimer = null;
-  document.querySelector('.crm2-pf-toast')?.remove();
+  window.hubToast?.dismiss('crm2-pf');
 }
 
 function portalCrm2Toast() {
-  removeCrm2Toast();
-  if (!crm2PfState.message) return;
-  const toast = document.createElement('div');
-  toast.className = 'crm2-pf-toast';
-  toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-live', 'polite');
-  toast.textContent = crm2PfState.message;
-  document.body.appendChild(toast);
-  crm2PfToastTimer = window.setTimeout(() => {
-    if (crm2PfState.message === toast.textContent) crm2PfState.message = '';
-    toast.remove();
-    crm2PfToastTimer = null;
-  }, 4200);
+  const { message, messageType } = crm2PfState;
+  if (!message) return;
+  crm2PfState.message = '';
+  window.hubToast?.show(message, { type: messageType, dedupeKey: 'crm2-pf' });
 }
 
 function resetFormCrm2() {
@@ -1202,7 +1192,7 @@ function savePersonCrm2(event) {
   if (Object.keys(errors).length) {
     crm2PfState.errors = errors;
     crm2PfState.draft = { ...crm2PfState.draft, ...values };
-    setMessageCrm2('Revise os campos destacados.');
+    setMessageCrm2('Revise os campos destacados.', 'error');
     rerenderCrm2Phase2();
     return;
   }
@@ -1224,7 +1214,7 @@ function savePersonCrm2(event) {
     if (attachmentChanges.length) registerTimelineCrm2(person, attachmentChanges.join(' | '), 'Atualização');
     setMessageCrm2(changes.length || attachmentChanges.length
       ? 'Pessoa física atualizada no estado mockado. Nenhum dado foi persistido.'
-      : 'Nenhuma alteração foi identificada.');
+      : 'Nenhuma alteração foi identificada.', changes.length || attachmentChanges.length ? 'success' : 'info');
   } else {
     const id = `pf-mock-${Date.now()}`;
     const person = {
@@ -1903,7 +1893,7 @@ Object.assign(window, {
   },
   crm2PfIncludeCompany() {
     if (!crm2CanCreate()) return;
-    setMessageCrm2('A inclusão de vínculo PJ será disponibilizada na próxima etapa do CRM 2.0.');
+    setMessageCrm2('A inclusão de vínculo PJ será disponibilizada na próxima etapa do CRM 2.0.', 'info');
     rerenderCrm2Phase2();
   },
   crm2PfOpenVinculoForm() {
@@ -1940,7 +1930,7 @@ Object.assign(window, {
   },
   crm2PfIncludeOrder() {
     if (!crm2CanEdit()) return;
-    setMessageCrm2('A inclusão de pedido será disponibilizada na próxima etapa do CRM 2.0.');
+    setMessageCrm2('A inclusão de pedido será disponibilizada na próxima etapa do CRM 2.0.', 'info');
     rerenderCrm2Phase2();
   },
   crm2PfApplyFilters(event) {
@@ -2031,7 +2021,7 @@ Object.assign(window, {
     const person = getPersonCrm2(crm2PfState.detailId);
     const company = person?.empresas?.[index];
     if (!company) return;
-    setMessageCrm2(`A visualização de ${company.nome} será habilitada na Fase 3 — Pessoa Jurídica.`);
+    setMessageCrm2(`A visualização de ${company.nome} será habilitada na Fase 3 — Pessoa Jurídica.`, 'info');
     rerenderCrm2Phase2();
   }
 });

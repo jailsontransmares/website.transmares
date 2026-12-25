@@ -383,6 +383,10 @@ function injetarEstilos() {
         grid-template-columns: minmax(0, 1fr) 32px;
       }
 
+      .company-settings-partner-row label {
+        grid-column: 1;
+      }
+
       .company-settings-partner-remove {
         grid-column: 2;
         grid-row: 1;

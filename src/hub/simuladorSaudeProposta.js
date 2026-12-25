@@ -363,7 +363,7 @@ table.gt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed
 .dense .gt tr.total th{padding-top:3px}
 .dense .foot{margin-top:4px;padding-top:4px}
 /* página 1: cada grupo vira um painel com a cor do grupo */
-.p1 .groups .grp{border-left-width:4px;background:color-mix(in srgb,var(--g) 6%,#fff);border-radius:0 10px 10px 0;padding:8px 14px 6px 12px}
+.p1 .groups .grp{border-left-width:4px;background:color-mix(in srgb,var(--g) 6%,#fff);border-radius:10px;padding:8px 14px 6px 12px}
 .p1 .grp-head h3{background:var(--g);color:#fff;font-weight:700;letter-spacing:.01em}
 .p1 .grp-head h3 i{background:#fff}
 .p1 .grp-head p{color:var(--g-ink)}
@@ -434,7 +434,7 @@ table.ft{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed
 .ft tr.fam>*{background:#edf0f5;padding-top:6px;padding-bottom:6px;font-weight:600;color:var(--ink)}
 .ft tr.fam>td.c{background:color-mix(in srgb,var(--gc) 12%,#fff)}
 .ft tr.fam>td.s{background:color-mix(in srgb,var(--gs) 12%,#fff)}
-.ft tr.fam>:first-child{border-radius:2px 0 0 2px;box-shadow:inset 3px 0 0 #8593a8}
+.ft tr.fam>:first-child{border-radius:7px 0 0 7px;box-shadow:inset 3px 0 0 #8593a8}
 .ft tr.fam>:last-child{border-radius:0 7px 7px 0}
 .ft tr.fam th b{font-size:11px;font-weight:600;margin-right:6px}
 .ft tr.fam th span:not(.nm){font-size:9px;color:var(--muted);font-weight:400}

@@ -16199,7 +16199,7 @@ function renderHubSidebarRoute(item, nivel = 0) {
       type="button"
       ${planejado ? 'disabled' : `onclick="navegarMenuSidebarHub('${escapeAttr(caminho)}')"` }
       title="${escapeAttr(item.label || '')}"
-      ${state.sidebar.collapsed ? `data-tooltip="${escapeAttr(item.label || '')}"` : ''}
+      ${state.sidebar.collapsed ? `aria-label="${escapeAttr(item.label || '')}"` : ''}
       aria-current="${ativo ? 'page' : 'false'}"
     >
       ${nivel === 0 ? `<span class="hub-sidebar-icon" aria-hidden="true"><i data-lucide="${obterIconeMenuHub(item)}"></i></span>` : ''}
@@ -16275,7 +16275,7 @@ function renderHubSidebarGroup(item, nivel = 0) {
         onclick="alternarGrupoSidebarHub('${escapeAttr(item.id)}')"
         aria-expanded="${aberto || floatingAberto ? 'true' : 'false'}"
         title="${escapeAttr(item.label || '')}"
-        ${state.sidebar.collapsed ? `data-tooltip="${escapeAttr(item.label || '')}"` : ''}
+        ${state.sidebar.collapsed ? `aria-label="${escapeAttr(item.label || '')}"` : ''}
       >
         ${nivel === 0 ? `<span class="hub-sidebar-icon" aria-hidden="true"><i data-lucide="${obterIconeMenuHub(item)}"></i></span>` : ''}
         <span class="hub-sidebar-label">${escapeHtml(item.label || '')}</span>
@@ -16472,128 +16472,8 @@ function fecharPainelFlutuanteSidebarHub() {
   renderizarRotaAtual();
 }
 
-let tooltipGlobalElemento = null;
-let tooltipGlobalAlvo = null;
-let tooltipGlobalPonto = null;
 
-function esconderTooltipGlobal() {
-  tooltipGlobalAlvo = null;
-  tooltipGlobalPonto = null;
-  tooltipGlobalElemento?.classList.remove('is-visible');
-}
-
-function posicionarTooltipGlobal() {
-  if (!tooltipGlobalElemento || !tooltipGlobalAlvo?.isConnected) {
-    esconderTooltipGlobal();
-    return;
-  }
-
-  const alvo = tooltipGlobalAlvo;
-  const tooltip = tooltipGlobalElemento;
-  const margem = 10;
-  const limite = 8;
-  const viewportLargura = document.documentElement.clientWidth;
-  const viewportAltura = document.documentElement.clientHeight;
-  const rect = alvo.getBoundingClientRect();
-  const largura = tooltip.offsetWidth;
-  const altura = tooltip.offsetHeight;
-
-  let left;
-  let top;
-  if (alvo.getAttribute('data-tooltip-anchor') === 'pointer' && tooltipGlobalPonto) {
-    left = tooltipGlobalPonto.x + margem;
-    if (left + largura > viewportLargura - limite) left = tooltipGlobalPonto.x - largura - margem;
-    top = tooltipGlobalPonto.y + margem;
-    if (top + altura > viewportAltura - limite) top = tooltipGlobalPonto.y - altura - margem;
-  } else {
-    if (viewportLargura - rect.right >= largura + margem + limite) {
-      left = rect.right + margem;
-    } else if (rect.left >= largura + margem + limite) {
-      left = rect.left - largura - margem;
-    } else {
-      left = Math.max(limite, Math.min(rect.left, viewportLargura - largura - limite));
-    }
-
-    top = rect.top + (rect.height - altura) / 2;
-    if (top < limite) {
-      top = rect.bottom + margem;
-    } else if (top + altura > viewportAltura - limite) {
-      top = rect.top - altura - margem;
-    }
-  }
-
-  left = Math.max(limite, Math.min(left, viewportLargura - largura - limite));
-  top = Math.max(limite, Math.min(top, viewportAltura - altura - limite));
-  tooltip.style.left = `${Math.round(left)}px`;
-  tooltip.style.top = `${Math.round(top)}px`;
-}
-
-function mostrarTooltipGlobal(alvo, event = null) {
-  if (alvo?.closest?.('.hub-sidebar:not(.is-collapsed)')) {
-    esconderTooltipGlobal();
-    return;
-  }
-
-  const texto = alvo?.getAttribute?.('data-tooltip')?.trim();
-  if (!texto) return;
-
-  if (!tooltipGlobalElemento) {
-    tooltipGlobalElemento = document.createElement('div');
-    tooltipGlobalElemento.className = 'hub-global-tooltip';
-    tooltipGlobalElemento.setAttribute('role', 'tooltip');
-    document.body.appendChild(tooltipGlobalElemento);
-  }
-
-  tooltipGlobalAlvo = alvo;
-  tooltipGlobalPonto = alvo.getAttribute('data-tooltip-anchor') === 'pointer' && Number.isFinite(event?.clientX) && Number.isFinite(event?.clientY)
-    ? { x: event.clientX, y: event.clientY }
-    : null;
-  tooltipGlobalElemento.textContent = texto;
-  tooltipGlobalElemento.classList.add('is-visible');
-  posicionarTooltipGlobal();
-}
-
-function obterAlvoTooltipGlobal(event) {
-  return event.target?.closest?.('[data-tooltip]');
-}
-
-function iniciarTooltipVisualGlobal() {
-  document.addEventListener('pointerover', event => {
-    const alvo = obterAlvoTooltipGlobal(event);
-    if (!alvo || (event.relatedTarget && alvo.contains(event.relatedTarget))) return;
-    mostrarTooltipGlobal(alvo, event);
-  });
-
-  document.addEventListener('pointermove', event => {
-    const alvo = obterAlvoTooltipGlobal(event);
-    if (alvo !== tooltipGlobalAlvo || alvo?.getAttribute('data-tooltip-anchor') !== 'pointer') return;
-    tooltipGlobalPonto = { x: event.clientX, y: event.clientY };
-    posicionarTooltipGlobal();
-  });
-
-  document.addEventListener('pointerout', event => {
-    const alvo = obterAlvoTooltipGlobal(event);
-    if (!alvo || (event.relatedTarget && alvo.contains(event.relatedTarget))) return;
-    if (alvo === tooltipGlobalAlvo) esconderTooltipGlobal();
-  });
-
-  document.addEventListener('focusin', event => {
-    const alvo = obterAlvoTooltipGlobal(event);
-    if (alvo) mostrarTooltipGlobal(alvo);
-  });
-
-  document.addEventListener('focusout', event => {
-    if (event.target === tooltipGlobalAlvo) esconderTooltipGlobal();
-  });
-
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') esconderTooltipGlobal();
-  });
-
-  window.addEventListener('resize', posicionarTooltipGlobal);
-  window.addEventListener('scroll', posicionarTooltipGlobal, true);
-}
-
+// O Hub não usa tooltips: o title sai do elemento e, quando era o único nome, vira aria-label.
 function normalizarTooltipsGlobais(root = document) {
   const elementos = [
     ...(root.matches?.('[title]') ? [root] : []),
@@ -16601,11 +16481,15 @@ function normalizarTooltipsGlobais(root = document) {
   ];
 
   elementos.forEach(elemento => {
+    if (elemento.tagName === 'IFRAME') return;
     const texto = elemento.getAttribute('title')?.trim();
-    if (!texto) return;
+    const ehCampo = elemento.matches('input, select, textarea');
+    const semNome = ehCampo ? !elemento.labels?.length : !elemento.textContent.trim();
+    const nomeVeioDoTitle = elemento.hasAttribute('data-nome-do-title');
 
-    if (!elemento.hasAttribute('data-tooltip')) {
-      elemento.setAttribute('data-tooltip', texto);
+    if (texto && !elemento.hasAttribute('aria-labelledby') && (nomeVeioDoTitle || (semNome && !elemento.hasAttribute('aria-label')))) {
+      elemento.setAttribute('aria-label', texto);
+      elemento.setAttribute('data-nome-do-title', '');
     }
 
     elemento.removeAttribute('title');
@@ -16667,7 +16551,6 @@ function iniciarIconesLucideHub() {
 
 function iniciarTooltipsGlobais() {
   normalizarTooltipsGlobais();
-  iniciarTooltipVisualGlobal();
 
   const observer = new MutationObserver(mutations => {
     mutations.forEach(mutation => {

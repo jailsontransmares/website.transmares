@@ -2,6 +2,7 @@ const ACTIVE_TOASTS = new Map();
 const ACTIVE_MESSAGES = new Map();
 const RECENT_MESSAGES = new Map();
 const TOAST_DURATION = 5000;
+const EXIT_DURATION = 180;
 
 function getToastHost() {
   let host = document.getElementById('hub-toast-host');
@@ -17,7 +18,8 @@ function getToastHost() {
 function hideToast(toast, key) {
   if (!toast) return;
   window.clearTimeout(toast._hubToastTimer);
-  toast.remove();
+  toast.classList.add('is-leaving');
+  window.setTimeout(() => toast.remove(), EXIT_DURATION);
   for (const [activeKey, activeToast] of ACTIVE_TOASTS) {
     if (activeToast === toast) ACTIVE_TOASTS.delete(activeKey);
   }

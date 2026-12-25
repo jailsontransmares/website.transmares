@@ -196,32 +196,6 @@
   font-size: 12px;
 }
 
-.crm2-pf-toast {
-  animation: crm2-pf-toast-in 180ms ease-out;
-  background: var(--hub-ds-surface);
-  border: 1px solid var(--hub-ds-border);
-  border-left: 3px solid var(--hub-ds-accent);
-  border-radius: var(--hub-ds-radius-md);
-  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px);
-  box-shadow: var(--hub-ds-shadow-raised);
-  box-sizing: border-box;
-  color: var(--hub-ds-text);
-  font-size: 12px;
-  font-weight: var(--hub-ds-weight-bold);
-  max-width: min(360px, calc(100vw - 32px));
-  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
-  position: fixed;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  z-index: var(--hub-ds-layer-toast);
-}
-
-@keyframes crm2-pf-toast-in {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-
 .crm2-pessoas-table-wrap {
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
@@ -3224,20 +3198,6 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 
   .crm2-pf-attachment-editor {
     grid-template-columns: 1fr;
-  }
-
-  .crm2-pf-toast {
-    animation-name: crm2-pf-toast-in-mobile;
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 148px);
-    left: 16px;
-    max-width: none;
-    right: 16px;
-    transform: none;
-  }
-
-  @keyframes crm2-pf-toast-in-mobile {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 
   .crm2-pf-attachment-editor-actions,

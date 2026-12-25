@@ -252,11 +252,13 @@ body.dark .hub-ds-header img { background: #fff; border-radius: var(--hub-ds-con
   .topbar.tm-bar .hub-breadcrumb { gap:var(--hub-ds-space-2); font-size:12px; }
   .topbar.tm-bar .hub-breadcrumb > a:first-child { font-size:17px; }
   .topbar.tm-bar .tm-actions { gap:0; }
-  .topbar.tm-bar .tm-actions button { width:36px; }
+  .topbar.tm-bar .tm-actions button { width:36px; height:36px; min-height:36px; }
+  .topbar.tm-bar .tm-actions button { position:relative; }
+  .topbar.tm-bar .tm-actions button::before { content:""; position:absolute; inset:-4px 0; }
   .topbar.tm-bar .hub-breadcrumb:has(> :nth-child(4)) > :not(:last-child) { display:none; }
 }
 @media(max-width:390px){
-  .topbar.tm-bar .tm-actions button { width:31px; }
+  .topbar.tm-bar .tm-actions button { width:31px; height:31px; min-height:31px; }
   .topbar.tm-bar .hub-breadcrumb { gap:var(--hub-ds-space-1); }
   .topbar.tm-bar .brand-logo-slot { flex-basis:90px; }
 }

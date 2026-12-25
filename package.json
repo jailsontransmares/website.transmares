@@ -9,12 +9,11 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "build:site": "vite build",
+    "build": "vite build --config vite.hub.config.js",
     "build:hub": "vite build --config vite.hub.config.js",
     "test:consultoria": "node --test src/hub/consultoria360Rules.test.js",
     "test:proposta": "node --test src/hub/simuladorSaudeProposta.test.js",
-    "preview": "vite preview"
+    "preview": "vite preview --config vite.hub.config.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.50.0",

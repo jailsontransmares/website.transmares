@@ -414,7 +414,7 @@ function aplicarEstilosMenuUsuario() {
       max-height: none;
       overflow: visible;
       overscroll-behavior: contain;
-      border-radius: 0 0 18px 18px;
+      border-radius: 18px;
       border: 1px solid rgba(15, 23, 42, 0.12);
       background: rgba(255, 255, 255, 0.98);
       box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);

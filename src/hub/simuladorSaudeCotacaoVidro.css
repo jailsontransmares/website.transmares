@@ -94,7 +94,7 @@
 /* Cartões de plano (compactos) */
 .saude-qv-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--hub-ds-space-3); padding-top: var(--hub-ds-space-3); }
 .saude-qv-plan { --qv-brand: var(--qv-default); position: relative; display: flex; flex-direction: column; gap: var(--hub-ds-space-1); padding: var(--hub-ds-space-3) var(--hub-ds-space-3) var(--hub-ds-space-2); border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-radius-sm); background: var(--hub-ds-control); min-width: 0; }
-.saude-qv-plan::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; border-radius: var(--hub-ds-radius-sm) var(--hub-ds-radius-sm) 0 0; background: var(--qv-brand); }
+.saude-qv-plan::before { content: ''; position: absolute; inset: 0 0 auto 0; height: var(--hub-ds-radius-sm); border-radius: calc(var(--hub-ds-radius-sm) - 1px) calc(var(--hub-ds-radius-sm) - 1px) 0 0; background: linear-gradient(var(--qv-brand) 4px, transparent 0); pointer-events: none; }
 .saude-qv-plan.is-unimed { --qv-brand: var(--qv-unimed); }
 .saude-qv-plan.is-hapvida { --qv-brand: var(--qv-hapvida); }
 .saude-qv-plan.is-bradesco { --qv-brand: var(--qv-bradesco); }
@@ -364,3 +364,7 @@
 .saude-ap .saude-ap-picker:is(:hover, :focus-visible) { background: var(--hub-ds-selected); }
 .saude-ap .saude-ap-picker svg { width: 18px; height: 18px; }
 .saude-ap .saude-ap-hint { flex-basis: 100%; margin: calc(-1 * var(--hub-ds-space-1)) 0 0; color: var(--hub-ds-muted); font-size: var(--hub-ds-text-caption); }
+
+@media (max-width: 600px) {
+  .saude-qv-menu-list { left: 0; right: auto; }
+}
