@@ -187,12 +187,6 @@
   display: flex;
 }
 
-.crm2-unified-timeline-composer-actions .crm2-pf-text-format-toolbar .icon-btn {
-  flex: 1 1 30px;
-  min-width: 22px;
-  width: 30px;
-}
-
 .crm2-unified-timeline-composer-actions > button {
   flex: 0 0 auto;
   justify-self: end;
@@ -212,14 +206,6 @@
     gap: 0;
   }
 
-  .crm2-unified-timeline-composer-actions .crm2-pf-text-format-toolbar .icon-btn {
-    height: 24px;
-    min-height: 24px;
-    min-width: 20px;
-    padding: var(--hub-ds-space-1);
-    width: 24px;
-  }
-
   .crm2-unified-timeline-composer-actions > button {
     font-size: 12px;
     min-height: 30px;
@@ -233,13 +219,6 @@
 }
 
 @media (max-width: 360px) {
-  .crm2-unified-timeline-composer-actions .crm2-pf-text-format-toolbar .icon-btn {
-    height: 22px;
-    min-height: 22px;
-    min-width: 18px;
-    padding: var(--hub-ds-space-0);
-    width: 20px;
-  }
 
   .crm2-unified-timeline-composer-actions > button {
     font-size: var(--hub-ds-text-caption);

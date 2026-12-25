@@ -62,7 +62,7 @@
 /* Barra de ferramentas do comparativo */
 .saude-qv-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hub-ds-space-2); }
 .saude-qv-head-actions { justify-content: flex-end; flex-wrap: nowrap; margin-left: auto; min-width: 0; }
-.saude-qv .saude-qv-head-actions > .save-btn { flex: none; height: 34px; min-height: 34px; }
+.saude-qv .saude-qv-head-actions > .save-btn { flex: none; }
 .saude-qv .saude-qv-toolbar select { min-height: 32px; max-width: 180px; padding: 0 var(--hub-ds-space-5) 0 var(--hub-ds-space-3); border: 1px solid var(--hub-ds-control-border); border-radius: var(--hub-ds-radius-sm); background: var(--hub-ds-control); color: var(--hub-ds-text); font: inherit; font-size: var(--hub-ds-text-label); }
 /* O shell do select customizado não herda border-color nem tem seta: definidos aqui */
 .saude-qv-toolbar .hub-native-select-shell { border-color: var(--hub-ds-control-border); background-color: var(--hub-ds-control); transition: var(--hub-ds-transition); }
@@ -127,7 +127,7 @@
 .saude-qv-plan > footer label { display: inline-flex; align-items: center; gap: var(--hub-ds-space-2); font-size: var(--hub-ds-text-caption); font-weight: var(--hub-ds-weight-semibold); color: var(--hub-ds-text); cursor: pointer; }
 .saude-qv-plan > footer input { width: 15px; height: 15px; margin: 0; accent-color: var(--hub-ds-accent); }
 .saude-qv-plan-actions { display: inline-flex; gap: 0; }
-.saude-qv-plan-actions .icon-btn { width: 28px; height: 28px; min-height: 28px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: var(--hub-ds-muted); border-radius: var(--hub-ds-radius-sm); }
+.saude-qv-plan-actions .icon-btn { display: grid; place-items: center; }
 .saude-qv-plan-actions .icon-btn:hover { background: var(--hub-ds-subtle); color: var(--hub-ds-text); }
 .saude-qv-plan-actions .icon-btn.danger:hover { color: var(--hub-ds-danger-text); }
 .saude-qv-plan-actions svg { width: 15px; height: 15px; }
@@ -189,7 +189,6 @@
 .saude-qv-dirty-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: var(--hub-ds-space-3); max-width: calc(100% - 32px); box-sizing: border-box; padding: var(--hub-ds-space-2) var(--hub-ds-space-3) var(--hub-ds-space-2) var(--hub-ds-space-4); border-radius: var(--hub-ds-radius-md); background: #12253c; color: #fff; box-shadow: var(--hub-ds-shadow-floating); }
 .saude-qv-dirty-bar[hidden] { display: none; }
 .saude-qv-dirty-bar > span { font-size: 14px; font-weight: var(--hub-ds-weight-semibold); }
-.saude-vidro .saude-qv-dirty-bar .secondary-btn { background: transparent; border-color: #ffffff55; color: #fff; }
 
 @media (max-width: 900px) {
   .saude-qv-layout { grid-template-columns: minmax(0, 1fr); }

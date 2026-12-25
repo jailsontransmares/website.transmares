@@ -356,12 +356,12 @@ body.dark .hub-ds-header img { background: #fff; border-radius: var(--hub-ds-con
 .hub-ds .hub-ds-button--danger:hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
 .hub-ds .hub-ds-button--ghost { background: transparent; border-color: transparent; color: var(--hub-ds-accent); }
 .hub-ds .hub-ds-button--ghost:hover:not(:disabled) { background: var(--hub-ds-selected); color: var(--hub-ds-on-selected); }
-.hub-ds .hub-ds-button--sm { min-height: var(--hub-ds-control-height-sm); padding: var(--hub-ds-space-1) var(--hub-ds-space-3); font-size: var(--hub-ds-text-label); }
+.hub-ds .hub-ds-button--sm { min-height: var(--hub-ds-button-height); padding: var(--hub-ds-space-1) var(--hub-ds-space-3); font-size: var(--hub-ds-text-label); }
 .hub-ds .hub-ds-button[aria-busy="true"] { cursor: progress; }
 .hub-ds .hub-ds-button:active:not(:disabled) { transform: translateY(1px); }
 /* Botão só com ícone: quadrado, sempre com aria-label. */
-.hub-ds .hub-ds-button.hub-ds-icon-button { min-width: var(--hub-ds-control-height); padding: 0; }
-.hub-ds .hub-ds-button--sm.hub-ds-icon-button { min-width: var(--hub-ds-control-height-sm); }
+.hub-ds .hub-ds-button.hub-ds-icon-button { min-width: var(--hub-ds-button-height); padding: 0; }
+.hub-ds .hub-ds-button--sm.hub-ds-icon-button { min-width: var(--hub-ds-button-height); }
 .hub-ds .hub-ds-button[aria-busy="true"]::before {
   content: ""; width: 1em; height: 1em; flex: none;
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
@@ -550,3 +550,48 @@ table.hub-data-table thead th button.hub-sort-button:focus-visible { outline: 2p
 html body :is(input.config-input, textarea.config-input, select.config-input, .hub-native-select-trigger.config-input, .hub-native-select-shell.config-input, .cartas-dialog input:not([type="checkbox"], [type="color"]), .cartas-dialog select, .cartas-dialog textarea, .cartas-dialog .cartas-editor, .password-manager-input-shell):not(:focus, :focus-within, [aria-invalid="true"], .is-invalid) { border-color: var(--hub-ds-control-border); }
 html body :is(label.crm2-cadastro-directory-search-control, label.crm2-opp-search-control, label.password-manager-search, label.rhv-search):not(:focus-within) { border-color: var(--hub-ds-control-border); }
 label.crm2-cadastro-directory-search-control:focus-within, label.password-manager-search:focus-within { outline: 2px solid var(--hub-ds-focus); outline-offset: 1px; }
+
+/* Botões do HUB: definição única (HIG › Buttons). O papel muda o estilo, nunca o tamanho. */
+/* Especificidade zero: regras que escondem ou reorganizam o botão continuam valendo. */
+:where(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-small-btn, .icon-btn) { display: inline-flex; align-items: center; justify-content: center; gap: var(--hub-ds-space-2); }
+html body :is(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-small-btn) {
+  min-height: var(--hub-ds-button-height);
+  padding: 0 var(--hub-ds-space-4);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-control-radius);
+  background: var(--hub-ds-control);
+  color: var(--hub-ds-text);
+  font-family: inherit;
+  font-size: var(--hub-ds-button-font);
+  font-weight: var(--hub-ds-weight-bold);
+  line-height: 1.2;
+  cursor: pointer;
+}
+html body :is(.save-btn, .primary-btn, .add-small-btn, .hub-ds-button--primary) { border-color: var(--hub-ds-accent); background: var(--hub-ds-accent); color: var(--hub-ds-on-accent); }
+html body :is(.hub-ds-button, .secondary-btn):is(.danger, .danger-text, .hub-ds-button--danger) { background: var(--hub-ds-danger-bg); color: var(--hub-ds-danger-text); }
+html body .hub-ds-button.hub-ds-button--ghost { border-color: transparent; background: transparent; color: var(--hub-ds-accent); }
+html body :is(.icon-btn:where(:not(.hub-ds-button)), .hub-quick-actions-trigger, .hub-ds-icon-button) {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--hub-ds-button-height);
+  min-width: var(--hub-ds-button-height);
+  height: var(--hub-ds-button-height);
+  min-height: var(--hub-ds-button-height);
+  padding: 0;
+  border-radius: var(--hub-ds-control-radius);
+}
+html body .icon-btn:where(:not(.hub-quick-actions-trigger, .hub-ds-button)) { border: 1px solid var(--hub-ds-control-border); background: var(--hub-ds-control); color: var(--hub-ds-text); }
+html body :is(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-small-btn, .icon-btn):hover:not(:disabled) { filter: brightness(.96); }
+html body.dark :is(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-small-btn, .icon-btn):hover:not(:disabled) { filter: brightness(1.15); }
+html body :is(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-small-btn, .icon-btn):active:not(:disabled) { transform: translateY(1px); filter: brightness(.9); }
+html body :is(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-small-btn, .icon-btn):focus-visible { outline: 2px solid var(--hub-ds-focus); outline-offset: 2px; }
+html body :is(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-small-btn, .icon-btn):disabled { opacity: .62; cursor: not-allowed; }
+:root { --hub-ds-button-height: var(--hub-ds-control-height-sm); --hub-ds-button-font: var(--hub-ds-text-label); }
+/* Toque: alvo de 44 px. */
+@media (max-width: 700px), (pointer: coarse) {
+  :root { --hub-ds-button-height: var(--hub-ds-control-height); --hub-ds-button-font: var(--hub-ds-text-body); }
+}
+/* Gatilhos só com ícone que não usam .icon-btn. */
+html body .ar-recibos-search-button { box-sizing: border-box; width: var(--hub-ds-button-height); min-width: var(--hub-ds-button-height); height: var(--hub-ds-button-height); min-height: var(--hub-ds-button-height); padding: 0; border-radius: var(--hub-ds-control-radius); }
+/* .icon-btn com texto (Filtros, Ações) é um botão comum. */
+html body .icon-btn.hub-ds-button:not(.hub-ds-icon-button) { width: auto; height: var(--hub-ds-button-height); min-height: var(--hub-ds-button-height); padding: 0 var(--hub-ds-space-4); }

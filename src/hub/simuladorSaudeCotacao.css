@@ -46,7 +46,6 @@
 .saude-plan-select { align-items: center; display: inline-flex; justify-content: center; margin: 0; }
 .saude-plan-select input { accent-color: var(--hub-ds-accent); cursor: pointer; height: 16px; margin: 0; width: 16px; }
 .saude-plan-actions { display: flex; flex-wrap: wrap; gap: var(--hub-ds-space-1); justify-content: flex-start; margin-top: var(--hub-ds-space-1); padding-left: var(--hub-ds-space-2); }
-.saude-plan-actions .secondary-btn { font-size: var(--hub-ds-text-caption); min-height: 26px; padding: var(--hub-ds-space-1) var(--hub-ds-space-2); }
 .saude-total-row th, .saude-total-row td { background: color-mix(in srgb, var(--hub-ds-accent) 7%, var(--hub-ds-control)); }
 .saude-total-row th { text-align: left; }
 .saude-total-row td strong, .saude-total-row td small { display: block; }
@@ -73,7 +72,7 @@
 /* Ajustes locais do Simulador - Saúde para aproximar as telas da referência. */
 .simulador-saude-page .icon-btn svg { flex: 0 0 16px; height: 16px; width: 16px; }
 .saude-quote-page .save-btn,
-.saude-quote-page .secondary-btn { align-items: center; display: inline-flex; font-size: 13px; gap: var(--hub-ds-space-2); justify-content: center; line-height: 1.2; min-height: 34px; padding: var(--hub-ds-space-2) var(--hub-ds-space-3); white-space: nowrap; }
+.saude-quote-page .secondary-btn { align-items: center; display: inline-flex; gap: var(--hub-ds-space-2); justify-content: center; line-height: 1.2; white-space: nowrap; }
 .saude-quote-page .secondary-btn:disabled { cursor: not-allowed; opacity: 0.55; }
 .saude-quote-page .save-btn svg,
 .saude-quote-page .secondary-btn svg { height: 16px; width: 16px; }

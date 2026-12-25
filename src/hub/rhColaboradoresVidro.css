@@ -118,7 +118,7 @@
   flex:0 0 auto;width:auto;max-width:none;border:0;box-shadow:none;padding:0;background:transparent
 }
 .rhv .rhv-edit-actions :is(.rh-collaborator-cancel-button,.save-btn) {
-  margin:0;padding:0 var(--hub-ds-space-4);width:auto;min-height:36px;height:36px;font-size:var(--hub-ds-text-label);border-radius:var(--hub-ds-radius-sm)
+  margin:0;width:auto
 }
 .rhv:has(.rh-modal-backdrop) .rhv-edit-actions {visibility:hidden}
 @media(max-width:960px){

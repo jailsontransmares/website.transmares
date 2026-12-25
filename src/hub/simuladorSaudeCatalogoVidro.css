@@ -48,55 +48,26 @@
 
 /* Botões: principal, padrão e ícone. */
 .simsaude-vidro .save-btn {
-  min-height: var(--hub-ds-control-height-sm);
-  border: 1px solid var(--hub-ds-accent);
-  border-radius: var(--hub-ds-radius-sm);
-  background: var(--hub-ds-accent);
-  color: var(--hub-ds-on-accent);
   font-family: var(--hub-ds-font);
-  font-size: var(--hub-ds-text-label);
-  font-weight: 650;
-  box-shadow: none;
   transition: var(--hub-ds-transition);
 }
 .simsaude-vidro .save-btn:hover:not(:disabled) { background: var(--hub-ds-accent-hover); border-color: var(--hub-ds-accent-hover); box-shadow: none; transform: none; }
 .simsaude-vidro .secondary-btn {
-  min-height: var(--hub-ds-control-height-sm);
-  border: 1px solid var(--hub-ds-control-border);
-  border-radius: var(--hub-ds-radius-sm);
-  background: var(--hub-ds-control);
-  color: var(--hub-ds-text);
   font-family: var(--hub-ds-font);
-  font-size: var(--hub-ds-text-label);
-  font-weight: var(--hub-ds-weight-semibold);
-  box-shadow: none;
   transition: var(--hub-ds-transition);
 }
 .simsaude-vidro .secondary-btn:hover:not(:disabled) { background: var(--hub-ds-subtle); box-shadow: none; transform: none; }
 .simsaude-vidro .secondary-btn.simsaude-delete-link { color: var(--hub-ds-danger-text); }
 .simsaude-vidro .icon-btn {
-  border: 1px solid var(--hub-ds-control-border);
-  border-radius: var(--hub-ds-radius-sm);
-  background: var(--hub-ds-control);
-  color: var(--hub-ds-text);
-  box-shadow: none;
   transition: var(--hub-ds-transition);
 }
 .simsaude-vidro .icon-btn:hover:not(:disabled) { background: var(--hub-ds-subtle); box-shadow: none; transform: none; }
 .simsaude-vidro .icon-btn.danger { color: var(--hub-ds-danger-text); }
-.simsaude-vidro :is(.hub-record-back-button, .simsaude-toolbar-search .icon-btn, .simsaude-filter-close) {
-  flex: 0 0 var(--hub-ds-control-height-sm);
-  width: var(--hub-ds-control-height-sm);
-  height: var(--hub-ds-control-height-sm);
-  min-height: var(--hub-ds-control-height-sm);
-  padding: 0;
-}
 .simsaude-vidro .simsaude-icon-only-btn {
   position: relative;
   flex: 0 0 var(--hub-ds-control-height-sm);
   justify-content: center;
   width: var(--hub-ds-control-height-sm);
-  min-height: var(--hub-ds-control-height-sm);
   padding: 0;
 }
 .simsaude-vidro .simsaude-icon-only-btn .simsaude-filter-count {

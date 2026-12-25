@@ -68,7 +68,9 @@ Use os tokens abaixo em vez de valores soltos. Os nomes anteriores (`--hub-ds-co
 | Camadas | `--hub-ds-layer-modal` 1300, `-dropdown` 2200, `-tooltip` 3000, `-menu` 9999 e `-toast` 2147483001. Empilhamento local, dentro de um componente, usa números pequenos. |
 | Nomes de classe | Botão novo usa `.hub-ds-button`. Em classe nova, manter o prefixo que o módulo já usa e terminar em `-button`, não em `-btn`. |
 
-Os botões têm as variações `--primary`, `--danger`, `--ghost` e o tamanho `--sm` (36 px). Use `aria-busy="true"` para exibir o indicador de carregamento.
+Os botões são definidos uma única vez no fim de `design-system.css`, para `.hub-ds-button`, `.save-btn`, `.secondary-btn`, `.add-small-btn` e `.icon-btn`: 36 px no computador e 44 px no toque ou até 700 px, raio 10 e uma fonte. O papel (principal, secundário, destrutivo, discreto) muda o estilo, nunca o tamanho (HIG, Buttons). Não redefina tamanho, raio ou fonte no CSS do módulo.
+
+Os botões têm as variações `--primary`, `--danger`, `--ghost` e o modificador `--sm` (fonte menor, mesma altura). Use `aria-busy="true"` para exibir o indicador de carregamento.
 
 Botões só com ícone somam `.hub-ds-icon-button` e precisam de `aria-label`. Campos com `disabled` ficam esmaecidos automaticamente.
 

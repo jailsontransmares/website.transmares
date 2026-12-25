@@ -8,7 +8,7 @@
 }
 .profiles .hub-ds-panel { padding: 0; }
 .profiles .hub-ds-title { font-size: clamp(30px, 3vw, 38px); overflow-wrap: anywhere; }
-.profiles .hub-ds-button { font-size: var(--hub-ds-text-control); white-space: nowrap; }
+.profiles .hub-ds-button { white-space: nowrap; }
 .profiles svg { width: 17px; height: 17px; flex: none; }
 .profile-heading, .profile-title, .profile-identity, .profile-tools, .profile-actions, .profile-tabs,
 .profile-module header, .profile-save, .profile-save > span {
@@ -68,7 +68,6 @@
 .profile-identity strong { font-size: var(--hub-ds-text-body); }
 .profile-identity small { display: block; color: var(--hub-ds-muted); margin-top: var(--hub-ds-space-0); font-size: var(--hub-ds-text-label); }
 .profile-count { color: var(--hub-ds-muted); font-variant-numeric: tabular-nums; }
-.profiles .profile-row button { min-height: 38px; font-size: var(--hub-ds-text-label); }
 .profiles .profile-permissions-link { color: var(--hub-ds-on-selected); background: var(--hub-ds-selected); border-color: transparent; }
 .profiles .profile-permissions-link:hover:not(:disabled) { background: var(--hub-ds-accent); color: var(--hub-ds-on-accent); }
 .profile-columns { background: var(--hub-ds-subtle); color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); font-weight: 650; padding-block: var(--hub-ds-space-3); }
@@ -154,12 +153,16 @@
 .profile-results { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: auto; }
 .profile-permissions .profile-search { margin-right: 0; }
 .profile-group-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--hub-ds-space-1); }
-.profiles .profile-group-actions .hub-ds-button { min-height: 34px; padding-inline: var(--hub-ds-space-3); gap: var(--hub-ds-space-2); }
+.profiles .profile-group-actions .hub-ds-button { gap: var(--hub-ds-space-2); }
 .profiles .profile-group-actions svg { width: 15px; height: 15px; }
-.profile-toggle:focus-visible, .profile-group-actions .hub-ds-button:focus-visible, .profile-expand:focus-visible {
+.profile-toggle:focus-visible, .profile-expand:focus-visible {
   outline: 2px solid var(--hub-ds-focus);
   outline-offset: 2px;
   border-radius: var(--hub-ds-radius-xs);
+}
+.profile-group-actions .hub-ds-button:focus-visible {
+  outline: 2px solid var(--hub-ds-focus);
+  outline-offset: 2px;
 }
 .permission-label { display: none; }
 .profile-state {
@@ -179,7 +182,7 @@
 .profile-permissions[aria-busy="true"] .profile-modules { opacity: .7; }
 .profile-matrix tbody tr:focus-within { background: var(--hub-ds-selected); }
 .profile-expand[data-expandir="true"] svg:nth-child(2), .profile-expand[data-expandir="false"] svg:first-child { display: none; }
-.profile-menu summary.hub-ds-button { padding: 0; width: 42px; list-style: none; }
+.profile-menu summary.hub-ds-button { width: 42px; list-style: none; }
 .profile-menu summary::-webkit-details-marker { display: none; }
 .hub-row-actions-popover.profile-batch-menu[data-hub-action-menu-portal] { background: var(--hub-ds-control); }
 .profile-module header { background: var(--hub-ds-subtle); padding-inline: var(--profile-pad); }
@@ -205,7 +208,7 @@
 .profile-toggle strong { overflow-wrap: anywhere; }
 .profile-toggle small { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); font-variant-numeric: tabular-nums; }
 .profile-toggle strong { font-size: var(--hub-ds-text-body); }
-.profiles .profile-module summary.hub-ds-button { border: none; color: var(--hub-ds-muted); background: transparent; min-height: 38px; }
+.profiles .profile-module summary.hub-ds-button { border: none; color: var(--hub-ds-muted); background: transparent; }
 .profiles .profile-module :is(summary.hub-ds-button, .profile-toggle):hover { color: var(--hub-ds-accent); }
 .profile-matrix { width: 100%; table-layout: fixed; border-spacing: 0; font-size: var(--hub-ds-text-control); }
 .profile-matrix thead { position: sticky; top: var(--profile-toolbar); z-index: 2; }
@@ -260,7 +263,6 @@
   .profile-heading > button span, .profile-columns { display: none; }
   .profiles .profile-heading > button { width: 44px; padding: 0; }
   .profile-heading > button svg { width: 21px; height: 21px; }
-  .profiles .hub-ds-button { font-size: var(--hub-ds-text-label); padding-inline: var(--hub-ds-space-2); }
   .profile-tools { flex-wrap: wrap; gap: var(--hub-ds-space-3); padding-block: var(--hub-ds-space-3); }
   .profile-search { max-width: none; flex: 1 0 100%; }
   .profile-filters { width: 100%; }
@@ -281,11 +283,12 @@
   .profile-form .hub-ds-button--danger { margin-right: 0; flex-basis: 100%; order: 3; }
   .profile-results { display: none; }
   .profile-group-actions { justify-content: flex-start; width: 100%; padding-left: var(--hub-ds-space-5); }
-  .profiles .profile-group-actions .hub-ds-button { flex: 1 1 auto; padding-inline: var(--hub-ds-space-2); }
+  .profiles .profile-group-actions .hub-ds-button { flex: 1 1 auto; }
   .profile-permissions .profile-search { flex: 1; }
   .profile-permissions .profile-tools { flex-wrap: nowrap; gap: var(--hub-ds-space-2); padding-inline: var(--hub-ds-space-3); }
   .profile-expand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .profiles .profile-expand, .profile-menu summary.hub-ds-button { width: 40px; padding: 0; }
+  .profiles .profile-expand { width: 40px; padding: 0; }
+  .profile-menu summary.hub-ds-button { width: 40px; }
   .profile-toggle { grid-template-columns: auto 1fr; gap: 1px var(--hub-ds-space-2); }
   .profile-toggle svg { grid-row: 1 / 3; }
   .profile-toggle small { font-size: var(--hub-ds-text-caption); }

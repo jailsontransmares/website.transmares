@@ -157,9 +157,7 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
 .hub-vidro-admin .admin-partners-main-actions :is(.crm2-parceiros-action-menu, .crm2-parceiros-filter-menu) { flex: 0 0 auto; }
 .hub-vidro-admin .admin-partners-main-actions summary.hub-ds-button {
   width: auto;
-  padding-inline: var(--hub-ds-space-3);
   border-color: var(--hub-ds-control-border);
-  border-radius: var(--hub-ds-control-radius);
   background: var(--hub-ds-control);
   color: var(--hub-ds-text);
 }
@@ -256,12 +254,6 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
 .hub-vidro-admin .partner-form-screen label > span { color: var(--hub-ds-text); }
 .hub-vidro-admin .partner-form-screen .partner-modal-fixed-field { border-color: var(--hub-ds-border); padding-inline: 0; }
 .hub-vidro-admin .partner-form-screen .config-input[aria-invalid="true"] { border-color: var(--hub-ds-danger-text); }
-.hub-vidro-admin .partner-form-screen .save-btn {
-  min-height: var(--hub-ds-control-height);
-  border-radius: var(--hub-ds-control-radius);
-  background: var(--hub-ds-accent);
-  color: var(--hub-ds-on-accent);
-}
 .hub-vidro-operacional :is(.hub-ds-nav button, .tm-actions button, .hub-user-menu-trigger, .partner-modal-tab, .ar-mvp-input, .admin-user-name-link):focus-visible {
   outline: 3px solid var(--hub-ds-focus);
 }

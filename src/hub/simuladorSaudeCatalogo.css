@@ -27,7 +27,6 @@
 .simsaude-plan-list-actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--hub-ds-space-3); justify-content: flex-end; }
 .simsaude-bulk-actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--hub-ds-space-2); justify-content: flex-end; }
 .simsaude-bulk-actions > span { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-caption); }
-.simsaude-bulk-actions .secondary-btn { min-height: 30px; padding: 0 var(--hub-ds-space-2); }
 .simsaude-select-row { accent-color: var(--hub-ds-accent); cursor: pointer; height: 15px; width: 15px; }
 .simsaude-select-row:disabled { cursor: not-allowed; }
 .simsaude-row:hover { background: color-mix(in srgb, var(--hub-ds-accent) 3%, var(--hub-ds-control)); }

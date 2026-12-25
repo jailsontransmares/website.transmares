@@ -248,10 +248,6 @@
   width: 100%;
 }
 
-.crm2-pedido-cnpj-control .icon-btn {
-  flex: 0 0 auto;
-}
-
 .crm2-pedido-inline-edit-page .crm2-pedido-tab-content {
   margin-top: var(--hub-ds-space-4);
 }

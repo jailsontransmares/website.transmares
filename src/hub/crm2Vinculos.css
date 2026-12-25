@@ -400,15 +400,6 @@
   width: 66px;
 }
 
-.crm2-vinculos-page:not(.hub-form-screen) .crm2-pf-detail-actions > .secondary-btn,
-.crm2-vinculos-page:not(.hub-form-screen) .crm2-pf-detail-actions > .save-btn {
-  border-radius: 13px;
-  font-size: 14px;
-  height: 46px;
-  min-height: 46px;
-  padding: 0 var(--hub-ds-space-4);
-}
-
 .crm2-vinculos-page:not(.hub-form-screen) .crm2-pf-detail-actions > .save-btn {
   min-width: 0;
 }

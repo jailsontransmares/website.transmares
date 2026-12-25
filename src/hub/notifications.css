@@ -52,7 +52,6 @@
 .hub-notification-state strong { color: var(--hub-ds-text); }
 .hub-notification-state.is-error { color: var(--hub-ds-danger-text); }
 .hub-notifications-popover-footer { flex: 0 0 auto; flex-wrap: wrap; padding: var(--hub-ds-space-3) var(--hub-ds-space-4) var(--hub-ds-space-4); border-top: 1px solid var(--hub-ds-border); }
-.hub-notifications-popover-footer .secondary-btn { min-height: 38px; padding: var(--hub-ds-space-2) var(--hub-ds-space-3); font-size: .75rem; }
 .text-btn { border: 0; background: none; color: var(--hub-ds-accent); font-weight: var(--hub-ds-weight-bold); cursor: pointer; }
 .hub-browser-notifications-toggle { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid #86efac; border-radius: 10px; background: var(--hub-ds-subtle); color: var(--hub-ds-success-text); }
 .hub-notifications-page { display: grid; gap: var(--hub-ds-space-4); }
