@@ -403,6 +403,10 @@ function createControl(select) {
   select.style.pointerEvents = 'none';
   select.style.zIndex = '-1';
   select.style.clipPath = 'inset(50%)';
+  // O select escondido não pode alargar a página.
+  select.style.width = '1px';
+  // Sem transição: na troca de tema as cores são copiadas na hora.
+  select.style.transition = 'none';
   control.trigger.addEventListener('click', () => {
     if (activeControl === control) closeControl(control);
     else openControl(control);

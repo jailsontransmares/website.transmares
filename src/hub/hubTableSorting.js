@@ -24,9 +24,12 @@ function prepararTabelasGlobais(raiz = document) {
     if (!cabecalhoPodeOrdenar(cabecalho)) return;
 
     cabecalho.dataset.hubSortable = 'true';
-    cabecalho.tabIndex = 0;
     cabecalho.setAttribute('aria-sort', 'none');
-    cabecalho.setAttribute('aria-label', `Ordenar por ${cabecalho.textContent.trim()}`);
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'hub-sort-button';
+    botao.append(...cabecalho.childNodes);
+    cabecalho.prepend(botao);
   });
 }
 
@@ -98,14 +101,6 @@ function ordenarTabela(cabecalho) {
 document.addEventListener('click', (evento) => {
   const cabecalho = evento.target.closest?.('table.hub-data-table thead th[data-hub-sortable="true"]');
   if (cabecalho) ordenarTabela(cabecalho);
-});
-
-document.addEventListener('keydown', (evento) => {
-  if (!['Enter', ' '].includes(evento.key)) return;
-  const cabecalho = evento.target.closest?.('table.hub-data-table thead th[data-hub-sortable="true"]');
-  if (!cabecalho) return;
-  evento.preventDefault();
-  ordenarTabela(cabecalho);
 });
 
 function iniciarOrdenacaoTabelasGlobais() {

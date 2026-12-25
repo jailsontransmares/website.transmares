@@ -63,7 +63,13 @@ Use os tokens abaixo em vez de valores soltos. Os nomes anteriores (`--hub-ds-co
 | Vidro | `--hub-ds-glass-subtle` e `--hub-ds-glass-strong`. Com a preferência de reduzir transparência, cards e cápsulas usam fundo sólido. |
 | Movimento | `--hub-ds-duration-fast` 120 ms, `-base` 200 ms, `-slow` 320 ms, `--hub-ds-ease` e o atalho `--hub-ds-transition`. Com a preferência de reduzir movimento, as transições são desligadas. |
 | Status | Sucesso, atenção, erro, informação (`--hub-ds-info-*`) e neutro. Todo `.hub-ds-status` exibe um ponto antes do texto. |
+| Espaçamento | `--hub-ds-space-0` 2, `-1` 4, `-2` 8, `-3` 12, `-4` 16, `-20` 20, `-5` 24 e `-6` 32. Use em `padding`, `margin` e `gap`. Valores de 1 px e reservas de layout acima de 34 px podem ficar em px. A escala é uma escolha nossa: a HIG da Apple não define uma. |
+| Peso | `--hub-ds-weight-regular` 400, `-medium` 500, `-semibold` 600, `-bold` 700 e `-heavy` 800. |
+| Camadas | `--hub-ds-layer-modal` 1300, `-dropdown` 2200, `-tooltip` 3000, `-menu` 9999 e `-toast` 2147483001. Empilhamento local, dentro de um componente, usa números pequenos. |
+| Nomes de classe | Botão novo usa `.hub-ds-button`. Em classe nova, manter o prefixo que o módulo já usa e terminar em `-button`, não em `-btn`. |
 
 Os botões têm as variações `--primary`, `--danger`, `--ghost` e o tamanho `--sm` (36 px). Use `aria-busy="true"` para exibir o indicador de carregamento.
+
+Botões só com ícone somam `.hub-ds-icon-button` e precisam de `aria-label`. Campos com `disabled` ficam esmaecidos automaticamente.
 
 Use a cor principal configurada pela empresa (`--cor-principal`) apenas onde o módulo já depende dela, como no RH. Nos demais casos, use `--hub-ds-accent`.

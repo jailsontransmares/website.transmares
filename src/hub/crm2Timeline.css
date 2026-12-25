@@ -1,23 +1,23 @@
 .crm2-unified-timeline-list {
   display: grid;
-  gap: 16px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
   max-width: 100%;
 }
 
 .crm2-unified-timeline-item {
   display: grid;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: 12px minmax(0, 1fr);
   min-width: 0;
   max-width: 100%;
 }
 
 .crm2-unified-timeline-marker {
-  background: #466fc1;
+  background: var(--hub-ds-accent);
   border-radius: 50%;
   height: 10px;
-  margin-top: 7px;
+  margin-top: var(--hub-ds-space-2);
   width: 10px;
 }
 
@@ -31,18 +31,18 @@
 }
 
 .crm2-unified-timeline-content {
-  border-bottom: 1px solid var(--border-color, #dfe4ec);
+  border-bottom: 1px solid var(--hub-ds-border);
   display: grid;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
   max-width: 100%;
-  padding-bottom: 14px;
+  padding-bottom: var(--hub-ds-space-3);
 }
 
 .crm2-unified-timeline-content header {
   align-items: center;
   display: flex;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   justify-content: space-between;
 }
 
@@ -50,7 +50,7 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
   max-width: 100%;
 }
@@ -58,7 +58,7 @@
 .crm2-unified-timeline-content header time,
 .crm2-unified-timeline-content p,
 .crm2-unified-timeline-content > small {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
   font-size: 12px;
 }
 
@@ -70,38 +70,38 @@
   align-items: baseline;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 4px;
+  gap: 0 var(--hub-ds-space-1);
   line-height: 1.4;
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 .crm2-unified-timeline-system-line > span {
-  color: var(--muted-text, #6b7280);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-unified-timeline-system-line > strong {
-  color: var(--texto, #25314a);
+  color: var(--hub-ds-text);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--hub-ds-weight-regular);
 }
 
 .crm2-unified-timeline-comment-meta {
-  color: var(--muted-text, #6b7280) !important;
-  font-size: 10px !important;
+  color: var(--hub-ds-muted) !important;
+  font-size: var(--hub-ds-text-caption) !important;
   line-height: 1.4;
 }
 
 .crm2-unified-timeline-comment-text {
-  color: var(--texto, #25314a);
+  color: var(--hub-ds-text);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--hub-ds-weight-regular);
   line-height: 1.45;
 }
 
 .crm2-unified-timeline-description {
-  color: var(--texto, #25314a) !important;
+  color: var(--hub-ds-text) !important;
   font-size: 12px !important;
   line-height: 1.45;
 }
@@ -115,31 +115,31 @@
 }
 
 .crm2-unified-timeline-inline-change {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
   display: inline;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--hub-ds-weight-regular);
   line-height: 1.4;
 }
 
 .crm2-unified-timeline-change-field {
-  color: var(--texto, #25314a);
-  font-weight: 600;
+  color: var(--hub-ds-text);
+  font-weight: var(--hub-ds-weight-semibold);
 }
 
 .crm2-unified-timeline-inline-change s {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
 }
 
 .crm2-unified-timeline-inline-change strong {
-  color: var(--texto, #25314a);
-  font-weight: 400;
+  color: var(--hub-ds-text);
+  font-weight: var(--hub-ds-weight-regular);
 }
 
 .crm2-timeline-related-link {
   background: transparent;
   border: 0;
-  color: var(--link-color, #2856a6);
+  color: var(--hub-ds-accent);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -155,23 +155,23 @@
 }
 
 .crm2-unified-timeline-composer {
-  border-top: 1px solid var(--border-color, #dfe4ec);
+  border-top: 1px solid var(--hub-ds-border);
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
   margin-top: 0;
-  padding-top: 12px;
+  padding-top: var(--hub-ds-space-3);
 }
 
 .crm2-unified-timeline-composer label {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-unified-timeline-composer-actions {
   align-items: center;
   display: flex;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   justify-content: flex-start;
   min-width: 0;
 }
@@ -205,7 +205,7 @@
   }
 
   .crm2-unified-timeline-composer-actions {
-    gap: 4px;
+    gap: var(--hub-ds-space-1);
   }
 
   .crm2-unified-timeline-composer-actions .crm2-pf-text-format-toolbar {
@@ -216,14 +216,14 @@
     height: 24px;
     min-height: 24px;
     min-width: 20px;
-    padding: 3px;
+    padding: var(--hub-ds-space-1);
     width: 24px;
   }
 
   .crm2-unified-timeline-composer-actions > button {
     font-size: 12px;
     min-height: 30px;
-    padding: 6px 8px;
+    padding: var(--hub-ds-space-2) var(--hub-ds-space-2);
   }
 
   .crm2-unified-timeline-content header {
@@ -237,12 +237,12 @@
     height: 22px;
     min-height: 22px;
     min-width: 18px;
-    padding: 2px;
+    padding: var(--hub-ds-space-0);
     width: 20px;
   }
 
   .crm2-unified-timeline-composer-actions > button {
-    font-size: 11px;
-    padding: 5px 6px;
+    font-size: var(--hub-ds-text-caption);
+    padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
   }
 }

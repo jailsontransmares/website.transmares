@@ -159,9 +159,9 @@ export function criarCobrancaController({ renderShell, pode, renderUnavailable, 
               const destaqueAtraso = dias > 15
                 ? 'background:#dc2626;color:#fff'
                 : dias > 7
-                  ? 'background:color-mix(in srgb, #ef4444 14%, var(--card));color:#b91c1c'
+                  ? 'background:color-mix(in srgb, #ef4444 14%, var(--hub-ds-control));color:#b91c1c'
                   : dias > 0
-                    ? 'background:color-mix(in srgb, #f59e0b 16%, var(--card));color:#b45309'
+                    ? 'background:color-mix(in srgb, #f59e0b 16%, var(--hub-ds-control));color:#b45309'
                     : '';
               const selecionado = state.selecionadoId === titulo.id;
               return `<tr ${selecionado ? 'aria-selected="true"' : ''}>
@@ -202,18 +202,18 @@ export function criarCobrancaController({ renderShell, pode, renderUnavailable, 
         </div>
         <form id="cobranca-edicao" data-cobranca-edicao style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px">
           <input form="cobranca-edicao" class="config-input" name="cliente_nome" aria-label="Nome do cliente" value="${escapeAttr(nomeCliente(titulo))}" style="grid-column:1 / -1;font-size:20px;font-weight:700">
-          <label style="display:grid;gap:3px;font-size:11px;line-height:1.2">Vencimento<input class="config-input" type="date" name="data_vencimento" value="${escapeAttr(String(titulo.data_vencimento || '').slice(0,10))}"></label>
-          <label style="display:grid;gap:3px;font-size:11px;line-height:1.2">Produto<select class="config-input" name="produto">${PRODUTOS_COBRANCA.map(p=>`<option ${p===titulo.produto?'selected':''}>${p}</option>`).join('')}</select></label>
-          <label style="display:grid;gap:3px;font-size:11px;line-height:1.2">Responsável<select class="config-input" name="responsavel_id">${state.usuariosAtivos.map(u=>`<option value="${escapeAttr(u.id)}" ${u.id===titulo.responsavel_id?'selected':''}>${escapeHtml(u.nome)}</option>`).join('')}</select></label>
-          <label style="display:grid;gap:3px;font-size:11px;line-height:1.2">Último contato<input class="config-input" value="${escapeAttr(ultimoContato ? `${formatarDataHora(ultimoContato.created_at)} · ${ultimoContato.anotacao}` : 'Nenhum contato registrado')}" disabled></label>
-          <label style="display:grid;gap:3px;font-size:11px;line-height:1.2">Próxima ação<input class="config-input" type="date" name="proxima_acao_em" value="${escapeAttr(proximaAcao?.proxima_acao_em || '')}"></label>
-          <label style="display:grid;gap:3px;font-size:11px;line-height:1.2">Status<select class="config-input" name="status">${statusOptions.map(([value, label]) => `<option value="${value}" ${titulo.status===value?'selected':''}>${label}</option>`).join('')}</select></label>
+          <label style="display:grid;gap:3px;font-size:var(--hub-ds-text-caption);line-height:1.2">Vencimento<input class="config-input" type="date" name="data_vencimento" value="${escapeAttr(String(titulo.data_vencimento || '').slice(0,10))}"></label>
+          <label style="display:grid;gap:3px;font-size:var(--hub-ds-text-caption);line-height:1.2">Produto<select class="config-input" name="produto">${PRODUTOS_COBRANCA.map(p=>`<option ${p===titulo.produto?'selected':''}>${p}</option>`).join('')}</select></label>
+          <label style="display:grid;gap:3px;font-size:var(--hub-ds-text-caption);line-height:1.2">Responsável<select class="config-input" name="responsavel_id">${state.usuariosAtivos.map(u=>`<option value="${escapeAttr(u.id)}" ${u.id===titulo.responsavel_id?'selected':''}>${escapeHtml(u.nome)}</option>`).join('')}</select></label>
+          <label style="display:grid;gap:3px;font-size:var(--hub-ds-text-caption);line-height:1.2">Último contato<input class="config-input" value="${escapeAttr(ultimoContato ? `${formatarDataHora(ultimoContato.created_at)} · ${ultimoContato.anotacao}` : 'Nenhum contato registrado')}" disabled></label>
+          <label style="display:grid;gap:3px;font-size:var(--hub-ds-text-caption);line-height:1.2">Próxima ação<input class="config-input" type="date" name="proxima_acao_em" value="${escapeAttr(proximaAcao?.proxima_acao_em || '')}"></label>
+          <label style="display:grid;gap:3px;font-size:var(--hub-ds-text-caption);line-height:1.2">Status<select class="config-input" name="status">${statusOptions.map(([value, label]) => `<option value="${value}" ${titulo.status===value?'selected':''}>${label}</option>`).join('')}</select></label>
         </form>
         <details style="margin-top:16px">
           <summary>Histórico de interações (${eventos.length})</summary>
           <textarea class="config-input" rows="8" readonly aria-label="Histórico de cobranças" style="margin-top:10px;line-height:1.7">${escapeHtml(historico || 'Nenhuma interação registrada.')}</textarea>
         </details>
-        ${state.modalTipo && state.modalTipo !== 'nova' ? `<form data-cobranca-form><h4>${escapeHtml(TIPOS_ACAO[state.modalTipo])}</h4>${state.modalTipo==='contato'?'<label>Resultado<select class="config-input" name="resultado"><option value="aguardando_retorno">Aguardando retorno</option><option value="em_negociacao">Em negociação</option><option value="promessa_pagamento">Promessa de pagamento</option></select></label>':''}${state.modalTipo==='agendamento'?'<label>Data de retorno<input class="config-input" name="proxima_acao_em" type="date" required></label>':''}<label>Anotação<textarea class="config-input" name="anotacao" required></textarea></label><button class="save-btn" type="submit">Salvar</button><button class="secondary-btn" type="button" data-cobranca-action="cancelar-modal">Cancelar</button></form>`:''}
+        ${state.modalTipo && state.modalTipo !== 'nova' ? `<form data-cobranca-form><h4>${escapeHtml(TIPOS_ACAO[state.modalTipo])}</h4>${state.modalTipo==='contato'?'<label>Resultado<select class="config-input" name="resultado"><option value="aguardando_retorno">Aguardando retorno</option><option value="em_negociacao">Em negociação</option><option value="promessa_pagamento">Promessa de pagamento</option></select></label>':''}${state.modalTipo==='agendamento'?'<label>Data de retorno<input class="config-input" name="proxima_acao_em" type="date" required></label>':''}<label>Anotação<textarea class="config-input" name="anotacao" required></textarea></label><button class="save-btn" type="submit">Salvar</button><button class="secondary-btn" type="button" data-cobranca-action="cancelar-modal" data-modal-close>Cancelar</button></form>`:''}
         <div class="action-toolbar" style="margin-top:16px">
           ${Object.entries(TIPOS_ACAO).map(([tipo, nome]) => `<button class="secondary-btn" type="button" data-cobranca-action="acao" data-tipo="${tipo}" ${titulo.status === 'liquidada' || titulo.status === 'cancelada' ? 'disabled' : ''}>${escapeHtml(nome)}</button>`).join('')}
         </div>
@@ -233,7 +233,7 @@ export function criarCobrancaController({ renderShell, pode, renderUnavailable, 
             <label><span>Descrição</span><input class="config-input" name="descricao" required maxlength="250"></label>
             <label><span>Vencimento</span><input class="config-input" name="data_vencimento" type="date" required></label>
             <label><span>Responsável</span><select class="config-input" name="responsavel_id" required><option value="">Selecione</option>${state.usuariosAtivos.map(item => `<option value="${escapeAttr(item.id)}">${escapeHtml(item.nome)}</option>`).join('')}</select></label>
-            <footer class="small-modal-actions"><button class="secondary-btn" type="button" data-cobranca-action="cancelar-modal">Cancelar</button><button class="save-btn" type="submit">Salvar cobrança</button></footer>
+            <footer class="small-modal-actions"><button class="secondary-btn" type="button" data-cobranca-action="cancelar-modal" data-modal-close>Cancelar</button><button class="save-btn" type="submit">Salvar cobrança</button></footer>
           </form>
         </section>
       </div>`;

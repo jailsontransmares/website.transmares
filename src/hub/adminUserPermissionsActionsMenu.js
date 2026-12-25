@@ -53,17 +53,17 @@ function injectActionsMenuStyle() {
       padding: 0 !important;
       border-radius: 4px;
       justify-content: center;
-      background: var(--color-primary, #294895) !important;
+      background: var(--hub-ds-accent) !important;
       color: #ffffff !important;
-      border-color: var(--color-primary, #294895) !important;
-      box-shadow: 0 4px 10px color-mix(in srgb, var(--color-primary, #294895) 24%, transparent) !important;
+      border-color: var(--hub-ds-accent) !important;
+      box-shadow: 0 4px 10px color-mix(in srgb, var(--hub-ds-accent) 24%, transparent) !important;
       font-size: 0;
     }
 
     .admin-user-permissions-v2-actions-trigger:hover,
     .admin-user-permissions-v2 .admin-user-permissions-v2-actions-trigger.filter-btn:hover {
-      background: color-mix(in srgb, var(--color-primary, #294895) 88%, #000000) !important;
-      border-color: color-mix(in srgb, var(--color-primary, #294895) 88%, #000000) !important;
+      background: color-mix(in srgb, var(--hub-ds-accent) 88%, #000000) !important;
+      border-color: color-mix(in srgb, var(--hub-ds-accent) 88%, #000000) !important;
     }
 
     .admin-user-permissions-v2-actions-trigger::after {
@@ -93,9 +93,9 @@ function injectActionsMenuStyle() {
 
     body.dark .admin-user-permissions-v2-actions-trigger,
     body.dark .admin-user-permissions-v2 .admin-user-permissions-v2-actions-trigger.filter-btn {
-      background: var(--color-primary, #294895) !important;
+      background: var(--hub-ds-accent) !important;
       color: #ffffff !important;
-      border-color: var(--color-primary, #294895) !important;
+      border-color: var(--hub-ds-accent) !important;
     }
 
     body.dark .admin-user-permissions-v2-actions-panel {

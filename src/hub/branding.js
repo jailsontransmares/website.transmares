@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient.js';
+import { atualizarTituloPagina } from './hubPageStructure.js';
 
 const BRANDING_CACHE_KEY = 'hub_transmares_branding';
 let brandingAtual = null;
@@ -53,7 +54,7 @@ function aplicarBrandingNoDom() {
   const logoUrl = normalizarUrlLogo(branding.logo_url) || obterLogoPadrao();
 
   if (branding.nome_sistema) {
-    document.title = branding.nome_sistema;
+    atualizarTituloPagina(branding.nome_sistema);
   }
 
   document.querySelectorAll('.login-logo img, .brand-logo-slot img').forEach(img => {

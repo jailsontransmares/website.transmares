@@ -13,6 +13,7 @@ import './hubNativeSelects.js';
 import './hubToast.js';
 import './crm2Phase2.css';
 import './hubTableSorting.js';
+import { atualizarTituloPagina } from './hubPageStructure.js';
 import './crm2PessoaFisica.js';
 import './crm2PessoaJuridica.js';
 import './crm2PessoaJuridica.css';
@@ -65,228 +66,7 @@ import {
   renderHubNotificationBell,
   renderizarPaginaNotificacoesHub
 } from './notificationsUi.js';
-import {
-  Archive,
-  ArrowRight,
-  AtSign,
-  Bold,
-  Bell,
-  Calendar,
-  ChevronLeft,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Check,
-  CheckCircle2,
-  CircleX,
-  ClipboardList,
-  Circle,
-  CircleHelp,
-  CircleAlert,
-  Clock3,
-  Contact,
-  createIcons,
-  Building2,
-  BadgeCheck,
-  BellRing,
-  BriefcaseBusiness,
-  CalendarCheck,
-  CalendarRange,
-  ChartNoAxesColumnIncreasing,
-  ChartPie,
-  CircleDollarSign,
-  Calculator,
-  CreditCard,
-  Database,
-  Download,
-  DownloadCloud,
-  Compass,
-  Copy,
-  ExternalLink,
-  Eraser,
-  Eye,
-  EyeOff,
-  File,
-  FilePlus2,
-  FileText,
-  Filter,
-  FileSignature,
-  Folder,
-  House,
-  HeartPulse,
-  HandCoins,
-  History,
-  IdCard,
-  Info,
-  Italic,
-  KeyRound,
-  LockKeyhole,
-  Landmark,
-  Link2,
-  LayoutDashboard,
-  LayoutGrid,
-  List,
-  ListChecks,
-  ListOrdered,
-  MessageCircle,
-  MessagesSquare,
-  Menu,
-  Maximize2,
-  Minimize2,
-  Moon,
-  MoreHorizontal,
-  MoreVertical,
-  Paperclip,
-  Pin,
-  Plus,
-  Pencil,
-  Network,
-  Package,
-  Receipt,
-  ReceiptText,
-  Repeat,
-  Scale,
-  ScrollText,
-  ShoppingBag,
-  SlidersHorizontal,
-  Crosshair,
-  GripVertical,
-  Split,
-  Tags,
-  Target,
-  TestTubeDiagonal,
-  UserRound,
-  Wallet,
-  RemoveFormatting,
-  Search,
-  Save,
-  ScanText,
-  ShieldCheck,
-  Settings,
-  Settings2,
-  Sun,
-  Trash2,
-  RotateCcw,
-  RefreshCw,
-  Strikethrough,
-  UploadCloud,
-  Underline,
-  Unlink,
-  UsersRound,
-  Workflow,
-  X
-} from 'lucide';
-
-const HUB_LUCIDE_ICONS = {
-  Archive,
-  ArrowRight,
-  AtSign,
-  Bold,
-  Bell,
-  Calendar,
-  ChevronLeft,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Check,
-  CheckCircle2,
-  ClipboardList,
-  Contact,
-  Circle,
-  CircleAlert,
-  CircleHelp,
-  CircleX,
-  Clock3,
-  Building2,
-  BadgeCheck,
-  BellRing,
-  BriefcaseBusiness,
-  CalendarCheck,
-  CalendarRange,
-  ChartNoAxesColumnIncreasing,
-  ChartPie,
-  CircleDollarSign,
-  Calculator,
-  CreditCard,
-  Database,
-  Download,
-  DownloadCloud,
-  Compass,
-  Copy,
-  Eye,
-  EyeOff,
-  File,
-  FilePlus2,
-  FileText,
-  FileSignature,
-  Filter,
-  Folder,
-  House,
-  HeartPulse,
-  HandCoins,
-  History,
-  IdCard,
-  Info,
-  Italic,
-  KeyRound,
-  LockKeyhole,
-  Landmark,
-  Link2,
-  LayoutDashboard,
-  LayoutGrid,
-  List,
-  ListChecks,
-  ListOrdered,
-  MessageCircle,
-  MessagesSquare,
-  Menu,
-  Maximize2,
-  Minimize2,
-  Moon,
-  MoreHorizontal,
-  MoreVertical,
-  Paperclip,
-  Pin,
-  Plus,
-  Pencil,
-  Network,
-  Package,
-  Receipt,
-  ReceiptText,
-  Repeat,
-  Scale,
-  ScrollText,
-  ShoppingBag,
-  SlidersHorizontal,
-  Crosshair,
-  GripVertical,
-  Split,
-  Tags,
-  Target,
-  TestTubeDiagonal,
-  UserRound,
-  Wallet,
-  RemoveFormatting,
-  Search,
-  Save,
-  ScanText,
-  ShieldCheck,
-  Settings,
-  Settings2,
-  Sun,
-  Trash2,
-  Unlink,
-  RotateCcw,
-  RefreshCw,
-  Strikethrough,
-  UploadCloud,
-  Underline,
-  UsersRound,
-  Workflow,
-  X,
-  ExternalLink,
-  Eraser
-};
+import { createIcons } from './icones/index.js';
 
 const CRM_STATUS_OPTIONS = ['em prospecção', 'cliente ativo', 'finalizado', 'lead perdido'];
 const SIDEBAR_PINNED_STORAGE_KEY = 'hub-sidebar-pinned';
@@ -1131,11 +911,8 @@ function renderErro(mensagem) {
 function aplicarConfigVisual() {
   if (!state.config) return;
 
-  document.documentElement.style.setProperty('--cor-principal', state.config.cor_principal || '#294895');
-  document.documentElement.style.setProperty('--cor-secundaria', state.config.cor_secundaria || '#1F3676');
-  document.documentElement.style.setProperty('--cor-destaque', state.config.cor_destaque || '#16A34A');
 
-  document.title = state.config.nome_sistema || 'PAINEL TRANSMARES';
+  atualizarTituloPagina(state.config.nome_sistema || 'PAINEL TRANSMARES');
 }
 
 function definirTemaInicial() {
@@ -1315,6 +1092,7 @@ function renderHomeVidro() {
     <a class="hub-ds-entry-card" href="${escapeAttr(montarCaminhoHub(item.chave))}" data-modulo="${escapeAttr(item.chave)}">${escapeHtml(item.titulo)}</a>
   `).join('');
 
+  const muralRecolhido = sessionStorage.getItem('tm-mural-recolhido') === '1';
   const app = document.getElementById('app');
   app.innerHTML = `
     <div class="tm-home tm-hub-home hub-ds hub-vidro-operacional hub-vidro-layout">
@@ -1329,10 +1107,15 @@ function renderHomeVidro() {
           <div class="tm-grid hub-ds-entry-grid" id="modulos">${links}</div>
           ${links ? '' : '<p class="tm-vazio" role="status">Nenhum módulo na sua Home.</p>'}
         </div>
-        <aside class="tm-mural" aria-labelledby="tm-mural-titulo">
-          <h2 id="tm-mural-titulo">Mural</h2>
-          <section><h3>Avisos internos</h3>${renderAvisos()}</section>
-          <section><h3>Aniversariantes</h3>${renderAniversariantes()}</section>
+        <aside class="tm-mural${muralRecolhido ? ' is-recolhido' : ''}" aria-labelledby="tm-mural-titulo">
+          <div class="tm-mural-topo">
+            <h2 id="tm-mural-titulo">Mural</h2>
+            <button type="button" class="tm-mural-alternar" data-mural-alternar aria-controls="tm-mural-corpo" aria-expanded="${!muralRecolhido}">${muralRecolhido ? 'Mostrar' : 'Ocultar'}</button>
+          </div>
+          <div id="tm-mural-corpo">
+            <section><h3>Avisos internos</h3>${renderAvisos()}</section>
+            <section><h3>Aniversariantes</h3>${renderAniversariantes()}</section>
+          </div>
         </aside>
       </main>
       ${renderModalConfigurarModulosHome()}
@@ -1341,6 +1124,12 @@ function renderHomeVidro() {
 
   const home = app.querySelector('.tm-home');
   home.querySelector('[data-personalizar-home]')?.addEventListener('click', abrirPersonalizacaoHome);
+  home.querySelector('[data-mural-alternar]').addEventListener('click', event => {
+    const recolhido = home.querySelector('.tm-mural').classList.toggle('is-recolhido');
+    event.currentTarget.setAttribute('aria-expanded', String(!recolhido));
+    event.currentTarget.textContent = recolhido ? 'Mostrar' : 'Ocultar';
+    sessionStorage.setItem('tm-mural-recolhido', recolhido ? '1' : '0');
+  });
   const abrirCartao = ({ modulo, submodulo }) => (submodulo ? navegarParaSubmoduloHome(submodulo) : abrirModulo(modulo));
   home.querySelector('.tm-grid').addEventListener('keydown', event => {
     if (event.key === ' ' && (event.target.dataset.modulo || event.target.dataset.submodulo)) {
@@ -1401,7 +1190,7 @@ function renderCabecalhoVidro(breadcrumb, classes = 'hub-ds-header', acoes = '')
         ${acoes}
         ${podeConfigurarModulosHome() ? `
         <button type="button" data-config-modulos title="Configurar módulos" aria-label="Configurar módulos">
-          <i data-lucide="settings-2" aria-hidden="true"></i>
+          <i data-lucide="layout-grid" aria-hidden="true"></i>
         </button>` : ''}
         ${renderHubNotificationBell({ usarIconeLucide: true })}
       </div>
@@ -6510,9 +6299,9 @@ function renderRegistroAdmin(entidade, record) {
 
   return `
     <article class="crud-row ${editando ? 'editing' : ''}">
-      <input id="${prefixo}_nome" class="config-input" type="text" value="${escapeAttr(record.nome || '')}" placeholder="Nome" ${disabled}>
-      <input id="${prefixo}_descricao" class="config-input" type="text" value="${escapeAttr(record.descricao || '')}" placeholder="Descrição" ${disabled}>
-      <select id="${prefixo}_status" class="config-input status-${escapeAttr(record.status || 'inativo')}" ${disabled}>
+      <input id="${prefixo}_nome" class="config-input" type="text" value="${escapeAttr(record.nome || '')}" placeholder="Nome" aria-label="Nome" ${disabled}>
+      <input id="${prefixo}_descricao" class="config-input" type="text" value="${escapeAttr(record.descricao || '')}" placeholder="Descrição" aria-label="Descrição" ${disabled}>
+      <select id="${prefixo}_status" class="config-input status-${escapeAttr(record.status || 'inativo')}" aria-label="Status de ${escapeAttr(record.nome || 'registro')}" ${disabled}>
         <option value="ativo" ${record.status === 'ativo' ? 'selected' : ''}>Ativo</option>
         <option value="inativo" ${record.status === 'inativo' ? 'selected' : ''}>Inativo</option>
       </select>
@@ -7608,24 +7397,25 @@ async function salvarRegistroAdmin(entidade, id) {
 
 function renderConfigInput(item, inputId, disabled) {
   const valor = escapeAttr(item.valor || '');
+  const rotulo = escapeAttr(obterRotuloConfig(item.chave));
 
   if (['ar_link_com_desconto_template', 'ar_link_sem_desconto_template', 'ar_link_templates_json'].indexOf(item.chave) >= 0) {
-    return `<textarea id="${inputId}" class="config-input config-textarea" rows="${item.chave === 'ar_link_templates_json' ? '7' : '3'}" ${disabled}>${valor}</textarea>`;
+    return `<textarea id="${inputId}" aria-label="${rotulo}" class="config-input config-textarea" rows="${item.chave === 'ar_link_templates_json' ? '7' : '3'}" ${disabled}>${valor}</textarea>`;
   }
 
   if (item.tipo === 'cor') {
     return `
-      <input id="${inputId}" class="config-input color-input" type="color" value="${valor || '#000000'}" ${disabled}>
+      <input id="${inputId}" aria-label="${rotulo}" class="config-input color-input" type="color" value="${valor || '#000000'}" ${disabled}>
     `;
   }
 
   if (item.tipo === 'numero') {
-    return `<input id="${inputId}" class="config-input" type="number" min="0" step="1" value="${valor}" ${disabled}>`;
+    return `<input id="${inputId}" aria-label="${rotulo}" class="config-input" type="number" min="0" step="1" value="${valor}" ${disabled}>`;
   }
 
   if (item.tipo === 'booleano') {
     return `
-      <select id="${inputId}" class="config-input" ${disabled}>
+      <select id="${inputId}" aria-label="${rotulo}" class="config-input" ${disabled}>
         <option value="sim" ${item.valor === 'sim' ? 'selected' : ''}>sim</option>
         <option value="nao" ${item.valor === 'nao' ? 'selected' : ''}>nao</option>
       </select>
@@ -7634,14 +7424,14 @@ function renderConfigInput(item, inputId, disabled) {
 
   if (item.chave === 'modo_visual_padrao') {
     return `
-      <select id="${inputId}" class="config-input" ${disabled}>
+      <select id="${inputId}" aria-label="${rotulo}" class="config-input" ${disabled}>
         <option value="claro" ${item.valor === 'claro' ? 'selected' : ''}>claro</option>
         <option value="escuro" ${item.valor === 'escuro' ? 'selected' : ''}>escuro</option>
       </select>
     `;
   }
 
-  return `<input id="${inputId}" class="config-input" type="text" value="${valor}" ${disabled}>`;
+  return `<input id="${inputId}" aria-label="${rotulo}" class="config-input" type="text" value="${valor}" ${disabled}>`;
 }
 
 async function salvarConfigAdmin(chave) {
@@ -8752,13 +8542,34 @@ function obterSenhaModalAtual() {
 
 function alterarFiltroSenha(chave, valor) {
   state.passwords.filtros[chave] = valor;
-  carregarCentralSenhas();
+  const rotulos = { seguradoraId: 'Seguradora', grupo: 'Grupo', status: 'Status dos acessos', statusSeguradora: 'Status das seguradoras' };
+  recarregarMantendoFocoNosFiltros(rotulos[chave]);
+}
+
+// Recarregar recria o popover; o foco volta para o mesmo controle.
+async function recarregarMantendoFocoNosFiltros(rotulo = 'Seguradora') {
+  await carregarCentralSenhas();
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    document.querySelector(`.password-manager-filter-popover [aria-label="${rotulo}"]`)?.focus({ preventScroll: true });
+  }));
 }
 
 function alternarFiltrosSenhas(aberto) {
   state.passwords.filtrosAbertos = typeof aberto === 'boolean' ? aberto : !state.passwords.filtrosAbertos;
   renderCentralSenhas();
+  const alvo = state.passwords.filtrosAbertos
+    ? '.password-manager-filter-popover .hub-native-select-trigger, .password-manager-filter-popover select:not(.hub-native-select-native)'
+    : '.password-manager-filter-button';
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => document.querySelector(alvo)?.focus({ preventScroll: true })));
 }
+
+// Em window para ver a lista suspensa ainda aberta: o primeiro Esc fecha só ela.
+window.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !state.passwords.filtrosAbertos || !document.querySelector('.password-manager-filter-popover')) return;
+  if (document.querySelector('[role="combobox"][aria-expanded="true"]')) return;
+  event.preventDefault();
+  alternarFiltrosSenhas(false);
+}, true);
 
 function fecharFiltrosSenhasAoClicarFora(event) {
   if (!state.passwords.filtrosAbertos || state.passwords.aba !== 'acessos') return;
@@ -8769,7 +8580,7 @@ function fecharFiltrosSenhasAoClicarFora(event) {
 
 function limparFiltrosSenhas() {
   state.passwords.filtros = { seguradoraId: '', grupo: '', status: 'ativo', statusSeguradora: 'ativo' };
-  carregarCentralSenhas();
+  recarregarMantendoFocoNosFiltros();
 }
 
 function selecionarAbaSenhas(aba) {
@@ -9220,16 +9031,16 @@ function renderToolbarLinks(gestor, podeCriar = gestor) {
         <option value="todos" ${state.links.escopo === 'todos' ? 'selected' : ''}>Todas as áreas</option>
         ${areas.map(([id, label]) => `<option value="${id}" ${state.links.escopo === id ? 'selected' : ''}>${label}</option>`).join('')}
       </select>
-      <select class="config-input" onchange="alterarFiltroLinks('categoria', this.value)">
+      <select class="config-input" onchange="alterarFiltroLinks('categoria', this.value)" aria-label="Categoria">
         <option value="">Todas as categorias</option>
         ${state.links.categorias.map(item => `<option value="${escapeAttr(item.nome)}" ${state.links.filtros.categoria === item.nome ? 'selected' : ''}>${escapeHtml(item.nome)}</option>`).join('')}
       </select>
-      <select class="config-input" onchange="alterarFiltroLinks('grupo', this.value)">
+      <select class="config-input" onchange="alterarFiltroLinks('grupo', this.value)" aria-label="Grupo">
         <option value="">Todos os grupos</option>
         ${state.links.grupos.map(item => `<option value="${escapeAttr(item.nome)}" ${state.links.filtros.grupo === item.nome ? 'selected' : ''}>${escapeHtml(item.nome)}</option>`).join('')}
       </select>
       ${gestor ? `
-        <select class="config-input" onchange="alterarFiltroLinks('status', this.value)">
+        <select class="config-input" onchange="alterarFiltroLinks('status', this.value)" aria-label="Status">
           <option value="">Todos os status</option>
           <option value="ativo" ${state.links.filtros.status === 'ativo' ? 'selected' : ''}>ativos</option>
           <option value="inativo" ${state.links.filtros.status === 'inativo' ? 'selected' : ''}>inativos</option>
@@ -14890,7 +14701,7 @@ async function visualizarReciboValidacoesAr(id) {
         <title>${escapeHtml(titulo)}</title>
         ${estilos}${estilosInline}
         <style>
-          body.ar-recibo-preview-page { background: var(--fundo, #f4f7fb); color: var(--texto, #172033); margin: 0; min-height: 100vh; padding: 24px; }
+          body.ar-recibo-preview-page { background: var(--hub-ds-subtle); color: var(--hub-ds-text); margin: 0; min-height: 100vh; padding: 24px; }
           .ar-recibo-preview-page .ar-recibo-preview-shell { aspect-ratio: 297 / 210; background: #fff; box-sizing: border-box; margin: 0 auto; max-width: 1122px; padding: 1cm; width: 100%; }
           .ar-recibo-preview-controls { display: flex; gap: 8px; justify-content: flex-end; margin: 0 auto 14px; max-width: 1122px; }
           .ar-recibo-preview-page .ar-recibo-print { background: transparent; border: 0; border-radius: 0; box-sizing: border-box; padding: 0; width: 100%; }
@@ -16805,7 +16616,6 @@ function aplicarIconesLucideHub(root = document) {
   if (!root) return;
   aplicarIconesDataHub(root);
   createIcons({
-    icons: HUB_LUCIDE_ICONS,
     root,
     attrs: {
       'stroke-width': 1.9
@@ -17181,18 +16991,18 @@ const renderLinksUteisHubPhase1 = function() {
         </div>
 
         <div class="links-toolbar">
-          <select class="config-input" onchange="alterarFiltroLinks('categoria', this.value)">
+          <select class="config-input" onchange="alterarFiltroLinks('categoria', this.value)" aria-label="Categoria">
             <option value="">Todas as categorias</option>
             ${state.links.categorias.map(item => `<option value="${escapeAttr(item.nome)}" ${state.links.filtros.categoria === item.nome ? 'selected' : ''}>${escapeHtml(item.nome)}</option>`).join('')}
           </select>
 
-          <select class="config-input" onchange="alterarFiltroLinks('grupo', this.value)">
+          <select class="config-input" onchange="alterarFiltroLinks('grupo', this.value)" aria-label="Grupo">
             <option value="">Todos os grupos</option>
             ${state.links.grupos.map(item => `<option value="${escapeAttr(item.nome)}" ${state.links.filtros.grupo === item.nome ? 'selected' : ''}>${escapeHtml(item.nome)}</option>`).join('')}
           </select>
 
           ${gestor ? `
-            <select class="config-input" onchange="alterarFiltroLinks('status', this.value)">
+            <select class="config-input" onchange="alterarFiltroLinks('status', this.value)" aria-label="Status">
               <option value="">Todos os status</option>
               <option value="ativo" ${state.links.filtros.status === 'ativo' ? 'selected' : ''}>ativos</option>
               <option value="inativo" ${state.links.filtros.status === 'inativo' ? 'selected' : ''}>inativos</option>

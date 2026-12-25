@@ -79,7 +79,7 @@ function injetarEstilos() {
       display: grid;
       grid-template-rows: auto auto minmax(0, auto) auto;
       min-height: 0;
-      color: var(--text-strong, #0f172a);
+      color: var(--hub-ds-text);
     }
 
     .admin-user-permissions-v2-head,
@@ -110,7 +110,7 @@ function injetarEstilos() {
 
     .admin-user-permissions-v2-head h4 { margin: 0; font-size: 1.06rem; font-weight: 850; letter-spacing: -0.025em; }
     .admin-user-permissions-v2-head p,
-    .admin-user-permissions-v2-status { margin: 5px 0 0; color: var(--text-muted, #64748b); font-size: 0.84rem; }
+    .admin-user-permissions-v2-status { margin: 5px 0 0; color: var(--hub-ds-muted); font-size: 0.84rem; }
 
     .admin-user-permissions-v2-toolbar,
     .admin-user-permissions-v2-toolbar-group,
@@ -166,7 +166,7 @@ function injetarEstilos() {
       align-items: center;
       gap: 10px;
       min-width: 0;
-      color: var(--text-strong, #0f172a);
+      color: var(--hub-ds-text);
       font: inherit;
       font-weight: 820;
       text-align: left;
@@ -181,7 +181,7 @@ function injetarEstilos() {
       align-items: center;
       justify-content: center;
       background: rgba(41, 72, 149, 0.1);
-      color: var(--cor-principal, #294895);
+      color: var(--hub-ds-accent);
       font-weight: 900;
       flex: 0 0 auto;
     }
@@ -221,14 +221,14 @@ function injetarEstilos() {
     body.dark .admin-user-permissions-v2-table th:first-child,
     body.dark .admin-user-permissions-v2-table td:first-child { background: rgba(15, 23, 42, 0.98); }
 
-    .admin-user-permissions-v2-table th { color: var(--text-muted, #64748b); font-weight: 800; background: rgba(248, 250, 252, 0.84); }
-    .admin-user-permissions-v2-empty { color: var(--text-muted, #94a3b8); }
+    .admin-user-permissions-v2-table th { color: var(--hub-ds-muted); font-weight: 800; background: rgba(248, 250, 252, 0.84); }
+    .admin-user-permissions-v2-empty { color: var(--hub-ds-muted); }
     .admin-user-permissions-v2-check { display: grid; justify-items: center; gap: 4px; }
-    .admin-user-permissions-v2-check input { width: 18px; height: 18px; accent-color: var(--cor-principal, #294895); cursor: pointer; }
-    .admin-user-permissions-v2-effect { font-size: 0.68rem; color: var(--text-muted, #64748b); }
+    .admin-user-permissions-v2-check input { width: 18px; height: 18px; accent-color: var(--hub-ds-accent); cursor: pointer; }
+    .admin-user-permissions-v2-effect { font-size: 0.68rem; color: var(--hub-ds-muted); }
     .admin-user-permissions-v2-effect.is-allow { color: #15803d; }
     .admin-user-permissions-v2-effect.is-deny { color: #b91c1c; }
-    .admin-user-permissions-v2-message { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(41, 72, 149, 0.08); color: var(--text-strong, #0f172a); font-size: 0.84rem; }
+    .admin-user-permissions-v2-message { margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(41, 72, 149, 0.08); color: var(--hub-ds-text); font-size: 0.84rem; }
 
     @media (max-width: 760px) {
       .admin-user-permissions-v2-toolbar,

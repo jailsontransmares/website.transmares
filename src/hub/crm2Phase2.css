@@ -4,30 +4,30 @@
 
 /* Padrão compartilhado das listas de cadastros do CRM 2.0. */
 .admin-panel.crm2-cadastro-directory-page {
-  background: linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(247, 250, 255, .94));
-  border: 1px solid color-mix(in srgb, var(--borda, #dfe7f1) 86%, #fff);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--hub-ds-control) 96%, transparent), rgba(247, 250, 255, .94));
+  border: 1px solid color-mix(in srgb, var(--hub-ds-border) 86%, #fff);
   border-radius: 22px;
   box-shadow: 0 16px 40px rgba(27, 53, 87, .07);
-  padding: 26px 30px 22px;
+  padding: var(--hub-ds-space-5) var(--hub-ds-space-6) var(--hub-ds-space-20);
 }
-.crm2-cadastro-directory-page .admin-panel-header.crm2-pessoas-list-header { align-items: flex-start; border: 0; display: flex; gap: 20px; justify-content: space-between; margin: 0 0 30px; padding: 0; }
-.crm2-cadastro-directory-page .crm2-pessoas-list-header h3 { color: var(--color-navy, #0f1b34); font-size: clamp(28px, 3vw, 36px); letter-spacing: -.035em; line-height: 1.08; margin: 0; }
+.crm2-cadastro-directory-page .admin-panel-header.crm2-pessoas-list-header { align-items: flex-start; border: 0; display: flex; gap: var(--hub-ds-space-20); justify-content: space-between; margin: 0 0 var(--hub-ds-space-6); padding: 0; }
+.crm2-cadastro-directory-page .crm2-pessoas-list-header h3 { color: var(--hub-ds-text); font-size: clamp(28px, 3vw, 36px); letter-spacing: -.035em; line-height: 1.08; margin: 0; }
 .crm2-cadastro-directory-page .crm2-pessoas-header-actions { flex: 0 0 auto; justify-content: flex-end; }
 .crm2-cadastro-directory-page .crm2-pessoas-header-actions .secondary-btn { min-height: 44px; }
-.crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar { display: block; margin: 0 0 22px; }
-.crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions { align-items: center; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) auto auto auto; justify-content: initial; width: 100%; }
-.crm2-cadastro-directory-page .crm2-cadastro-directory-search-control { align-items: center; background: linear-gradient(180deg, #fbfdff, #f6f9fd); border: 1px solid #dce5f0; border-radius: 13px; box-shadow: 0 2px 8px rgba(35, 67, 123, .035); display: flex; gap: 11px; grid-column: 1; min-height: 48px; min-width: 0; padding: 0 14px; width: 100%; }
-.crm2-cadastro-directory-page .crm2-cadastro-directory-search-control > svg { color: #526b8c; flex: 0 0 19px; height: 19px; width: 19px; }
+.crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar { display: block; margin: 0 0 var(--hub-ds-space-20); }
+.crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions { align-items: center; display: grid; gap: var(--hub-ds-space-3); grid-template-columns: minmax(0, 1fr) auto auto auto; justify-content: initial; width: 100%; }
+.crm2-cadastro-directory-page .crm2-cadastro-directory-search-control { align-items: center; background: linear-gradient(180deg, var(--hub-ds-control), var(--hub-ds-control)); border: 1px solid var(--hub-ds-border); border-radius: 13px; box-shadow: 0 2px 8px rgba(35, 67, 123, .035); display: flex; gap: var(--hub-ds-space-3); grid-column: 1; min-height: 48px; min-width: 0; padding: 0 var(--hub-ds-space-3); width: 100%; }
+.crm2-cadastro-directory-page .crm2-cadastro-directory-search-control > svg { color: var(--hub-ds-muted); flex: 0 0 19px; height: 19px; width: 19px; }
 .crm2-cadastro-directory-page .crm2-cadastro-directory-search-control input,
 .crm2-cadastro-directory-page .crm2-cadastro-directory-search-control input:focus { background: transparent; border: 0; box-shadow: none; flex: 1 1 auto; font-size: 15px; min-height: 44px; min-width: 0; outline: 0; padding: 0; width: 100%; }
-.crm2-cadastro-directory-page .crm2-cadastro-directory-search-control input::placeholder { color: #7689a4; font-size: 14px; }
-.crm2-cadastro-directory-page .crm2-pf-include-btn { align-items: center; display: inline-flex; gap: 8px; grid-column: 2; justify-content: center; min-height: 48px; padding: 0 20px; white-space: nowrap; }
+.crm2-cadastro-directory-page .crm2-cadastro-directory-search-control input::placeholder { color: var(--hub-ds-muted); font-size: 14px; }
+.crm2-cadastro-directory-page .crm2-pf-include-btn { align-items: center; display: inline-flex; gap: var(--hub-ds-space-2); grid-column: 2; justify-content: center; min-height: 48px; padding: 0 var(--hub-ds-space-20); white-space: nowrap; }
 .crm2-cadastro-directory-page .crm2-pf-include-btn svg { height: 19px; width: 19px; }
 .crm2-cadastro-directory-page .crm2-pf-select { grid-column: 3; position: relative; }
 .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions > .crm2-pf-select > .icon-btn,
-.crm2-cadastro-directory-page .crm2-pf-list-more > summary { align-items: center; background: #fff; border: 1px solid #dce5f0; border-radius: 13px; color: #20304a; display: inline-flex; height: 48px; justify-content: center; min-height: 48px; min-width: 48px; padding: 0; width: 48px; }
+.crm2-cadastro-directory-page .crm2-pf-list-more > summary { align-items: center; background: var(--hub-ds-control); border: 1px solid var(--hub-ds-border); border-radius: 13px; color: var(--hub-ds-text); display: inline-flex; height: 48px; justify-content: center; min-height: 48px; min-width: 48px; padding: 0; width: 48px; }
 .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions > .crm2-pf-select > .icon-btn:hover,
-.crm2-cadastro-directory-page .crm2-pf-list-more > summary:hover { background: #f7faff; }
+.crm2-cadastro-directory-page .crm2-pf-list-more > summary:hover { background: var(--hub-ds-subtle); }
 .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions .icon-btn svg { height: 20px; width: 20px; }
 .crm2-cadastro-directory-page .crm2-pf-list-more { grid-column: 4; position: relative; }
 .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions:not(:has(.crm2-pf-include-btn)) .crm2-pf-select { grid-column: 2; }
@@ -35,75 +35,75 @@
 .crm2-cadastro-directory-page .crm2-pf-list-more > summary { cursor: pointer; list-style: none; }
 .crm2-cadastro-directory-page .crm2-pf-list-more > summary::-webkit-details-marker { display: none; }
 .crm2-cadastro-directory-page .crm2-pf-list-more > summary::marker { content: ''; }
-.crm2-cadastro-directory-page .crm2-pessoas-table-wrap { background: #fff; border: 1px solid #e1e8f1; border-radius: 16px; box-shadow: 0 6px 20px rgba(35, 67, 123, .035); }
+.crm2-cadastro-directory-page .crm2-pessoas-table-wrap { background: var(--hub-ds-control); border: 1px solid var(--hub-ds-border); border-radius: 16px; box-shadow: 0 6px 20px rgba(35, 67, 123, .035); }
 .crm2-cadastro-directory-page .crm2-pessoas-table th,
-.crm2-cadastro-directory-page .crm2-pessoas-table td { padding: 12px 16px; }
-.crm2-cadastro-directory-page .crm2-pessoas-table th { background: #fbfcfe; color: #687a93; font-size: 12px; letter-spacing: 0; text-transform: none; }
-.crm2-cadastro-directory-page .crm2-pessoas-table td { color: #1d2b43; font-size: 14px; height: 58px; }
+.crm2-cadastro-directory-page .crm2-pessoas-table td { padding: var(--hub-ds-space-3) var(--hub-ds-space-4); }
+.crm2-cadastro-directory-page .crm2-pessoas-table th { background: var(--hub-ds-subtle); color: var(--hub-ds-muted); font-size: 12px; letter-spacing: 0; text-transform: none; }
+.crm2-cadastro-directory-page .crm2-pessoas-table td { color: var(--hub-ds-text); font-size: 14px; height: 58px; }
 .crm2-cadastro-directory-page .crm2-pessoas-table-caption { clip: rect(0, 0, 0, 0); clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
-.crm2-cadastro-directory-page .crm2-pessoas-pagination { align-items: center; flex-direction: row; justify-content: space-between; margin-top: 18px; }
-.crm2-parceiros-directory-page .admin-panel-header.crm2-pessoas-list-header { margin-bottom: 22px; }
+.crm2-cadastro-directory-page .crm2-pessoas-pagination { align-items: center; flex-direction: row; justify-content: space-between; margin-top: var(--hub-ds-space-4); }
+.crm2-parceiros-directory-page .admin-panel-header.crm2-pessoas-list-header { margin-bottom: var(--hub-ds-space-20); }
 .crm2-parceiros-directory-page .crm2-parceiros-list-content { align-items: stretch; display: flex; flex-direction: column; margin-inline: auto; max-width: 100%; min-width: 0; width: fit-content; }
-.crm2-parceiros-directory-page .crm2-cadastro-directory-toolbar { margin-bottom: 18px; max-width: 100%; width: 100%; }
-.crm2-parceiros-directory-page .admin-partners-controls-row { align-items: stretch; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-.crm2-parceiros-directory-page .admin-partners-main-actions { align-items: center; display: flex; flex: initial; flex-wrap: nowrap; gap: 10px; min-width: 0; width: 100%; }
+.crm2-parceiros-directory-page .crm2-cadastro-directory-toolbar { margin-bottom: var(--hub-ds-space-4); max-width: 100%; width: 100%; }
+.crm2-parceiros-directory-page .admin-partners-controls-row { align-items: stretch; display: grid; gap: var(--hub-ds-space-3); grid-template-columns: minmax(0, 1fr); }
+.crm2-parceiros-directory-page .admin-partners-main-actions { align-items: center; display: flex; flex: initial; flex-wrap: nowrap; gap: var(--hub-ds-space-3); min-width: 0; width: 100%; }
 .crm2-parceiros-directory-page .admin-users-search { flex: 1 1 0; min-width: 0; width: auto; }
 .crm2-parceiros-directory-page .crm2-cadastro-directory-search-control { box-sizing: border-box; height: 48px; min-height: 48px; }
-.crm2-parceiros-directory-page .crm2-cadastro-directory-search-control > i { color: #526b8c; display: inline-flex; flex: 0 0 19px; height: 19px; width: 19px; }
+.crm2-parceiros-directory-page .crm2-cadastro-directory-search-control > i { color: var(--hub-ds-muted); display: inline-flex; flex: 0 0 19px; height: 19px; width: 19px; }
 .crm2-parceiros-directory-page .crm2-cadastro-directory-search-control > i svg { height: 19px; width: 19px; }
 .crm2-parceiros-directory-page .crm2-cadastro-directory-search-control input,
 .crm2-parceiros-directory-page .crm2-cadastro-directory-search-control input:focus { background: transparent; border: 0; box-shadow: none; flex: 1 1 auto; font-size: 15px; height: auto; min-height: 44px; min-width: 0; outline: 0; padding: 0; width: 100%; }
-.crm2-parceiros-directory-page .crm2-cadastro-directory-search-control input::placeholder { color: #7689a4; font-size: 14px; }
-.crm2-parceiros-directory-page .admin-users-add-btn { align-self: center; flex: 0 0 auto; height: 48px; min-height: 48px; padding: 0 20px; white-space: nowrap; }
+.crm2-parceiros-directory-page .crm2-cadastro-directory-search-control input::placeholder { color: var(--hub-ds-muted); font-size: 14px; }
+.crm2-parceiros-directory-page .admin-users-add-btn { align-self: center; flex: 0 0 auto; height: 48px; min-height: 48px; padding: 0 var(--hub-ds-space-20); white-space: nowrap; }
 .crm2-parceiros-directory-page .crm2-parceiros-filter-menu,
 .crm2-parceiros-directory-page .crm2-parceiros-action-menu { flex: 0 0 48px; position: relative; }
-.crm2-parceiros-directory-page .crm2-parceiros-filter-menu > summary { align-items: center; background: #fff; border: 1px solid #dce5f0; border-radius: 13px; color: #20304a; display: inline-flex; height: 48px; justify-content: center; min-height: 48px; min-width: 48px; padding: 0; width: 48px; }
-.crm2-parceiros-directory-page .crm2-parceiros-action-menu > summary { align-items: center; background: #fff; border: 1px solid #dce5f0; border-radius: 13px; color: #20304a; display: inline-flex; height: 48px; justify-content: center; min-height: 48px; min-width: 48px; padding: 0; width: 48px; }
+.crm2-parceiros-directory-page .crm2-parceiros-filter-menu > summary { align-items: center; background: var(--hub-ds-control); border: 1px solid var(--hub-ds-border); border-radius: 13px; color: var(--hub-ds-text); display: inline-flex; height: 48px; justify-content: center; min-height: 48px; min-width: 48px; padding: 0; width: 48px; }
+.crm2-parceiros-directory-page .crm2-parceiros-action-menu > summary { align-items: center; background: var(--hub-ds-control); border: 1px solid var(--hub-ds-border); border-radius: 13px; color: var(--hub-ds-text); display: inline-flex; height: 48px; justify-content: center; min-height: 48px; min-width: 48px; padding: 0; width: 48px; }
 .crm2-parceiros-directory-page .crm2-parceiros-filter-menu > summary:hover,
 .crm2-parceiros-directory-page .crm2-parceiros-filter-menu[open] > summary,
-.crm2-parceiros-directory-page .crm2-parceiros-filter-menu > summary.is-active { background: #f2f7ff; border-color: #b9d1f5; color: #1455b8; }
+.crm2-parceiros-directory-page .crm2-parceiros-filter-menu > summary.is-active { background: var(--hub-ds-subtle); border-color: var(--hub-ds-border); color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white)); }
 .crm2-parceiros-directory-page .crm2-parceiros-filter-menu > summary svg { height: 20px; width: 20px; }
 .crm2-parceiros-directory-page .crm2-parceiros-action-menu > summary:hover,
-.crm2-parceiros-directory-page .crm2-parceiros-action-menu[open] > summary { background: #f2f7ff; border-color: #b9d1f5; color: #1455b8; }
+.crm2-parceiros-directory-page .crm2-parceiros-action-menu[open] > summary { background: var(--hub-ds-subtle); border-color: var(--hub-ds-border); color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white)); }
 .crm2-parceiros-directory-page .crm2-parceiros-action-menu > summary svg { height: 20px; width: 20px; }
 .crm2-parceiros-directory-page .crm2-parceiros-filter-menu .hub-row-actions-popover { right: 0; top: calc(100% + 8px); }
 .crm2-parceiros-directory-page .crm2-parceiros-filter-menu .hub-row-actions-popover button { align-items: center; display: flex; justify-content: space-between; min-height: 38px; }
-.crm2-parceiros-directory-page .crm2-parceiros-filter-menu .hub-row-actions-popover button[aria-pressed="true"] { background: color-mix(in srgb, var(--cor-principal) 10%, transparent); color: var(--color-primary); font-weight: 700; }
+.crm2-parceiros-directory-page .crm2-parceiros-filter-menu .hub-row-actions-popover button[aria-pressed="true"] { background: color-mix(in srgb, var(--hub-ds-accent) 10%, transparent); color: var(--hub-ds-accent); font-weight: var(--hub-ds-weight-bold); }
 .crm2-parceiros-directory-page .crm2-parceiros-filter-menu .hub-row-actions-popover button svg { height: 16px; width: 16px; }
 .crm2-parceiros-directory-page .admin-partners-actions-btn { height: 48px; min-height: 48px; min-width: 48px; padding: 0; width: 48px; }
 .crm2-parceiros-directory-page .admin-partners-list { align-self: center; box-sizing: border-box; display: block; margin-inline: auto; max-width: 100%; min-width: 0; padding: 0; width: fit-content; }
-.crm2-parceiros-directory-page .admin-partners-list .crud-header { align-items: center; background: #f8faff; border-bottom: 1px solid #e1e8f1; color: #687a93; display: grid; min-height: 46px; padding: 0 16px; }
-.crm2-parceiros-directory-page .admin-partners-list .crud-row { background: #fff; border-bottom: 1px solid #e8edf4; min-height: 58px; padding: 8px 16px; transition: background-color .15s ease; }
-.crm2-parceiros-directory-page .admin-partners-list .crud-row:hover { background: #f8fbff; }
-.crm2-parceiros-directory-page .admin-partners-list .crud-row:last-child { border-bottom: 0; padding-bottom: 8px; }
-.crm2-parceiros-directory-page .admin-partners-list .admin-partner-cell { color: #1d2b43; font-size: 14px; }
+.crm2-parceiros-directory-page .admin-partners-list .crud-header { align-items: center; background: var(--hub-ds-subtle); border-bottom: 1px solid var(--hub-ds-border); color: var(--hub-ds-muted); display: grid; min-height: 46px; padding: 0 var(--hub-ds-space-4); }
+.crm2-parceiros-directory-page .admin-partners-list .crud-row { background: var(--hub-ds-control); border-bottom: 1px solid var(--hub-ds-border); min-height: 58px; padding: var(--hub-ds-space-2) var(--hub-ds-space-4); transition: background-color .15s ease; }
+.crm2-parceiros-directory-page .admin-partners-list .crud-row:hover { background: var(--hub-ds-subtle); }
+.crm2-parceiros-directory-page .admin-partners-list .crud-row:last-child { border-bottom: 0; padding-bottom: var(--hub-ds-space-2); }
+.crm2-parceiros-directory-page .admin-partners-list .admin-partner-cell { color: var(--hub-ds-text); font-size: 14px; }
 .crm2-parceiros-directory-page .admin-partners-list .crud-header > span { font-size: 12px; }
-.crm2-parceiros-directory-page .admin-partners-list .crm2-parceiro-name-link { background: transparent; border: 0; color: #104b85; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; padding: 0; text-align: left; }
-.crm2-parceiros-directory-page .admin-partners-list .crm2-parceiro-name-link:hover { color: #0b3b70; text-decoration: underline; text-underline-offset: 3px; }
-.crm2-parceiros-directory-page .admin-partners-list .crm2-parceiro-name-link:focus-visible { border-radius: 3px; outline: 2px solid color-mix(in srgb, var(--color-primary) 65%, white); outline-offset: 3px; }
-.crm2-parceiros-directory-page .admin-partners-list .admin-user-identity small { color: #71839d; font-size: 12px; margin-top: 3px; }
+.crm2-parceiros-directory-page .admin-partners-list .crm2-parceiro-name-link { background: transparent; border: 0; color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white)); cursor: pointer; font: inherit; font-size: 14px; font-weight: var(--hub-ds-weight-bold); padding: 0; text-align: left; }
+.crm2-parceiros-directory-page .admin-partners-list .crm2-parceiro-name-link:hover { color: light-dark(var(--hub-ds-text), color-mix(in srgb, var(--hub-ds-text) 35%, white)); text-decoration: underline; text-underline-offset: 3px; }
+.crm2-parceiros-directory-page .admin-partners-list .crm2-parceiro-name-link:focus-visible { border-radius: 3px; outline: 2px solid color-mix(in srgb, var(--hub-ds-accent) 65%, white); outline-offset: 3px; }
+.crm2-parceiros-directory-page .admin-partners-list .admin-user-identity small { color: var(--hub-ds-muted); font-size: 12px; margin-top: var(--hub-ds-space-1); }
 .crm2-parceiros-directory-page .admin-partners-list .admin-partner-actions { justify-content: flex-start; }
-.crm2-parceiros-directory-page .admin-partners-list .admin-partner-actions .icon-btn { align-items: center; background: #fff; border: 1px solid #dce5f0; border-radius: 10px; display: inline-flex; height: 36px; justify-content: center; min-height: 36px; min-width: 36px; }
-.crm2-parceiros-directory-page .admin-users-pagination { justify-content: flex-end; margin-top: 18px; }
-.partner-form-screen .partner-modal-header-actions { align-items: center; display: flex; flex: 0 0 auto; gap: 8px; }
-.partner-form-screen .partner-modal-edit-btn { align-items: center; display: inline-flex; gap: 7px; }
+.crm2-parceiros-directory-page .admin-partners-list .admin-partner-actions .icon-btn { align-items: center; background: var(--hub-ds-control); border: 1px solid var(--hub-ds-border); border-radius: 10px; display: inline-flex; height: 36px; justify-content: center; min-height: 36px; min-width: 36px; }
+.crm2-parceiros-directory-page .admin-users-pagination { justify-content: flex-end; margin-top: var(--hub-ds-space-4); }
+.partner-form-screen .partner-modal-header-actions { align-items: center; display: flex; flex: 0 0 auto; gap: var(--hub-ds-space-2); }
+.partner-form-screen .partner-modal-edit-btn { align-items: center; display: inline-flex; gap: var(--hub-ds-space-2); }
 .partner-form-screen .partner-modal-edit-btn svg { height: 16px; width: 16px; }
 .crm2-pj-directory-page .crm2-pessoas-table { min-width: 900px; }
 .crm2-pj-directory-page .crm2-pessoas-table th:nth-child(1) { width: 38%; }
 .crm2-pj-directory-page .crm2-pessoas-table th:nth-child(2) { width: 22%; }
 .crm2-pj-directory-page .crm2-pessoas-table th:nth-child(3) { width: 16%; }
 .crm2-pj-directory-page .crm2-pessoas-table th:nth-child(4) { width: 24%; }
-.crm2-pj-directory-page .crm2-pf-name-link { color: #104b85; font-size: 14px; }
+.crm2-pj-directory-page .crm2-pf-name-link { color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white)); font-size: 14px; }
 .crm2-vinculos-page .crm2-pessoas-table { min-width: 1120px; }
-.crm2-vinculos-page .crm2-vinculo-link { color: #104b85; font-size: 14px; font-weight: 700; }
-.crm2-vinculos-page .crm2-pessoas-table td small { color: #71839d; display: block; font-size: 12px; margin-top: 4px; }
+.crm2-vinculos-page .crm2-vinculo-link { color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white)); font-size: 14px; font-weight: var(--hub-ds-weight-bold); }
+.crm2-vinculos-page .crm2-pessoas-table td small { color: var(--hub-ds-muted); display: block; font-size: 12px; margin-top: var(--hub-ds-space-1); }
 .crm2-vinculos-page .crm2-vinculos-actions { white-space: nowrap; }
-.crm2-vinculos-page .crm2-vinculos-actions .icon-btn { margin-right: 4px; }
+.crm2-vinculos-page .crm2-vinculos-actions .icon-btn { margin-right: var(--hub-ds-space-1); }
 @media (max-width: 900px) {
-  .admin-panel.crm2-cadastro-directory-page { padding: 22px 20px; }
+  .admin-panel.crm2-cadastro-directory-page { padding: var(--hub-ds-space-20) var(--hub-ds-space-20); }
   .crm2-parceiros-directory-page .admin-partners-controls-row { align-items: stretch; display: grid; }
   .crm2-parceiros-directory-page .admin-partners-main-actions { flex-wrap: nowrap; }
-  .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions { gap: 8px; grid-template-columns: minmax(0, 1fr) auto auto auto; }
+  .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions { gap: var(--hub-ds-space-2); grid-template-columns: minmax(0, 1fr) auto auto auto; }
   .crm2-cadastro-directory-page .crm2-cadastro-directory-search-control { min-height: 44px; }
   .crm2-cadastro-directory-page .crm2-pf-include-btn,
   .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions > .crm2-pf-select > .icon-btn,
@@ -111,8 +111,8 @@
   .crm2-cadastro-directory-page .crm2-pessoas-pagination { align-items: center; flex-direction: row; }
 }
 @media (max-width: 640px) {
-  .admin-panel.crm2-cadastro-directory-page { border-radius: 16px; padding: 18px 14px; }
-  .crm2-cadastro-directory-page .admin-panel-header.crm2-pessoas-list-header { align-items: stretch; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .admin-panel.crm2-cadastro-directory-page { border-radius: 16px; padding: var(--hub-ds-space-4) var(--hub-ds-space-3); }
+  .crm2-cadastro-directory-page .admin-panel-header.crm2-pessoas-list-header { align-items: stretch; flex-direction: column; gap: var(--hub-ds-space-3); margin-bottom: var(--hub-ds-space-20); }
   .crm2-cadastro-directory-page .crm2-pessoas-list-header h3 { font-size: 28px; }
   .crm2-cadastro-directory-page .crm2-pessoas-header-actions { justify-content: flex-start; }
   .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions { grid-template-columns: minmax(0, 1fr) auto auto; }
@@ -122,11 +122,11 @@
   .crm2-cadastro-directory-page .crm2-pf-list-more { grid-column: 3; grid-row: 2; }
   .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions:not(:has(.crm2-pf-include-btn)) .crm2-pf-select { grid-column: 1; }
   .crm2-cadastro-directory-page .crm2-cadastro-directory-toolbar-actions:not(:has(.crm2-pf-include-btn)) .crm2-pf-list-more { grid-column: 2; }
-  .crm2-cadastro-directory-page .crm2-pessoas-pagination { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .crm2-cadastro-directory-page .crm2-pessoas-pagination { align-items: flex-start; flex-direction: column; gap: var(--hub-ds-space-3); }
   .crm2-cadastro-directory-page .crm2-pessoas-pagination > div { margin-left: 0; }
-  .crm2-parceiros-directory-page .admin-partners-main-actions { flex-wrap: nowrap; gap: 6px; }
+  .crm2-parceiros-directory-page .admin-partners-main-actions { flex-wrap: nowrap; gap: var(--hub-ds-space-2); }
   .crm2-parceiros-directory-page .admin-users-search { flex: 1 1 0; min-width: 0; }
-  .crm2-parceiros-directory-page .admin-users-add-btn { flex: 0 0 auto; padding-inline: 10px; }
+  .crm2-parceiros-directory-page .admin-users-add-btn { flex: 0 0 auto; padding-inline: var(--hub-ds-space-3); }
   .crm2-parceiros-directory-page .crm2-parceiros-filter-menu,
   .crm2-parceiros-directory-page .crm2-parceiros-action-menu { flex-basis: 44px; }
   .crm2-parceiros-directory-page .crm2-parceiros-filter-menu > summary,
@@ -136,10 +136,10 @@
 
 .crm2-cadastro-tabs {
   align-items: center;
-  border-bottom: 1px solid var(--border-color, #dfe4ec);
+  border-bottom: 1px solid var(--hub-ds-border);
   display: flex;
-  gap: 6px;
-  margin: 0 0 14px;
+  gap: var(--hub-ds-space-2);
+  margin: 0 0 var(--hub-ds-space-3);
   max-width: 100%;
   overflow-x: auto;
 }
@@ -148,40 +148,40 @@
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: var(--muted-text, #64748b);
+  color: var(--hub-ds-muted);
   cursor: pointer;
   flex: 0 0 auto;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--hub-ds-weight-semibold);
   min-height: 42px;
-  padding: 9px 14px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-tab:hover,
 .crm2-cadastro-tab:focus-visible {
-  color: var(--text-color, #172033);
+  color: var(--hub-ds-text);
 }
 
 .crm2-cadastro-tab:focus-visible {
-  outline: 2px solid var(--color-primary, #466fc1);
+  outline: 2px solid var(--hub-ds-accent);
   outline-offset: -2px;
 }
 
 .crm2-cadastro-tab.is-active {
-  border-bottom-color: var(--color-primary, #466fc1);
-  color: var(--color-primary, #466fc1);
+  border-bottom-color: var(--hub-ds-accent);
+  color: var(--hub-ds-accent);
 }
 
 .crm2-pessoas-state {
   align-items: center;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-items: center;
   min-height: 220px;
-  padding: 28px;
+  padding: var(--hub-ds-space-5);
   text-align: center;
 }
 
@@ -190,38 +190,38 @@
 }
 
 .crm2-pessoas-state.is-error {
-  background: color-mix(in srgb, var(--color-danger, #b42318) 7%, var(--surface-glass-strong));
-  border-color: color-mix(in srgb, var(--color-danger, #b42318) 30%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-danger-text) 7%, var(--hub-ds-surface));
+  border-color: color-mix(in srgb, var(--hub-ds-danger-text) 30%, var(--hub-ds-border));
 }
 
 .crm2-pessoas-state strong {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
 }
 
 .crm2-pessoas-state span {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 12px;
 }
 
 .crm2-pf-toast {
   animation: crm2-pf-toast-in 180ms ease-out;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-left: 3px solid var(--color-primary);
-  border-radius: var(--radius-card-compact);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-left: 3px solid var(--hub-ds-accent);
+  border-radius: var(--hub-ds-radius-md);
   bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hub-ds-shadow-raised);
   box-sizing: border-box;
-  color: var(--texto);
+  color: var(--hub-ds-text);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
   max-width: min(360px, calc(100vw - 32px));
-  padding: 11px 14px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
   position: fixed;
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  z-index: 2147483001;
+  z-index: var(--hub-ds-layer-toast);
 }
 
 @keyframes crm2-pf-toast-in {
@@ -249,55 +249,55 @@
 .crm2-pf-name-link {
   background: transparent;
   border: 0;
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   cursor: pointer;
   font: inherit;
-  font-weight: 800;
+  font-weight: var(--hub-ds-weight-heavy);
   padding: 0;
   text-align: left;
 }
 
 .crm2-pf-name-link:hover,
 .crm2-pf-name-link:focus-visible {
-  color: var(--color-primary-strong, var(--color-primary));
+  color: var(--hub-ds-accent-hover);
   text-decoration: underline;
 }
 
 .crm2-pf-name-link:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--hub-ds-accent);
   outline-offset: 3px;
 }
 
 .crm2-pessoas-table-caption {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 12px;
-  padding: 12px 14px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
   text-align: left;
 }
 
 .crm2-pessoas-status {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: block;
-  font-size: 11px;
-  font-weight: 700;
-  margin-top: 3px;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
+  margin-top: var(--hub-ds-space-1);
 }
 
 .crm2-pessoas-status.is-cliente-ativo {
-  color: var(--color-success, #067647);
+  color: var(--hub-ds-success-text);
 }
 
 .crm2-pessoas-status.is-cliente-inativo {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
 }
 
 .crm2-pessoas-pagination {
   align-items: center;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: flex;
   font-size: 12px;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   justify-content: flex-start;
 }
 
@@ -329,7 +329,7 @@
 .crm2-pf-attachment-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pessoas-pagination > div {
@@ -338,32 +338,32 @@
 
 .crm2-pf-summary-grid {
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .crm2-pf-summary-grid article {
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
   min-height: 86px;
-  padding: 13px;
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-pf-summary-grid span,
 .crm2-pf-attachment-add label > span,
 .crm2-pf-form-attachment-fields label > span,
 .crm2-pf-timeline-composer label > span {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 800;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
   text-transform: uppercase;
 }
 
 .crm2-pf-summary-grid strong {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 15px;
   overflow-wrap: anywhere;
 }
@@ -372,7 +372,7 @@
 .crm2-pf-form-attachment-fields {
   align-items: end;
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: minmax(220px, 1fr) minmax(170px, .7fr) auto;
 }
 
@@ -381,7 +381,7 @@
 .crm2-pf-timeline-composer label,
 .crm2-pf-cpf-search label {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-attachment {
@@ -391,35 +391,35 @@
 
 .crm2-pf-attachment-copy {
   display: grid;
-  gap: 3px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-attachment-status {
   border-radius: 999px;
-  font-size: 10px;
-  font-weight: 800;
-  padding: 5px 9px;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
   text-transform: uppercase;
 }
 
 .crm2-pf-attachment-status.is-valido {
-  background: color-mix(in srgb, var(--color-success, #067647) 12%, transparent);
-  color: var(--color-success, #067647);
+  background: color-mix(in srgb, var(--hub-ds-success-text) 12%, transparent);
+  color: var(--hub-ds-success-text);
 }
 
 .crm2-pf-attachment-status.is-vencendo {
-  background: color-mix(in srgb, var(--color-warning, #b54708) 12%, transparent);
-  color: var(--color-warning, #b54708);
+  background: color-mix(in srgb, var(--hub-ds-warning-text) 12%, transparent);
+  color: var(--hub-ds-warning-text);
 }
 
 .crm2-pf-attachment-status.is-vencido {
-  background: color-mix(in srgb, var(--color-danger, #b42318) 12%, transparent);
-  color: var(--color-danger, #b42318);
+  background: color-mix(in srgb, var(--hub-ds-danger-text) 12%, transparent);
+  color: var(--hub-ds-danger-text);
 }
 
 .crm2-pf-attachment-status.is-sem-validade {
-  background: color-mix(in srgb, var(--texto-suave) 10%, transparent);
-  color: var(--texto-suave);
+  background: color-mix(in srgb, var(--hub-ds-muted) 10%, transparent);
+  color: var(--hub-ds-muted);
 }
 
 .crm2-pf-attachment-actions .secondary-btn,
@@ -428,7 +428,7 @@
   cursor: pointer;
   display: inline-flex;
   min-height: 31px;
-  padding: 5px 9px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-visually-hidden-input {
@@ -442,13 +442,13 @@
 
 .crm2-pf-timeline-composer {
   align-items: end;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: 1fr;
-  padding: 14px;
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-pf-timeline-composer > button {
@@ -459,7 +459,7 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: flex-start;
 }
 
@@ -471,7 +471,7 @@
   align-items: center;
   display: none;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
   justify-content: flex-start;
 }
 
@@ -492,7 +492,7 @@
 }
 
 .crm2-pf-rich-text-target:empty::before {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   content: attr(data-placeholder);
   pointer-events: none;
 }
@@ -508,35 +508,35 @@
 
 .crm2-pf-timeline-item p {
   align-items: center;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: flex;
   flex-wrap: wrap;
-  font-size: 11px;
-  gap: 5px 12px;
+  font-size: var(--hub-ds-text-caption);
+  gap: var(--hub-ds-space-1) var(--hub-ds-space-3);
   margin: 0;
 }
 
 .crm2-pf-timeline {
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   min-height: 0;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: var(--hub-ds-space-1);
 }
 
 .crm2-pf-history-group {
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pf-history-group + .crm2-pf-history-group {
-  border-top: 1px solid var(--borda);
-  padding-top: 12px;
+  border-top: 1px solid var(--hub-ds-border);
+  padding-top: var(--hub-ds-space-3);
 }
 
 .crm2-pf-history-group h4 {
-  color: var(--texto-suave);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   letter-spacing: .03em;
   line-height: 1.35;
   margin: 0;
@@ -545,49 +545,49 @@
 }
 
 .crm2-pf-timeline-item {
-  background: color-mix(in srgb, var(--surface-glass-strong) 72%, transparent);
-  border: var(--glass-border-subtle);
-  border-left: 3px solid color-mix(in srgb, var(--color-primary) 42%, var(--borda));
-  border-radius: var(--radius-card-compact);
+  background: color-mix(in srgb, var(--hub-ds-surface) 72%, transparent);
+  border: 1px solid var(--hub-ds-border);
+  border-left: 3px solid color-mix(in srgb, var(--hub-ds-accent) 42%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-md);
   display: grid;
-  gap: 8px;
-  padding: 11px 12px;
+  gap: var(--hub-ds-space-2);
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
 }
 
 .crm2-pf-timeline-item-header {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: space-between;
 }
 
 .crm2-pf-timeline-type {
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 20%, var(--hub-ds-border));
   border-radius: 999px;
-  color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 800;
-  padding: 3px 7px;
+  color: var(--hub-ds-accent);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pf-timeline-item time {
-  color: var(--texto-suave);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   white-space: nowrap;
 }
 
 .crm2-pf-timeline-item-header > span:not(.crm2-pf-timeline-type) {
-  color: var(--texto-suave);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   line-height: 1.35;
   overflow-wrap: anywhere;
   text-align: right;
 }
 
 .crm2-pf-timeline-item > strong {
-  color: var(--texto);
+  color: var(--hub-ds-text);
   font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -599,7 +599,7 @@
   border-radius: 0;
   border-left: 0;
   display: block;
-  padding: 2px 0;
+  padding: var(--hub-ds-space-0) 0;
 }
 
 .crm2-pf-comment-item .crm2-pf-timeline-item-header {
@@ -607,25 +607,25 @@
 }
 
 .crm2-pf-timeline-item p b {
-  color: var(--texto);
-  font-weight: 700;
+  color: var(--hub-ds-text);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pf-history-system-line {
   display: block;
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   line-height: 1.4;
 }
 
 .crm2-pf-history-system-line > span {
-  color: var(--texto-suave);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pf-history-system-line > strong {
-  color: var(--texto);
-  font-size: 10px;
-  font-weight: 400;
+  color: var(--hub-ds-text);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-regular);
   overflow-wrap: anywhere;
 }
 
@@ -636,12 +636,12 @@
 
 .crm2-pf-related-list article > div {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-company-card {
   align-items: start;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pf-company-copy {
@@ -655,44 +655,44 @@
 }
 
 .crm2-pf-company-cnpj {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 500;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-medium);
 }
 
 .crm2-pf-company-meta {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-company-pill {
-  background: color-mix(in srgb, var(--texto-suave) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--texto-suave) 18%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-muted) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-muted) 18%, var(--hub-ds-border));
   border-radius: 999px;
-  color: var(--texto-suave);
-  font-size: 9px;
-  font-weight: 600;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-semibold);
   line-height: 1.2;
   max-width: 100%;
   overflow: hidden;
-  padding: 3px 7px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .crm2-pf-company-pill.is-order-count {
-  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
-  border-color: color-mix(in srgb, var(--color-primary) 20%, var(--borda));
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--hub-ds-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--hub-ds-accent) 20%, var(--hub-ds-border));
+  color: var(--hub-ds-accent);
 }
 
 .crm2-pf-company-card > .icon-btn {
   flex: 0 0 26px;
   height: 26px;
   min-height: 26px;
-  padding: 4px;
+  padding: var(--hub-ds-space-1);
   width: 26px;
 }
 
@@ -717,31 +717,31 @@
   align-items: end;
   display: flex;
   flex-wrap: nowrap;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   justify-content: flex-end;
-  margin-bottom: 10px;
+  margin-bottom: var(--hub-ds-space-3);
   min-width: 0;
 }
 
 .crm2-pf-company-include {
   flex: 0 0 auto;
-  font-size: 11px;
-  padding-left: 9px;
-  padding-right: 9px;
+  font-size: var(--hub-ds-text-caption);
+  padding-left: var(--hub-ds-space-2);
+  padding-right: var(--hub-ds-space-2);
   white-space: nowrap;
 }
 
 .crm2-pf-vinculo-delete {
-  color: var(--color-danger, #b42318);
+  color: var(--hub-ds-danger-text);
   height: 22px;
   min-height: 22px;
-  padding: 2px;
+  padding: var(--hub-ds-space-0);
   width: 22px;
 }
 
 .crm2-pf-vinculo-delete:hover,
 .crm2-pf-vinculo-delete:focus-visible {
-  color: var(--color-danger, #b42318);
+  color: var(--hub-ds-danger-text);
 }
 
 .crm2-pf-vinculo-delete svg {
@@ -761,24 +761,24 @@
 
 .crm2-pf-vinculo-form {
   display: grid;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .crm2-pf-vinculo-form > label {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-vinculo-form > label > span {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pf-vinculo-form .small-modal-actions {
   grid-column: 1 / -1;
-  margin-top: 2px;
+  margin-top: var(--hub-ds-space-0);
 }
 
 @media (max-width: 560px) {
@@ -800,25 +800,25 @@
 }
 
 .crm2-pessoas-page:not(.hub-form-screen) > .admin-panel-header {
-  border-bottom: 1px solid #e8eef6;
-  margin-bottom: 18px;
-  padding: 26px 4px 20px;
+  border-bottom: 1px solid var(--hub-ds-border);
+  margin-bottom: var(--hub-ds-space-4);
+  padding: var(--hub-ds-space-5) var(--hub-ds-space-1) var(--hub-ds-space-20);
   padding-right: 250px;
 }
 
 .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-layout {
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   grid-template-columns: minmax(0, 2.2fr) minmax(340px, 1fr);
 }
 
 .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-main > .hub-form-section,
 .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-sidebar > .hub-form-section,
 .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-sidebar > .crm2-pf-attachments-container {
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 18px;
   box-shadow: 0 12px 34px rgba(31, 55, 87, .055);
-  padding: 20px 22px;
+  padding: var(--hub-ds-space-20) var(--hub-ds-space-20);
 }
 
 .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-sidebar > .crm2-pf-attachments-container {
@@ -828,7 +828,7 @@
 
 @media (max-width: 800px) {
   .crm2-pessoas-page:not(.hub-form-screen) > .admin-panel-header {
-    padding-right: 4px;
+    padding-right: var(--hub-ds-space-1);
   }
 
   .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-layout {
@@ -840,24 +840,24 @@
 .crm2-pessoas-page:not(.hub-form-screen) > .admin-panel-header {
   align-items: center;
   display: flex;
-  gap: 20px;
+  gap: var(--hub-ds-space-20);
   justify-content: space-between;
-  padding-right: 4px;
+  padding-right: var(--hub-ds-space-1);
 }
 
 .crm2-pf-detail-heading {
   align-items: center;
   display: flex;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
 .crm2-pf-detail-back {
   align-items: center;
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 14px;
-  color: #172941;
+  color: var(--hub-ds-text);
   display: inline-flex;
   flex: 0 0 64px;
   height: 64px;
@@ -874,12 +874,12 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
 }
 
 .crm2-pf-detail-title-row h3 {
-  color: #0f1b34;
+  color: var(--hub-ds-text);
   font-size: clamp(24px, 2.2vw, 30px);
   letter-spacing: -.025em;
   line-height: 1.05;
@@ -887,17 +887,17 @@
 }
 
 .crm2-pf-detail-meta {
-  color: #6a7c96;
+  color: var(--hub-ds-muted);
   font-size: 14px;
   font-weight: 650;
-  margin: 6px 0 0;
+  margin: var(--hub-ds-space-2) 0 0;
 }
 
 .crm2-pf-detail-actions {
   align-items: center;
   display: flex;
   flex: 0 0 auto;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   justify-content: flex-end;
 }
 
@@ -911,8 +911,8 @@
 .crm2-pf-detail-actions > .secondary-btn,
 .crm2-pf-detail-actions > .save-btn {
   font-size: 14px;
-  font-weight: 800;
-  padding: 0 22px;
+  font-weight: var(--hub-ds-weight-heavy);
+  padding: 0 var(--hub-ds-space-20);
 }
 
 .crm2-pf-detail-actions > .save-btn {
@@ -921,10 +921,10 @@
 
 .crm2-pf-detail-more {
   align-items: center;
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 13px;
-  color: #17315a;
+  color: var(--hub-ds-text);
   display: inline-flex;
   justify-content: center;
   padding: 0;
@@ -940,12 +940,12 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-top: 1px solid #e8eef6;
+  border-top: 1px solid var(--hub-ds-border);
   border-radius: 0;
   box-shadow: none;
   justify-content: flex-end;
   margin: 0;
-  padding: 18px 0 0;
+  padding: var(--hub-ds-space-4) 0 0;
   position: static;
   transform: none;
   width: 100%;
@@ -954,17 +954,17 @@
 /* Durante a edição inline, as ações seguem o padrão global de footer suspenso do Hub. */
 .crm2-pf-detail-footer.is-inline-editing {
   align-items: center;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 999px;
   bottom: max(16px, env(safe-area-inset-bottom));
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hub-ds-shadow-raised);
   display: flex;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: center;
   left: 50%;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   position: fixed;
   right: auto;
   top: auto;
@@ -976,7 +976,7 @@
 @media (max-width: 600px) {
   .crm2-pf-detail-footer.is-inline-editing {
     align-items: stretch;
-    border-radius: var(--radius-card);
+    border-radius: var(--hub-ds-radius-lg);
     bottom: max(12px, env(safe-area-inset-bottom));
     flex-direction: column-reverse;
     width: min(calc(100vw - 24px), 360px);
@@ -994,30 +994,30 @@
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn {
-  border-radius: var(--radius-button-secondary);
+  border-radius: var(--hub-ds-radius-sm);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
   height: auto;
   min-height: 34px;
   min-width: 0;
-  padding: 6px 10px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .secondary-btn,
 .crm2-pessoas-page .crm2-pf-detail-footer > .secondary-btn,
 .crm2-pessoas-page .crm2-pf-detail-actions > .secondary-btn {
-  background: var(--card);
-  border: 1px solid var(--borda);
-  color: var(--texto);
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
+  color: var(--hub-ds-text);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn {
-  background: var(--cor-principal);
-  border: 1px solid var(--cor-principal);
-  border-radius: var(--radius-button-primary);
-  color: #fff;
+  background: var(--hub-ds-accent);
+  border: 1px solid var(--hub-ds-accent);
+  border-radius: var(--hub-ds-radius-sm);
+  color: var(--hub-ds-on-accent);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .secondary-btn:hover,
@@ -1026,15 +1026,15 @@
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn:hover:not(:disabled) {
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hub-ds-shadow-raised);
   transform: translateY(-1px);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
+  background: var(--hub-ds-accent-hover);
+  border-color: var(--hub-ds-accent-hover);
 }
 
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn {
@@ -1042,10 +1042,10 @@
 }
 
 .crm2-pessoas-page .crm2-pf-detail-actions > .crm2-pf-detail-more {
-  background: var(--color-surface-muted);
-  border: var(--border-subtle);
-  border-radius: var(--radius-button-secondary);
-  color: var(--texto);
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  color: var(--hub-ds-text);
   font-size: 18px;
   height: 34px;
   min-height: 34px;
@@ -1055,17 +1055,17 @@
 /* Mantém a barra de edição acima das regras estáticas do detalhe. */
 .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-footer.is-inline-editing {
   align-items: center;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 999px;
   bottom: max(16px, env(safe-area-inset-bottom));
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hub-ds-shadow-raised);
   display: flex;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: center;
   left: 50%;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   position: fixed;
   right: auto;
   top: auto;
@@ -1077,7 +1077,7 @@
 @media (max-width: 600px) {
   .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-footer.is-inline-editing {
     align-items: stretch;
-    border-radius: var(--radius-card);
+    border-radius: var(--hub-ds-radius-lg);
     bottom: max(12px, env(safe-area-inset-bottom));
     flex-direction: column-reverse;
     width: min(calc(100vw - 24px), 360px);
@@ -1103,7 +1103,7 @@
 @media (max-width: 600px) {
   .crm2-pf-detail-heading {
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--hub-ds-space-3);
   }
 
   .crm2-pf-detail-back {
@@ -1126,17 +1126,17 @@
 .crm2-pessoas-page .crm2-pf-form-footer > .secondary-btn,
 .crm2-pessoas-page .crm2-pf-detail-footer > .secondary-btn {
   align-items: center;
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 13px;
-  color: #17233a;
+  color: var(--hub-ds-text);
   display: inline-flex;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: var(--hub-ds-weight-heavy);
   height: 50px;
   justify-content: center;
   min-height: 50px;
-  padding: 0 22px;
+  padding: 0 var(--hub-ds-space-20);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn,
@@ -1149,18 +1149,18 @@
   color: #fff;
   display: inline-flex;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: var(--hub-ds-weight-heavy);
   height: 50px;
   justify-content: center;
   min-height: 50px;
   min-width: 118px;
-  padding: 0 22px;
+  padding: 0 var(--hub-ds-space-20);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .secondary-btn:hover,
 .crm2-pessoas-page .crm2-pf-detail-footer > .secondary-btn:hover {
-  background: #f7faff;
-  border-color: #cbd9ea;
+  background: var(--hub-ds-subtle);
+  border-color: var(--hub-ds-border);
   box-shadow: 0 4px 12px rgba(31, 55, 87, .08);
 }
 
@@ -1182,12 +1182,12 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-top: 1px solid #e8eef6;
+  border-top: 1px solid var(--hub-ds-border);
   border-radius: 0;
   box-shadow: none;
   justify-content: flex-end;
   margin: 0;
-  padding: 18px 0 0;
+  padding: var(--hub-ds-space-4) 0 0;
   position: static;
   transform: none;
   width: 100%;
@@ -1218,7 +1218,7 @@
 @media (max-width: 800px) {
   .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-footer {
     justify-content: flex-start;
-    margin-top: 18px;
+    margin-top: var(--hub-ds-space-4);
     position: static;
     width: 100%;
   }
@@ -1226,13 +1226,13 @@
 
 .crm2-pf-company-search label {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-company-search label > span {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pf-companies-table {
@@ -1243,31 +1243,31 @@
 
 .crm2-pf-companies-table th,
 .crm2-pf-companies-table td {
-  border-bottom: var(--glass-border-subtle);
-  padding: 9px 10px;
+  border-bottom: 1px solid var(--hub-ds-border);
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   text-align: left;
   vertical-align: middle;
 }
 
 .crm2-pf-companies-table th {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 800;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
   white-space: nowrap;
 }
 
 .crm2-pf-companies-table td {
-  color: var(--texto);
-  font-size: 11px;
+  color: var(--hub-ds-text);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pf-company-name-link {
   background: transparent;
   border: 0;
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   cursor: pointer;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
   max-width: 260px;
   overflow-wrap: anywhere;
   padding: 0;
@@ -1282,20 +1282,20 @@
 
 .crm2-pf-company-primary-value {
   display: block;
-  font-size: 11px;
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pf-company-meta-pill {
-  background: color-mix(in srgb, var(--texto-suave) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--texto-suave) 14%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-muted) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-muted) 14%, var(--hub-ds-border));
   border-radius: 999px;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: inline-block;
-  font-size: 9px;
-  font-weight: 600;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-semibold);
   line-height: 1.2;
-  margin-top: 4px;
-  padding: 2px 6px;
+  margin-top: var(--hub-ds-space-1);
+  padding: var(--hub-ds-space-0) var(--hub-ds-space-2);
   white-space: nowrap;
 }
 
@@ -1304,28 +1304,28 @@
 }
 
 .crm2-pf-order-status-pill {
-  background: color-mix(in srgb, var(--texto-suave) 9%, transparent);
+  background: color-mix(in srgb, var(--hub-ds-muted) 9%, transparent);
 }
 
 .crm2-pf-orders-table td > strong {
   display: block;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pf-order-meta-pill {
-  background: color-mix(in srgb, var(--texto-suave) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--texto-suave) 14%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-muted) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-muted) 14%, var(--hub-ds-border));
   border-radius: 999px;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: inline-block;
-  font-size: 9px;
-  font-weight: 600;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-semibold);
   line-height: 1.2;
-  margin-top: 4px;
+  margin-top: var(--hub-ds-space-1);
   max-width: 100%;
   overflow: hidden;
-  padding: 2px 6px;
+  padding: var(--hub-ds-space-0) var(--hub-ds-space-2);
   text-overflow: ellipsis;
   vertical-align: top;
   white-space: nowrap;
@@ -1333,30 +1333,30 @@
 
 .crm2-pf-order-pagination {
   align-items: center;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: flex;
-  font-size: 10px;
-  gap: 10px;
+  font-size: var(--hub-ds-text-caption);
+  gap: var(--hub-ds-space-3);
   justify-content: space-between;
-  margin-top: 10px;
+  margin-top: var(--hub-ds-space-3);
 }
 
 .crm2-pf-order-pagination > div {
   display: flex;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pf-order-pagination .secondary-btn {
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   min-height: 26px;
-  padding: 4px 8px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pf-companies-table .crm2-pf-expiration-pill.is-expired {
-  background: color-mix(in srgb, var(--color-danger, #b42318) 12%, transparent);
-  border-color: color-mix(in srgb, var(--color-danger, #b42318) 28%, var(--borda));
-  color: var(--color-danger, #b42318);
-  font-weight: 800;
+  background: color-mix(in srgb, var(--hub-ds-danger-text) 12%, transparent);
+  border-color: color-mix(in srgb, var(--hub-ds-danger-text) 28%, var(--hub-ds-border));
+  color: var(--hub-ds-danger-text);
+  font-weight: var(--hub-ds-weight-heavy);
 }
 
 .crm2-pf-companies-table .crm2-pf-company-pill.is-order-count,
@@ -1379,10 +1379,10 @@
 }
 
 .crm2-pf-company-delete {
-  color: var(--color-danger, #b42318);
+  color: var(--hub-ds-danger-text);
   height: 26px;
   min-height: 26px;
-  padding: 4px;
+  padding: var(--hub-ds-space-1);
   width: 26px;
 }
 
@@ -1395,29 +1395,29 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pf-form-grid label.is-changed {
-  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 25%, var(--hub-ds-border));
   border-radius: 10px;
-  padding: 8px;
+  padding: var(--hub-ds-space-2);
 }
 
 .crm2-pf-form-grid label.is-changed::after {
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   content: 'Campo alterado';
-  font-size: 10px;
-  font-weight: 800;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
   text-transform: uppercase;
 }
 
 .crm2-pf-status-automatico small,
 .crm2-pf-form-existing-attachments span {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 500;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-medium);
 }
 
 .crm2-pf-attachments-mock {
@@ -1425,61 +1425,61 @@
 }
 
 .crm2-pf-attachments-mock legend {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 13px;
-  font-weight: 800;
-  padding: 0 5px;
+  font-weight: var(--hub-ds-weight-heavy);
+  padding: 0 var(--hub-ds-space-1);
 }
 
 .crm2-pf-attachments-mock p {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 12px;
-  margin: 0 0 10px;
+  margin: 0 0 var(--hub-ds-space-3);
 }
 
 .crm2-pf-form-existing-attachments {
   display: grid;
-  gap: 4px;
-  margin-top: 10px;
+  gap: var(--hub-ds-space-1);
+  margin-top: var(--hub-ds-space-3);
 }
 
 .crm2-field-error {
-  color: var(--color-danger, #b42318);
-  font-size: 11px;
-  font-weight: 700;
+  color: var(--hub-ds-danger-text);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pessoas-page .hub-form-grid label.is-changed {
-  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 25%, var(--hub-ds-border));
   border-radius: 10px;
-  padding: 8px;
+  padding: var(--hub-ds-space-2);
 }
 
 .crm2-pessoas-page .hub-form-grid label.is-changed::after {
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   content: 'Campo alterado';
   display: block;
-  font-size: 10px;
-  font-weight: 800;
-  margin-top: 4px;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
+  margin-top: var(--hub-ds-space-1);
 }
 
 .crm2-pj-data-grid {
   display: grid;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pj-data-grid label > span {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 800;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
 }
 
 .crm2-pj-data-row {
   display: grid;
   grid-column: 1 / -1;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
 }
 
@@ -1516,7 +1516,7 @@
 
 .crm2-pessoas-page.hub-form-screen {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
   overflow: visible;
 }
@@ -1537,14 +1537,14 @@
 
 .crm2-pf-view-form {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
 .crm2-pf-detail-sections {
   align-items: start;
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   grid-template-columns: repeat(4, minmax(0, 1fr));
   min-width: 0;
 }
@@ -1556,7 +1556,7 @@
 .crm2-pf-detail-layout {
   align-items: start;
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
   min-width: 0;
 }
@@ -1564,12 +1564,12 @@
 .crm2-pf-detail-main,
 .crm2-pf-detail-sidebar {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
 .crm2-pf-detail-main {
-  row-gap: 26px;
+  row-gap: var(--hub-ds-space-5);
 }
 
 .crm2-pf-detail-main > .crm2-pf-detail-section {
@@ -1617,13 +1617,13 @@
 
 .crm2-pf-related-sections {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   grid-column: 1 / span 3;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   min-width: 0;
-  border-top: var(--glass-border-subtle);
-  margin-top: -18px;
-  padding-top: 4px;
+  border-top: 1px solid var(--hub-ds-border);
+  margin-top: calc(-1 * var(--hub-ds-space-4));
+  padding-top: var(--hub-ds-space-1);
 }
 
 .crm2-pf-related-sections > * {
@@ -1643,7 +1643,7 @@
 }
 
 .crm2-pf-related-sections > .crm2-pf-vinculos-block::after {
-  background: var(--borda);
+  background: var(--hub-ds-border);
   content: '';
   height: 48px;
   position: absolute;
@@ -1654,9 +1654,9 @@
 }
 
 .crm2-pf-related-sections .crm2-pf-company-include {
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   min-height: 24px;
-  padding: 4px 7px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pf-related-sections .crm2-pf-companies-table {
@@ -1713,8 +1713,8 @@
 
 .crm2-pf-related-sections .crm2-pf-vinculos-block .crm2-pf-companies-table th:last-child,
 .crm2-pf-related-sections .crm2-pf-vinculos-block .crm2-pf-companies-table td:last-child {
-  padding-left: 3px;
-  padding-right: 3px;
+  padding-left: var(--hub-ds-space-1);
+  padding-right: var(--hub-ds-space-1);
   width: 24px;
 }
 
@@ -1750,17 +1750,17 @@
 
 .crm2-pf-related-sections .crm2-pj-orders-table td > strong {
   display: block;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pj-order-number-link {
   background: transparent;
   border: 0;
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   cursor: pointer;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
   padding: 0;
   text-align: left;
   text-decoration: none;
@@ -1774,7 +1774,7 @@
 .crm2-pf-order-number-link {
   background: transparent;
   border: 0;
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   cursor: pointer;
   font: inherit;
   padding: 0;
@@ -1784,8 +1784,8 @@
 
 .crm2-pf-order-number-link > strong {
   color: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pf-order-number-link:hover,
@@ -1809,7 +1809,7 @@
 .crm2-pf-detail-columns {
   align-items: start;
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
   min-width: 0;
 }
@@ -1820,17 +1820,17 @@
 
 .crm2-pf-timeline-column {
   align-self: start;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
   box-sizing: border-box;
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-width: 0;
   isolation: isolate;
   overflow: hidden;
-  padding: 14px;
+  padding: var(--hub-ds-space-3);
   position: sticky;
   top: 16px;
   z-index: 1;
@@ -1839,7 +1839,7 @@
 .crm2-pf-timeline-title {
   align-items: baseline;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   justify-content: flex-start;
   min-width: 0;
 }
@@ -1847,15 +1847,15 @@
 .crm2-pf-timeline-heading {
   align-items: baseline;
   display: flex;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
 }
 
 .crm2-pf-timeline-count {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   flex: 0 0 auto;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-medium);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -1863,10 +1863,10 @@
 .crm2-pf-timeline-details-toggle {
   background: transparent;
   border: 0;
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   cursor: pointer;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-semibold);
   line-height: 1.2;
   margin-left: auto;
   padding: 0;
@@ -1881,13 +1881,13 @@
 .crm2-pf-timeline-scroll {
   box-sizing: border-box;
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   max-height: calc(100dvh - 300px);
   max-width: 100%;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: var(--hub-ds-space-1);
 }
 
 .crm2-pf-readonly-field textarea {
@@ -1898,9 +1898,9 @@
 .crm2-pf-view-form .crm2-pf-readonly-field > span,
 .crm2-pf-inline-form .hub-form-grid > label > span,
 .crm2-pf-form .hub-form-grid > label > span {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 800;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
 }
 
 .crm2-pf-cpf-verification {
@@ -1921,19 +1921,19 @@
 }
 
 .crm2-pf-cpf-found-message {
-  color: var(--color-danger, #b42318);
+  color: var(--hub-ds-danger-text);
   display: block;
   font-size: 12px;
-  font-weight: 700;
-  margin-top: 6px;
+  font-weight: var(--hub-ds-weight-bold);
+  margin-top: var(--hub-ds-space-2);
 }
 
 .crm2-pf-cpf-found-actions {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 22px;
+  gap: var(--hub-ds-space-2);
+  padding-top: var(--hub-ds-space-20);
 }
 
 .crm2-pf-cpf-input-wrap {
@@ -1950,7 +1950,7 @@
   background: transparent;
   border: 0;
   border-radius: 8px;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   cursor: pointer;
   display: inline-flex;
   height: 32px;
@@ -1965,8 +1965,8 @@
 
 .crm2-pf-cpf-icon:hover,
 .crm2-pf-cpf-icon:focus-visible {
-  background: var(--surface-glass-strong);
-  color: var(--color-primary);
+  background: var(--hub-ds-surface);
+  color: var(--hub-ds-accent);
   outline: none;
 }
 
@@ -1992,7 +1992,7 @@
   background: transparent;
   border: 0;
   border-radius: 8px;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   cursor: pointer;
   display: inline-flex;
   height: 32px;
@@ -2007,8 +2007,8 @@
 
 .crm2-birth-date-picker:hover,
 .crm2-birth-date-picker:focus-visible {
-  background: var(--surface-glass-strong);
-  color: var(--color-primary);
+  background: var(--hub-ds-surface);
+  color: var(--hub-ds-accent);
   outline: none;
 }
 
@@ -2019,7 +2019,7 @@
 
 .crm2-pf-select-trigger {
   min-height: 38px;
-  padding-right: 34px;
+  padding-right: var(--hub-ds-space-6);
   width: 100%;
 }
 
@@ -2033,24 +2033,24 @@
 }
 
 .crm2-pf-grid-cei {
-  border-top: 1px solid color-mix(in srgb, var(--borda) 72%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--hub-ds-border) 72%, transparent);
   grid-column: 1;
   grid-row: 2;
-  padding-top: 12px;
+  padding-top: var(--hub-ds-space-3);
 }
 
 .crm2-pf-grid-phone {
-  border-top: 1px solid color-mix(in srgb, var(--borda) 72%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--hub-ds-border) 72%, transparent);
   grid-column: 2;
   grid-row: 2;
-  padding-top: 12px;
+  padding-top: var(--hub-ds-space-3);
 }
 
 .crm2-pf-grid-email {
-  border-top: 1px solid color-mix(in srgb, var(--borda) 72%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--hub-ds-border) 72%, transparent);
   grid-column: 3;
   grid-row: 2;
-  padding-top: 12px;
+  padding-top: var(--hub-ds-space-3);
 }
 
 .crm2-pf-grid-origin {
@@ -2071,7 +2071,7 @@
 .crm2-pf-notes-attachments-grid {
   align-items: start;
   display: grid;
-  gap: 16px;
+  gap: var(--hub-ds-space-4);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   width: 100%;
 }
@@ -2088,10 +2088,10 @@
 
 .crm2-pf-observations-container {
   min-width: 0;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--cor-principal) 12%, var(--borda));
-  border-radius: var(--radius-card-compact, 14px);
-  background: #fff;
+  padding: var(--hub-ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 12%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
 }
 
 .crm2-pf-observations-container > .hub-form-grid {
@@ -2111,7 +2111,7 @@
 
 .crm2-pf-include-attachment {
   align-self: start;
-  padding: 4px;
+  padding: var(--hub-ds-space-1);
   width: fit-content;
 }
 
@@ -2122,25 +2122,25 @@
 
 .crm2-pf-attachments-container {
   box-sizing: border-box;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--cor-principal) 12%, var(--borda));
-  border-radius: var(--radius-card-compact, 14px);
-  background: #fff;
+  padding: var(--hub-ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 12%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
 }
 
 .hub-attachment-container {
   box-sizing: border-box;
   min-width: 0;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--cor-principal) 12%, var(--borda));
-  border-radius: var(--radius-card-compact, 14px);
-  background: #fff;
+  padding: var(--hub-ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 12%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
 }
 
 .crm2-unified-side-stack {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
 }
 
@@ -2151,7 +2151,7 @@
 }
 
 .crm2-unified-observations {
-  background: #fff;
+  background: var(--hub-ds-control);
 }
 
 .crm2-pj-observations-section,
@@ -2168,13 +2168,13 @@
 .crm2-opp-form-observations textarea,
 .crm2-opp-sidebar-observations textarea,
 .crm2-shared-observation-field textarea {
-  background: #fff;
+  background: var(--hub-ds-control);
 }
 
 .crm2-pedido-attachments-container {
   display: grid;
-  gap: 3px;
-  margin-top: 8px;
+  gap: var(--hub-ds-space-1);
+  margin-top: var(--hub-ds-space-2);
   font-size: 12px;
 }
 
@@ -2184,8 +2184,8 @@
 }
 
 .crm2-pedido-attachments-container small {
-  color: var(--texto-suave);
-  font-size: 11px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pj-observations-section,
@@ -2196,10 +2196,10 @@
 .crm2-pf-notes-attachments-grid > .crm2-pf-notes-block {
   box-sizing: border-box;
   min-width: 0;
-  padding: 10px;
-  border: 1px solid color-mix(in srgb, var(--cor-principal) 12%, var(--borda));
-  border-radius: var(--radius-card-compact, 14px);
-  background: #fff;
+  padding: var(--hub-ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 12%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-md);
+  background: var(--hub-ds-control);
 }
 
 .crm2-pj-observations-section .crm2-pj-observation-field,
@@ -2222,7 +2222,7 @@
 .crm2-pf-detail-sidebar {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
 }
 
@@ -2247,7 +2247,7 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   justify-content: flex-end;
   margin-left: auto;
 }
@@ -2255,14 +2255,14 @@
 .crm2-pf-attachment-batch-toolbar {
   align-items: center;
   display: inline-flex;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
 }
 
 .crm2-pf-attachment-batch-toolbar .icon-btn,
 .crm2-pf-attachments-header-actions > .icon-btn {
   height: 26px;
   min-height: 26px;
-  padding: 4px;
+  padding: var(--hub-ds-space-1);
   width: 26px;
 }
 
@@ -2274,44 +2274,44 @@
 
 .crm2-pf-attachment-batch-toolbar .icon-btn.is-active,
 .crm2-pf-attachments-header-actions > .icon-btn.is-active {
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--hub-ds-accent) 12%, transparent);
+  color: var(--hub-ds-accent);
 }
 
 .crm2-pf-attachment-toolbar-divider {
-  background: var(--borda);
+  background: var(--hub-ds-border);
   height: 20px;
-  margin: 0 3px;
+  margin: 0 var(--hub-ds-space-1);
   width: 1px;
 }
 
 .crm2-pf-attachment-selection-count {
-  color: var(--texto-suave);
-  font-size: 11px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   white-space: nowrap;
 }
 
 .crm2-pf-batch-delete {
-  color: var(--color-danger, #b42318);
+  color: var(--hub-ds-danger-text);
 }
 
 .crm2-pf-attachments-content {
   display: grid;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
 }
 
 .crm2-pf-attachment-dropzone {
   align-items: center;
-  border: 1px dashed var(--borda);
-  border-radius: var(--radius-control);
-  color: var(--texto-suave);
+  border: 1px dashed var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-sm);
+  color: var(--hub-ds-muted);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   justify-content: center;
   min-height: 80px;
-  padding: 16px;
+  padding: var(--hub-ds-space-4);
   text-align: center;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
@@ -2322,35 +2322,35 @@
 }
 
 .crm2-pf-attachment-dropzone span {
-  color: var(--texto);
+  color: var(--hub-ds-text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pf-attachment-dropzone small {
-  font-size: 11px;
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pf-attachment-dropzone:focus-visible,
 .crm2-pf-attachment-dropzone.is-dragging {
-  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
-  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--hub-ds-accent) 7%, transparent);
+  border-color: var(--hub-ds-accent);
   outline: none;
 }
 
 .crm2-pf-attachment-editor {
   align-items: end;
-  border-left: 2px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--hub-ds-accent) 28%, transparent);
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: 1fr;
-  padding: 8px 0 8px 10px;
+  padding: var(--hub-ds-space-2) 0 var(--hub-ds-space-2) var(--hub-ds-space-3);
 }
 
 .crm2-pf-attachment-draft-row {
   align-items: end;
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: minmax(0, 1fr) minmax(0, 170px);
   min-width: 0;
 }
@@ -2374,40 +2374,40 @@
 .crm2-pf-attachment-name-input input {
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--hub-ds-border);
   border-radius: 0;
   box-shadow: none;
-  font-size: 11px;
+  font-size: var(--hub-ds-text-caption);
   min-height: 22px;
   min-width: 0;
-  padding: 2px 0;
+  padding: var(--hub-ds-space-0) 0;
 }
 
 .crm2-pf-attachment-name-input b {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   flex: 0 0 auto;
   font-size: 12px;
-  font-weight: 700;
-  padding-left: 4px;
+  font-weight: var(--hub-ds-weight-bold);
+  padding-left: var(--hub-ds-space-1);
 }
 
 .crm2-pf-attachment-draft-row .crm2-pf-attachment-inline-date {
   align-items: center;
   display: inline-flex;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
   min-width: 0;
 }
 
 .crm2-pf-attachment-draft-row .crm2-pf-attachment-inline-date > input[type="text"] {
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--hub-ds-border);
   border-radius: 0;
   box-shadow: none;
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   min-height: 22px;
   min-width: 0;
-  padding: 2px 0;
+  padding: var(--hub-ds-space-0) 0;
   width: 88px;
 }
 
@@ -2419,7 +2419,7 @@
   justify-content: center;
   line-height: 0;
   overflow: hidden;
-  padding: 3px !important;
+  padding: var(--hub-ds-space-1) !important;
   position: relative;
   width: 24px !important;
 }
@@ -2446,13 +2446,13 @@
 .crm2-pf-attachment-editor label,
 .crm2-pf-form-attachment-row {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-attachment-editor label > span {
-  color: var(--texto-suave);
-  font-size: 11px;
-  font-weight: 700;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
 }
 
 .crm2-pf-attachment-editor-actions,
@@ -2460,30 +2460,30 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pf-attachment-confirmation {
   align-items: center;
-  color: var(--color-danger, #b42318);
+  color: var(--hub-ds-danger-text);
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 800;
+  gap: var(--hub-ds-space-1);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
   position: relative;
   z-index: 1;
 }
 
 .crm2-pf-attachment-name-cell {
   display: grid;
-  gap: 4px;
+  gap: var(--hub-ds-space-1);
   min-width: 0;
 }
 
 .crm2-pj-attachments .crm2-pf-attachment-name-cell strong,
 .crm2-pf-attachments-block .crm2-pf-attachment-name-cell strong {
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   line-height: 1.25;
 }
 
@@ -2493,7 +2493,7 @@
 
 .crm2-pj-attachments .crm2-pf-attachment-name-cell:hover strong,
 .crm2-pj-attachments .crm2-pf-attachment-name-cell:focus-visible strong {
-  color: var(--azul-primario);
+  color: var(--hub-ds-accent);
   text-decoration: underline;
 }
 
@@ -2532,7 +2532,7 @@
 }
 
 .crm2-pj-attachments .crm2-pf-form-attachment-list:not(.is-grid-view) .crm2-pf-form-attachment-row {
-  column-gap: 6px;
+  column-gap: var(--hub-ds-space-2);
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
 }
@@ -2560,7 +2560,7 @@
   border: 0;
   border-radius: 0;
   display: inline-flex;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
   grid-column: 1;
   grid-row: 2;
   justify-self: start;
@@ -2582,7 +2582,7 @@
 .crm2-pj-attachment-date-editor > .icon-btn {
   height: 24px;
   min-height: 24px;
-  padding: 3px;
+  padding: var(--hub-ds-space-1);
   width: 24px;
 }
 
@@ -2593,7 +2593,7 @@
   justify-content: center;
   line-height: 0;
   overflow: hidden;
-  padding: 3px !important;
+  padding: var(--hub-ds-space-1) !important;
   position: relative;
   width: 24px !important;
 }
@@ -2674,7 +2674,7 @@
   align-items: center;
   display: inline-flex;
   flex: 0 1 120px;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
   min-width: 0;
 }
 
@@ -2684,20 +2684,20 @@
   border-radius: 0;
   box-shadow: none;
   height: 24px;
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   min-width: 0;
-  padding: 2px 5px;
+  padding: var(--hub-ds-space-0) var(--hub-ds-space-1);
 }
 
 .crm2-pj-attachment-inline-input:focus {
   border: 0;
   box-shadow: none;
-  outline: 1px solid var(--azul-primario);
+  outline: 1px solid var(--hub-ds-accent);
   outline-offset: 1px;
 }
 
 .crm2-pj-attachment-inline-name .crm2-pj-attachment-inline-input {
-  border-bottom: var(--border-subtle);
+  border-bottom: 1px solid var(--hub-ds-control-border);
   width: 120px;
 }
 
@@ -2707,12 +2707,12 @@
 }
 
 .crm2-pj-attachment-inline-input::placeholder {
-  font-size: 9px;
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pj-attachment-inline-name small {
-  color: var(--texto-suave);
-  font-size: 9px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   white-space: nowrap;
 }
 
@@ -2722,8 +2722,8 @@
 
 .crm2-pj-attachments .crm2-pf-attachment-validity-text,
 .crm2-pf-attachments-block .crm2-pf-attachment-validity-text {
-  color: var(--texto-suave);
-  font-size: 9px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   white-space: nowrap;
 }
 
@@ -2732,7 +2732,7 @@
 }
 
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-form-attachment-list:not(.is-grid-view) .crm2-pf-form-attachment-row {
-  column-gap: 6px;
+  column-gap: var(--hub-ds-space-2);
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
 }
@@ -2744,7 +2744,7 @@
 
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-form-attachment-list:not(.is-grid-view) .crm2-pf-attachment-name-cell strong {
   display: block;
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   overflow: hidden;
   overflow-wrap: normal;
   text-overflow: ellipsis;
@@ -2754,8 +2754,8 @@
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-form-attachment-list:not(.is-grid-view) .crm2-pf-attachment-validity-pill {
   background: transparent;
   border-radius: 0;
-  color: var(--texto-suave);
-  font-size: 9px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   grid-column: 1;
   grid-row: 2;
   justify-self: start;
@@ -2776,43 +2776,43 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   display: -webkit-box;
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   max-height: 2.5em;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-attachment-name-cell strong {
-  color: var(--texto);
+  color: var(--hub-ds-text);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--hub-ds-weight-semibold);
 }
 
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-attachment-inline-name {
   align-items: center;
   display: flex;
-  gap: 3px;
+  gap: var(--hub-ds-space-1);
   min-width: 0;
 }
 
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-attachment-inline-name input,
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-attachment-inline-date input {
   border: 0;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--hub-ds-border);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   min-height: 22px;
   min-width: 0;
-  padding: 2px 0;
+  padding: var(--hub-ds-space-0) 0;
 }
 
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-attachment-inline-name b {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   flex: 0 0 auto;
-  font-size: 9px;
-  font-weight: 400;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-regular);
 }
 
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-attachment-inline-date {
@@ -2824,7 +2824,7 @@
 .crm2-pf-attachments-block:not(.crm2-pj-attachments) .crm2-pf-attachment-inline-date {
   align-items: center;
   display: inline-flex;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
   min-width: 0;
 }
 
@@ -2840,7 +2840,7 @@
   justify-content: center;
   line-height: 0;
   overflow: hidden;
-  padding: 3px !important;
+  padding: var(--hub-ds-space-1) !important;
   position: relative;
   width: 24px !important;
 }
@@ -2887,25 +2887,25 @@
 }
 
 .crm2-pj-observations-section > p {
-  background: #fff;
-  border: 1px solid color-mix(in srgb, var(--cor-principal) 12%, var(--borda));
-  border-radius: var(--radius-card-compact, 14px);
+  background: var(--hub-ds-control);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 12%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-md);
   box-sizing: border-box;
-  color: var(--texto);
+  color: var(--hub-ds-text);
   display: block;
   font: inherit;
   font-size: 13px;
   margin: 0;
   min-height: 80px;
-  padding: 10px;
+  padding: var(--hub-ds-space-3);
   white-space: pre-wrap;
 }
 
 
 .crm2-pf-attachment-confirmation .secondary-btn {
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   min-height: 24px;
-  padding: 3px 8px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pf-form-attachment-row.is-confirming {
@@ -2913,11 +2913,11 @@
 }
 
 .crm2-pf-form-attachment-row.is-confirming .crm2-pf-attachment-confirmation {
-  background: var(--surface-glass-strong);
-  border-radius: var(--radius-input);
-  box-shadow: var(--shadow-card);
+  background: var(--hub-ds-surface);
+  border-radius: var(--hub-ds-radius-sm);
+  box-shadow: var(--hub-ds-shadow-raised);
   left: 34px;
-  padding: 3px 5px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-1);
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -2925,17 +2925,17 @@
 
 .crm2-pf-form-attachment-list {
   display: grid;
-  gap: 7px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pf-form-attachment-row {
   align-items: center;
-  background: color-mix(in srgb, var(--surface-glass-strong) 72%, transparent);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-input);
-  column-gap: 9px;
+  background: color-mix(in srgb, var(--hub-ds-surface) 72%, transparent);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-sm);
+  column-gap: var(--hub-ds-space-2);
   grid-template-columns: auto minmax(0, 1fr) auto auto;
-  padding: 8px 10px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
 }
 
 .crm2-pf-form-attachment-row:has(.crm2-pf-attachment-select) {
@@ -2943,8 +2943,8 @@
 }
 
 .crm2-pf-form-attachment-row.is-selected {
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--surface-glass-strong));
-  border-color: color-mix(in srgb, var(--color-primary) 34%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-accent) 8%, var(--hub-ds-surface));
+  border-color: color-mix(in srgb, var(--hub-ds-accent) 34%, var(--hub-ds-border));
 }
 
 .crm2-pf-attachment-select {
@@ -2954,14 +2954,14 @@
 }
 
 .crm2-pf-attachment-select input {
-  accent-color: var(--color-primary);
+  accent-color: var(--hub-ds-accent);
   height: 16px;
   margin: 0;
   width: 16px;
 }
 
 .crm2-pf-form-attachment-list.is-grid-view {
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -3002,8 +3002,8 @@
 
 .crm2-pf-attachment-preview {
   align-items: center;
-  background: color-mix(in srgb, var(--texto-suave) 6%, transparent);
-  border-radius: var(--radius-input);
+  background: color-mix(in srgb, var(--hub-ds-muted) 6%, transparent);
+  border-radius: var(--hub-ds-radius-sm);
   display: flex;
   grid-column: 1 / -1;
   grid-row: 1;
@@ -3038,15 +3038,15 @@
 }
 
 .crm2-pf-pdf-thumbnail-fallback {
-  color: var(--texto-suave);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pf-attachment-preview.is-unavailable {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   flex-direction: column;
-  font-size: 10px;
-  gap: 4px;
+  font-size: var(--hub-ds-text-caption);
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pf-attachment-preview.is-unavailable svg {
@@ -3063,7 +3063,7 @@
 
 .crm2-pf-form-attachment-list.is-grid-view .crm2-pf-attachment-name-cell strong {
   display: block;
-  font-size: 10px;
+  font-size: var(--hub-ds-text-caption);
   line-height: 1.25;
   overflow-wrap: anywhere;
   overflow: hidden;
@@ -3092,7 +3092,7 @@
 }
 
 .crm2-pf-form-attachment-list.is-grid-view .crm2-pf-attachment-row-actions .icon-btn:first-child:last-child {
-  margin-left: 4px;
+  margin-left: var(--hub-ds-space-1);
 }
 
 .crm2-pf-form-attachment-list.is-grid-view .crm2-pf-attachment-row-actions .icon-btn {
@@ -3102,15 +3102,15 @@
 .crm2-pj-attachments .crm2-pf-form-attachment-list.is-grid-view .crm2-pf-attachment-row-actions,
 .crm2-pf-attachments-block .crm2-pf-form-attachment-list.is-grid-view .crm2-pf-attachment-row-actions {
   align-items: center;
-  background: color-mix(in srgb, var(--fundo-card) 88%, transparent);
+  background: color-mix(in srgb, var(--hub-ds-control) 88%, transparent);
   border-radius: 999px;
   bottom: auto;
   display: flex;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
   grid-column: 1 / -1;
   grid-row: 1;
   left: auto;
-  padding: 2px;
+  padding: var(--hub-ds-space-0);
   position: absolute;
   right: 50%;
   top: 84px;
@@ -3120,7 +3120,7 @@
 }
 
 .crm2-pf-form-attachment-row > svg {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   height: 17px;
   width: 17px;
 }
@@ -3128,7 +3128,7 @@
 .crm2-pf-attachment-row-actions > .icon-btn {
   height: 24px;
   min-height: 24px;
-  padding: 3px;
+  padding: var(--hub-ds-space-1);
   width: 24px;
 }
 
@@ -3143,25 +3143,25 @@
 }
 
 .crm2-pf-attachment-validity-pill {
-  background: color-mix(in srgb, var(--texto-suave) 10%, transparent);
+  background: color-mix(in srgb, var(--hub-ds-muted) 10%, transparent);
   border-radius: 999px;
-  color: var(--texto-suave);
-  font-size: 10px;
-  padding: 3px 7px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
   white-space: nowrap;
 }
 
 .crm2-pf-form-footer,
 [data-hub-form-footer]:not(.hub-record-workflow-footer) {
-  background: var(--surface-glass-strong);
-  border-top: var(--glass-border-subtle);
+  background: var(--hub-ds-surface);
+  border-top: 1px solid var(--hub-ds-border);
   border-radius: 999px;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hub-ds-shadow-raised);
   bottom: max(16px, env(safe-area-inset-bottom));
   justify-content: center;
   left: 50%;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   position: fixed;
   top: auto !important;
   transform: translateX(-50%);
@@ -3318,7 +3318,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
   [data-hub-form-footer]:not(.hub-record-workflow-footer) {
     align-items: stretch;
     flex-direction: column-reverse;
-    border-radius: var(--radius-card);
+    border-radius: var(--hub-ds-radius-lg);
     bottom: max(12px, env(safe-area-inset-bottom));
     width: min(calc(100vw - 24px), 360px);
   }
@@ -3373,15 +3373,15 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 
 .crm2-pf-status-pill {
   align-items: center;
-  background: color-mix(in srgb, var(--texto-suave) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--texto-suave) 22%, var(--borda));
+  background: color-mix(in srgb, var(--hub-ds-muted) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-muted) 22%, var(--hub-ds-border));
   border-radius: 999px;
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: inline-flex;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
   justify-content: center;
-  padding: 5px 10px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-3);
   width: fit-content;
 }
 
@@ -3389,7 +3389,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pf-detail-title-row h3 {
@@ -3397,21 +3397,21 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 }
 
 .crm2-pf-status-pill.is-cliente-ativo {
-  background: color-mix(in srgb, var(--color-success, #067647) 12%, transparent);
-  border-color: color-mix(in srgb, var(--color-success, #067647) 28%, var(--borda));
-  color: var(--color-success, #067647);
+  background: color-mix(in srgb, var(--hub-ds-success-text) 12%, transparent);
+  border-color: color-mix(in srgb, var(--hub-ds-success-text) 28%, var(--hub-ds-border));
+  color: var(--hub-ds-success-text);
 }
 
 .crm2-pf-status-pill.is-cliente-inativo {
-  background: color-mix(in srgb, var(--texto-suave) 12%, transparent);
-  border-color: color-mix(in srgb, var(--texto-suave) 24%, var(--borda));
-  color: var(--texto-suave);
+  background: color-mix(in srgb, var(--hub-ds-muted) 12%, transparent);
+  border-color: color-mix(in srgb, var(--hub-ds-muted) 24%, var(--hub-ds-border));
+  color: var(--hub-ds-muted);
 }
 
 .crm2-pf-status-pill.is-novo-cadastro {
-  background: color-mix(in srgb, var(--color-warning, #b54708) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-warning, #b54708) 30%, var(--borda));
-  color: var(--color-warning, #b54708);
+  background: color-mix(in srgb, var(--hub-ds-warning-text) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-warning-text) 30%, var(--hub-ds-border));
+  color: var(--hub-ds-warning-text);
 }
 
 @media (max-width: 900px) {
@@ -3446,7 +3446,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 @media (max-width: 560px) {
   .crm2-pf-company-search-row {
     align-items: center;
-    gap: 6px;
+    gap: var(--hub-ds-space-2);
   }
 
   .crm2-pf-company-search {
@@ -3458,8 +3458,8 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
   .crm2-pf-company-include {
     flex: 0 0 auto;
     min-width: 0;
-    padding-left: 7px;
-    padding-right: 7px;
+    padding-left: var(--hub-ds-space-2);
+    padding-right: var(--hub-ds-space-2);
   }
 
   .crm2-pf-form-attachment-list.is-grid-view {
@@ -3469,53 +3469,53 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pf-filter-bar {
   align-items: end;
   display: flex;
-  margin: 0 0 6px;
+  margin: 0 0 var(--hub-ds-space-2);
 }
 
 /* Acabamento visual da tela de cadastro PF baseado no layout de referência.
  * O bloco de anexos mantém seus componentes e handlers originais; somente o
  * card externo participa do novo grid da tela. */
 .crm2-pessoas-page.hub-form-screen {
-  background: linear-gradient(135deg, rgba(255, 255, 255, .97), rgba(247, 250, 255, .95));
-  border: 1px solid #dfe7f1;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--hub-ds-control) 97%, transparent), rgba(247, 250, 255, .95));
+  border: 1px solid var(--hub-ds-border);
   border-radius: 22px;
   box-shadow: 0 14px 36px rgba(24, 52, 89, .055);
-  padding: 26px 30px 22px;
+  padding: var(--hub-ds-space-5) var(--hub-ds-space-6) var(--hub-ds-space-20);
 }
 
 .crm2-pessoas-page.hub-form-screen .hub-form-screen-header {
   align-items: center;
-  border-bottom: 1px solid #e8eef6;
-  padding-bottom: 20px;
+  border-bottom: 1px solid var(--hub-ds-border);
+  padding-bottom: var(--hub-ds-space-20);
 }
 
 .crm2-pessoas-page.hub-form-screen .hub-form-screen-header h2 {
-  color: #0f1b34;
+  color: var(--hub-ds-text);
   font-size: clamp(24px, 2.2vw, 32px);
-  font-weight: 800;
+  font-weight: var(--hub-ds-weight-heavy);
   letter-spacing: -.025em;
 }
 
 .crm2-pf-form > section,
 .crm2-pf-notes-attachments-grid > .crm2-pf-notes-block,
 .crm2-pf-notes-attachments-grid > .crm2-pf-attachments-container {
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 18px;
   box-shadow: 0 12px 34px rgba(31, 55, 87, .055);
-  padding: 20px 22px;
+  padding: var(--hub-ds-space-20) var(--hub-ds-space-20);
 }
 
 .crm2-pf-form > section .hub-form-section-title,
 .crm2-pf-notes-block .hub-form-section-title,
 .crm2-pf-attachments-container .hub-form-section-title {
-  margin-bottom: 4px;
+  margin-bottom: var(--hub-ds-space-1);
 }
 
 .crm2-pf-form .hub-form-grid > label > span,
 .crm2-pf-inline-form .hub-form-grid > label > span,
 .crm2-pf-view-form .crm2-pf-readonly-field > span {
-  color: #61738e;
+  color: var(--hub-ds-muted);
   font-size: 13px;
   font-weight: 750;
 }
@@ -3525,27 +3525,27 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pf-inline-form .hub-form-grid .config-input,
 .crm2-pf-inline-form .hub-form-grid .crm2-pf-select-trigger,
 .crm2-pf-view-form .crm2-pf-readonly-field .config-input {
-  background: linear-gradient(180deg, #fbfdff, #f7faff);
-  border: 1px solid #dfe7f1;
+  background: linear-gradient(180deg, var(--hub-ds-control), var(--hub-ds-control));
+  border: 1px solid var(--hub-ds-border);
   border-radius: 12px;
   min-height: 46px;
-  padding-left: 13px;
-  padding-right: 13px;
+  padding-left: var(--hub-ds-space-3);
+  padding-right: var(--hub-ds-space-3);
 }
 
 .crm2-pf-form .hub-form-grid textarea,
 .crm2-pf-inline-form .hub-form-grid textarea,
 .crm2-pf-view-form .crm2-pf-readonly-field textarea {
-  background: #fbfdff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 12px;
   min-height: 90px;
-  padding: 13px;
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-pf-notes-attachments-grid {
   align-items: stretch;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
 }
 
 .crm2-pf-notes-attachments-grid > .crm2-pf-notes-block,
@@ -3565,36 +3565,36 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 }
 
 .crm2-pf-form-footer {
-  border: 1px solid #dfe7f1;
+  border: 1px solid var(--hub-ds-border);
   border-radius: 16px;
-  padding: 10px 14px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
 }
 
 @media (max-width: 800px) {
   .crm2-pessoas-page.hub-form-screen {
     border-radius: 18px;
-    padding: 22px 20px;
+    padding: var(--hub-ds-space-20) var(--hub-ds-space-20);
   }
 }
 
 @media (max-width: 640px) {
   .crm2-pessoas-page.hub-form-screen {
     border-radius: 16px;
-    padding: 18px 14px;
+    padding: var(--hub-ds-space-4) var(--hub-ds-space-3);
   }
 
   .crm2-pf-form > section,
   .crm2-pf-notes-attachments-grid > .crm2-pf-notes-block,
   .crm2-pf-notes-attachments-grid > .crm2-pf-attachments-container {
     border-radius: 16px;
-    padding: 16px;
+    padding: var(--hub-ds-space-4);
   }
 }
 
 .crm2-pj-title-row {
   align-items: center;
   display: flex;
-  gap: 14px;
+  gap: var(--hub-ds-space-3);
   justify-content: space-between;
   min-width: min(100%, 620px);
 }
@@ -3605,21 +3605,21 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 }
 
 .crm2-pf-status-pill.is-empresa-ativa {
-  background: color-mix(in srgb, var(--color-success, #067647) 12%, transparent);
-  border-color: color-mix(in srgb, var(--color-success, #067647) 28%, var(--borda));
-  color: var(--color-success, #067647);
+  background: color-mix(in srgb, var(--hub-ds-success-text) 12%, transparent);
+  border-color: color-mix(in srgb, var(--hub-ds-success-text) 28%, var(--hub-ds-border));
+  color: var(--hub-ds-success-text);
 }
 
 .crm2-pf-status-pill.is-empresa-inativa {
-  background: color-mix(in srgb, var(--texto-suave) 12%, transparent);
-  border-color: color-mix(in srgb, var(--texto-suave) 24%, var(--borda));
-  color: var(--texto-suave);
+  background: color-mix(in srgb, var(--hub-ds-muted) 12%, transparent);
+  border-color: color-mix(in srgb, var(--hub-ds-muted) 24%, var(--hub-ds-border));
+  color: var(--hub-ds-muted);
 }
 
 .crm2-pf-filter-actions {
   align-items: center;
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   grid-column: 3;
   grid-template-columns: auto auto auto auto;
   justify-content: end;
@@ -3635,7 +3635,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pf-search-control {
   align-items: center;
   display: flex;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pf-search-control input {
@@ -3664,7 +3664,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 }
 
 .crm2-pf-filter-actions .icon-btn.is-active {
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
 }
 
 .crm2-pf-filter-actions .icon-btn svg {
@@ -3690,7 +3690,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
   }
 
   .crm2-pf-filter-actions {
-    gap: 5px;
+    gap: var(--hub-ds-space-1);
     grid-template-columns: auto auto auto auto;
     width: auto;
   }
@@ -3698,13 +3698,13 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
   .crm2-pf-filter-actions .save-btn {
     font-size: 12px;
     min-height: 34px;
-    padding: 7px 9px;
+    padding: var(--hub-ds-space-2) var(--hub-ds-space-2);
   }
 
   .crm2-pf-filter-actions .icon-btn {
     min-height: 34px;
     min-width: 34px;
-    padding: 6px;
+    padding: var(--hub-ds-space-2);
   }
 
   .crm2-pf-search-control.is-expanded input {
@@ -3718,12 +3718,12 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pf-directory-page .crm2-pessoas-table th:nth-child(3) { width: 16%; }
 .crm2-pf-directory-page .crm2-pessoas-table th:nth-child(4) { width: 27%; }
 .crm2-pf-directory-page .crm2-pessoas-table th:nth-child(5) { width: 17%; }
-.crm2-pf-directory-page .crm2-pf-name-link { color: #104b85; font-size: 14px; }
+.crm2-pf-directory-page .crm2-pf-name-link { color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white)); font-size: 14px; }
 
 .crm2-pf-action-with-icon {
   align-items: center;
   display: inline-flex;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pf-action-with-icon > svg {
@@ -3745,12 +3745,12 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-cadastro-list-heading {
   align-items: center;
   display: flex;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
 .crm2-cadastro-list-back {
-  background: #fff;
+  background: var(--hub-ds-control);
   flex: 0 0 64px;
   height: 64px;
   width: 64px;
@@ -3762,7 +3762,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 
 @media (max-width: 600px) {
   .crm2-cadastro-list-heading {
-    gap: 12px;
+    gap: var(--hub-ds-space-3);
   }
 
   .crm2-cadastro-list-back {
@@ -3779,30 +3779,30 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn {
-  border-radius: var(--radius-button-secondary);
+  border-radius: var(--hub-ds-radius-sm);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
   height: auto;
   min-height: 34px;
   min-width: 0;
-  padding: 6px 10px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .secondary-btn,
 .crm2-pessoas-page .crm2-pf-detail-footer > .secondary-btn,
 .crm2-pessoas-page .crm2-pf-detail-actions > .secondary-btn {
-  background: var(--card);
-  border: 1px solid var(--borda);
-  color: var(--texto);
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
+  color: var(--hub-ds-text);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn,
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn {
-  background: var(--cor-principal);
-  border: 1px solid var(--cor-principal);
-  border-radius: var(--radius-button-primary);
-  color: #fff;
+  background: var(--hub-ds-accent);
+  border: 1px solid var(--hub-ds-accent);
+  border-radius: var(--hub-ds-radius-sm);
+  color: var(--hub-ds-on-accent);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .secondary-btn:hover,
@@ -3811,22 +3811,22 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn:hover:not(:disabled) {
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hub-ds-shadow-raised);
   transform: translateY(-1px);
 }
 
 .crm2-pessoas-page .crm2-pf-form-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-footer > .save-btn:hover:not(:disabled),
 .crm2-pessoas-page .crm2-pf-detail-actions > .save-btn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
+  background: var(--hub-ds-accent-hover);
+  border-color: var(--hub-ds-accent-hover);
 }
 
 .crm2-pessoas-page .crm2-pf-detail-actions > .crm2-pf-detail-more {
-  background: var(--color-surface-muted);
-  border: var(--border-subtle);
-  border-radius: var(--radius-button-secondary);
-  color: var(--texto);
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
+  color: var(--hub-ds-text);
   font-size: 18px;
   height: 34px;
   min-height: 34px;
@@ -3836,17 +3836,17 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 /* Edição inline: ações suspensas, centralizadas e no padrão global do Hub. */
 .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-footer.is-inline-editing {
   align-items: center;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 999px;
   bottom: max(16px, env(safe-area-inset-bottom));
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--hub-ds-shadow-raised);
   display: flex;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: center;
   left: 50%;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   position: fixed;
   right: auto;
   top: auto;
@@ -3858,7 +3858,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 @media (max-width: 600px) {
   .crm2-pessoas-page:not(.hub-form-screen) .crm2-pf-detail-footer.is-inline-editing {
     align-items: stretch;
-    border-radius: var(--radius-card);
+    border-radius: var(--hub-ds-radius-lg);
     bottom: max(12px, env(safe-area-inset-bottom));
     flex-direction: column-reverse;
     width: min(calc(100vw - 24px), 360px);
@@ -3873,24 +3873,24 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pessoas-page:not(.hub-form-screen) > .admin-panel-header {
   align-items: center;
   display: flex;
-  gap: 20px;
+  gap: var(--hub-ds-space-20);
   justify-content: space-between;
-  padding-right: 4px;
+  padding-right: var(--hub-ds-space-1);
 }
 
 .crm2-pf-detail-heading {
   align-items: center;
   display: flex;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
 .crm2-pf-detail-back {
   align-items: center;
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 14px;
-  color: #172941;
+  color: var(--hub-ds-text);
   display: inline-flex;
   flex: 0 0 64px;
   height: 64px;
@@ -3903,12 +3903,12 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
 }
 
 .crm2-pf-detail-heading .crm2-pf-detail-title-row h3 {
-  color: #0f1b34;
+  color: var(--hub-ds-text);
   font-size: clamp(24px, 2.2vw, 30px);
   letter-spacing: -.025em;
   line-height: 1.05;
@@ -3916,17 +3916,17 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 }
 
 .crm2-pf-detail-meta {
-  color: #6a7c96;
+  color: var(--hub-ds-muted);
   font-size: 14px;
   font-weight: 650;
-  margin: 6px 0 0;
+  margin: var(--hub-ds-space-2) 0 0;
 }
 
 .crm2-pf-detail-actions {
   align-items: center;
   display: flex;
   flex: 0 0 auto;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   justify-content: flex-end;
 }
 
@@ -3940,8 +3940,8 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 .crm2-pf-detail-actions > .secondary-btn,
 .crm2-pf-detail-actions > .save-btn {
   font-size: 14px;
-  font-weight: 800;
-  padding: 0 22px;
+  font-weight: var(--hub-ds-weight-heavy);
+  padding: 0 var(--hub-ds-space-20);
 }
 
 .crm2-pf-detail-actions > .save-btn {
@@ -3950,10 +3950,10 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 
 .crm2-pf-detail-more {
   align-items: center;
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 13px;
-  color: #17315a;
+  color: var(--hub-ds-text);
   display: inline-flex;
   justify-content: center;
   padding: 0;
@@ -3964,12 +3964,12 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
   align-items: center;
   background: transparent;
   border: 0;
-  border-top: 1px solid #e8eef6;
+  border-top: 1px solid var(--hub-ds-border);
   border-radius: 0;
   box-shadow: none;
   justify-content: flex-end;
   margin: 0;
-  padding: 18px 0 0;
+  padding: var(--hub-ds-space-4) 0 0;
   position: static;
   transform: none;
   width: 100%;
@@ -3990,7 +3990,7 @@ body:has(.modal-backdrop, .cnpj-lookup-backdrop, .crm2-opp-filter-modal-backdrop
 @media (max-width: 600px) {
   .crm2-pf-detail-heading {
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--hub-ds-space-3);
   }
 
   .crm2-pf-detail-back {

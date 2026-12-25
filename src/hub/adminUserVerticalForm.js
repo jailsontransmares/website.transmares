@@ -120,7 +120,7 @@ function injetarLayoutVerticalUsuario() {
       z-index: 2 !important;
       margin-top: 12px !important;
       padding: 14px 0 0 !important;
-      background: var(--surface, rgba(255, 255, 255, 0.92)) !important;
+      background: var(--hub-ds-control) !important;
       justify-content: flex-start !important;
     }
 

@@ -6,17 +6,6 @@
  * operadoras, planos da operadora, editores de operadora, plano e tabela de preços).
  */
 .simsaude-vidro {
-  --cor-principal: var(--hub-ds-accent);
-  --color-primary: var(--hub-ds-accent);
-  --cor-destaque: var(--hub-ds-warning-text);
-  --texto: var(--hub-ds-text);
-  --texto-suave: var(--hub-ds-muted);
-  --borda: var(--hub-ds-border);
-  --card: var(--hub-ds-control);
-  --fundo: var(--hub-ds-subtle);
-  --radius-card: var(--hub-ds-radius-lg);
-  --radius-input: var(--hub-ds-radius-sm);
-  --shadow-card: var(--hub-ds-shadow-overlay);
   color: var(--hub-ds-text);
   font-family: var(--hub-ds-font);
 }
@@ -28,11 +17,11 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   margin: 0;
   padding: 0;
 }
-.simsaude-vidro .simsaude-page-title { display: flex; flex: 0 1 auto; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.simsaude-vidro .simsaude-page-title { display: flex; flex: 0 1 auto; align-items: center; flex-wrap: wrap; gap: var(--hub-ds-space-3); min-width: 0; }
 .simsaude-vidro .simsaude-page-title :is(h2, .saude-count) { white-space: nowrap; }
 .simsaude-vidro .simsaude-page-title h2 {
   margin: 0;
@@ -40,18 +29,18 @@
   font: 700 var(--hub-ds-text-title-s)/1.2 var(--hub-ds-font);
   letter-spacing: -.8px;
 }
-.simsaude-vidro .simsaude-page-title p { margin: 2px 0 0; color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); }
+.simsaude-vidro .simsaude-page-title p { margin: var(--hub-ds-space-0) 0 0; color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); }
 .simsaude-vidro :is(.simsaude-header-actions, .simsaude-page-actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
 }
 .simsaude-vidro .simsaude-header-actions { flex: 0 1 auto; margin-left: auto; }
 /* Catálogo: título e ações na mesma linha; o grupo de ações desce inteiro quando falta espaço. */
-.simsaude-vidro .simsaude-catalog-page-head { flex-wrap: wrap; row-gap: 12px; }
+.simsaude-vidro .simsaude-catalog-page-head { flex-wrap: wrap; row-gap: var(--hub-ds-space-3); }
 .simsaude-vidro .simsaude-catalog-page-head .simsaude-page-title { flex: 0 1 auto; }
 .simsaude-vidro .simsaude-catalog-page-head .simsaude-page-title h2 { white-space: nowrap; }
 .simsaude-vidro .simsaude-catalog-page-head .simsaude-header-actions { flex: 1 1 auto; justify-content: flex-end; }
@@ -79,7 +68,7 @@
   color: var(--hub-ds-text);
   font-family: var(--hub-ds-font);
   font-size: var(--hub-ds-text-label);
-  font-weight: 600;
+  font-weight: var(--hub-ds-weight-semibold);
   box-shadow: none;
   transition: var(--hub-ds-transition);
 }
@@ -116,8 +105,8 @@
   right: -6px;
   height: 16px;
   min-width: 16px;
-  padding: 0 4px;
-  font-size: 9px;
+  padding: 0 var(--hub-ds-space-1);
+  font-size: var(--hub-ds-text-caption);
 }
 .simsaude-vidro :is(.save-btn, .secondary-btn, .icon-btn):disabled { opacity: .62; cursor: not-allowed; }
 .simsaude-vidro .simsaude-filter-count { background: var(--hub-ds-selected); color: var(--hub-ds-on-selected); }
@@ -150,7 +139,7 @@
 .simsaude-vidro .simsaude-carencia-copy-controls label span {
   color: var(--hub-ds-muted);
   font-size: var(--hub-ds-text-caption);
-  font-weight: 600;
+  font-weight: var(--hub-ds-weight-semibold);
 }
 .simsaude-vidro .simsaude-field { font-size: var(--hub-ds-text-label); }
 .simsaude-vidro :is(.simsaude-field, .simsaude-filters) :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="color"]), select),
@@ -196,7 +185,7 @@
   background: none;
   box-shadow: none;
 }
-.simsaude-vidro .simsaude-card > header { padding: 0 0 10px; border: 0; background: none; }
+.simsaude-vidro .simsaude-card > header { padding: 0 0 var(--hub-ds-space-3); border: 0; background: none; }
 .simsaude-vidro :is(.simsaude-card > header h3, .simsaude-card > h3, .simsaude-editor > header h3) {
   margin: 0;
   color: var(--hub-ds-text);
@@ -210,7 +199,7 @@
 .simsaude-vidro :is(.simsaude-band-editor) { border-color: var(--hub-ds-border); }
 .simsaude-vidro .simsaude-operator-summary {
   margin: 0;
-  padding: 14px 16px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-4);
   border: 1px solid var(--hub-ds-border);
   border-radius: var(--hub-ds-radius-md);
   background: var(--hub-ds-subtle);
@@ -234,7 +223,7 @@
 .simsaude-vidro .simsaude-table-wrap table:not(.simsaude-catalog-table) { min-width: 720px; }
 .simsaude-vidro .hub-data-table :is(td, th) {
   height: 40px;
-  padding: 5px 12px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-3);
   border-color: var(--hub-ds-border);
   color: var(--hub-ds-text);
   font-size: var(--hub-ds-text-label);
@@ -301,7 +290,7 @@
   right: 0;
   z-index: 40;
   width: min(440px, calc(100vw - 32px));
-  padding: 14px;
+  padding: var(--hub-ds-space-3);
   border: 1px solid var(--hub-ds-border);
   border-radius: var(--hub-ds-radius-md);
   background: var(--hub-ds-glass-strong);
@@ -312,12 +301,12 @@
   font-family: var(--hub-ds-font);
   text-align: left;
 }
-.simsaude-vidro .simsaude-filter-popover-head { margin: 0 0 12px; }
+.simsaude-vidro .simsaude-filter-popover-head { margin: 0 0 var(--hub-ds-space-3); }
 .simsaude-vidro .simsaude-filter-popover-head h3 { margin: 0; color: var(--hub-ds-text); font: 700 var(--hub-ds-text-label)/1.3 var(--hub-ds-font); }
 .simsaude-vidro .simsaude-filter-popover .simsaude-filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   margin: 0;
   padding: 0;
   border: 0;
@@ -329,9 +318,9 @@
   grid-column: 1 / -1;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin: 2px 0 0;
-  padding: 12px 0 0;
+  gap: var(--hub-ds-space-2);
+  margin: var(--hub-ds-space-0) 0 0;
+  padding: var(--hub-ds-space-3) 0 0;
   border-top: 1px solid var(--hub-ds-border);
 }
 @media (prefers-reduced-transparency: reduce) {

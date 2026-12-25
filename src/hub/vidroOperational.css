@@ -49,7 +49,7 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
 .hub-vidro-operacional .tm-panel {
   grid-template-columns: minmax(0, 480px);
   place-content: center;
-  padding: 16px;
+  padding: var(--hub-ds-space-4);
 }
 .hub-vidro-operacional .tm-panel > .small-modal {
   width: 100%;
@@ -70,7 +70,7 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
   gap: var(--hub-ds-space-3);
   margin-block-end: var(--hub-ds-space-5);
 }
-.hub-vidro-intro p { margin: 7px 0 0; }
+.hub-vidro-intro p { margin: var(--hub-ds-space-2) 0 0; }
 
 .hub-vidro-ar .ar-flow.ar-flow-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -82,16 +82,16 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
   border: 1px solid var(--hub-ds-border);
   border-radius: var(--hub-ds-panel-radius);
   box-shadow: var(--hub-ds-panel-shadow);
-  padding: 22px;
+  padding: var(--hub-ds-space-20);
 }
 .hub-vidro-ar .ar-flow-card-header { border: 0; padding: 0; }
-.hub-vidro-ar .ar-flow-card-header .hub-ds-heading { margin: 0 0 4px; }
+.hub-vidro-ar .ar-flow-card-header .hub-ds-heading { margin: 0 0 var(--hub-ds-space-1); }
 .hub-vidro-ar .ar-flow-card-body { display: grid; align-content: start; gap: var(--hub-ds-space-3); }
 .hub-vidro-ar .ar-links-header-action:has(.ar-action-box:not(:has(*))),
 .hub-vidro-ar .ar-links-result:empty { display: none; }
 .hub-vidro-ar .ar-action-status.is-error { color: var(--hub-ds-danger-text); }
 .hub-vidro-ar .ar-action-status.is-success { color: var(--hub-ds-success-text); }
-.hub-vidro-ar .ar-autocomplete-wrap > span { color: var(--hub-ds-text); font-size: 13px; font-weight: 600; }
+.hub-vidro-ar .ar-autocomplete-wrap > span { color: var(--hub-ds-text); font-size: 13px; font-weight: var(--hub-ds-weight-semibold); }
 .hub-vidro-ar .ar-mvp-input,
 .hub-vidro-admin .partner-form-screen .config-input:not(.hub-native-select-native, .hub-native-select-trigger) {
   min-height: var(--hub-ds-control-height);
@@ -120,7 +120,7 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
 .hub-vidro-ar .ar-whatsapp-preview pre { font-size: 13px; }
 .hub-vidro-ar :is(.ar-copy-budget-btn, .ar-generated-link-actions .link-sub-btn) {
   min-height: 36px;
-  padding: 6px 12px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   border: 1px solid var(--hub-ds-control-border);
   border-radius: var(--hub-ds-control-radius);
   background: var(--hub-ds-control);
@@ -145,7 +145,7 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
 .hub-vidro-admin .admin-partners-main-actions .admin-users-search {
   flex: 1 1 230px;
   max-width: 350px;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   min-height: var(--hub-ds-control-height);
   border: 1px solid var(--hub-ds-control-border);
   border-radius: var(--hub-ds-control-radius);
@@ -157,7 +157,7 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
 .hub-vidro-admin .admin-partners-main-actions :is(.crm2-parceiros-action-menu, .crm2-parceiros-filter-menu) { flex: 0 0 auto; }
 .hub-vidro-admin .admin-partners-main-actions summary.hub-ds-button {
   width: auto;
-  padding-inline: 12px;
+  padding-inline: var(--hub-ds-space-3);
   border-color: var(--hub-ds-control-border);
   border-radius: var(--hub-ds-control-radius);
   background: var(--hub-ds-control);
@@ -185,8 +185,8 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
 .hub-vidro-admin .admin-partner-row:hover td { background: var(--hub-ds-subtle); }
 .hub-vidro-admin .admin-user-name-link { color: var(--hub-ds-accent); }
 .hub-vidro-admin .admin-partners-data-table [data-column="codigo_revendedor"] { white-space: nowrap; }
-.hub-vidro-admin .crm2-parceiros-list-content .hub-pagination { padding-inline: 16px; }
-.hub-vidro-admin .hub-vidro-parceiros-resumo { margin: 0; padding: 12px 16px; }
+.hub-vidro-admin .crm2-parceiros-list-content .hub-pagination { padding-inline: var(--hub-ds-space-4); }
+.hub-vidro-admin .hub-vidro-parceiros-resumo { margin: 0; padding: var(--hub-ds-space-3) var(--hub-ds-space-4); }
 .hub-vidro-admin .crm2-parceiros-list-content > :is(.admin-message, .hub-ds-message, .admin-partners-column-picker, .admin-partners-bulk-bar) {
   margin: 0 var(--hub-ds-space-4) var(--hub-ds-space-4);
 }
@@ -207,11 +207,11 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
-  padding: 2px 2px var(--hub-ds-space-3);
+  padding: var(--hub-ds-space-0) var(--hub-ds-space-0) var(--hub-ds-space-3);
 }
 .hub-vidro-admin .partner-form-screen .partner-modal-tab {
   font-size: 14px;
-  padding-inline: 13px;
+  padding-inline: var(--hub-ds-space-3);
   border-radius: var(--hub-ds-nav-radius);
 }
 .hub-vidro-admin .partner-form-screen .partner-modal-tab:is(:hover, .is-active) {
@@ -232,13 +232,13 @@ html:has(.hub-vidro-operacional) { scrollbar-gutter: auto; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--hub-ds-space-3) var(--hub-ds-space-4);
 }
-.hub-vidro-admin .partner-form-screen label { position: relative; display: grid; gap: 6px; min-width: 0; }
+.hub-vidro-admin .partner-form-screen label { position: relative; display: grid; gap: var(--hub-ds-space-2); min-width: 0; }
 /* O seletor do HUB copia a apresentação do select oculto para a casca visível. */
 .hub-vidro-admin .partner-form-screen .hub-native-select-shell {
   width: 100% !important;
   height: auto !important;
   min-height: var(--hub-ds-control-height) !important;
-  padding: 0 34px 0 10px !important;
+  padding: 0 var(--hub-ds-space-6) 0 var(--hub-ds-space-3) !important;
   border: 1px solid var(--hub-ds-control-border) !important;
   border-radius: var(--hub-ds-control-radius) !important;
   background: var(--hub-ds-control) !important;

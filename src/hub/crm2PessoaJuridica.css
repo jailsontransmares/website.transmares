@@ -1,5 +1,5 @@
 .crm2-pj-tabs {
-  margin: 0 0 18px;
+  margin: 0 0 var(--hub-ds-space-4);
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -9,7 +9,7 @@
 }
 
 .crm2-pj-attachments {
-  margin-top: 18px;
+  margin-top: var(--hub-ds-space-4);
 }
 
 .crm2-pj-attachments .hub-form-section-title {
@@ -20,7 +20,7 @@
 
 .crm2-pj-attachments .crm2-pf-attachment-draft-row {
   align-items: start;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -42,19 +42,19 @@
 
 .crm2-pj-attachment-grid {
   display: grid;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  margin-top: 14px;
+  margin-top: var(--hub-ds-space-3);
 }
 
 .crm2-pj-attachment-card {
-  background: var(--fundo-card, #fff);
-  border: 1px solid var(--borda);
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 12px;
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
-  padding: 12px;
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-pj-attachment-preview {
@@ -86,7 +86,7 @@
 
 .crm2-pj-attachment-meta {
   display: grid;
-  gap: 4px;
+  gap: var(--hub-ds-space-1);
   min-width: 0;
 }
 
@@ -97,61 +97,61 @@
 }
 
 .crm2-pj-attachment-meta small {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
 }
 
 .crm2-pj-attachment-validity {
   border-radius: 999px;
   display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
   justify-self: start;
-  padding: 3px 8px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pj-attachment-validity.is-valido {
-  background: #e7f7ee;
-  color: #167344;
+  background: var(--hub-ds-success-bg);
+  color: light-dark(var(--hub-ds-success-text), color-mix(in srgb, var(--hub-ds-success-text) 35%, white));
 }
 
 .crm2-pj-attachment-validity.is-vencendo {
-  background: #fff4d6;
-  color: #8a5a00;
+  background: var(--hub-ds-warning-bg);
+  color: light-dark(var(--hub-ds-warning-text), color-mix(in srgb, var(--hub-ds-warning-text) 35%, white));
 }
 
 .crm2-pj-attachment-validity.is-vencido {
-  background: #fde8e8;
-  color: #b42318;
+  background: var(--hub-ds-danger-bg);
+  color: light-dark(var(--hub-ds-danger-text), color-mix(in srgb, var(--hub-ds-danger-text) 35%, white));
 }
 
 .crm2-pj-attachment-validity.is-sem-validade {
-  background: var(--fundo-suave, #f5f7fa);
-  color: var(--texto-suave);
+  background: var(--hub-ds-subtle);
+  color: var(--hub-ds-muted);
 }
 
 .crm2-pj-attachment-actions {
   display: flex;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   justify-content: flex-end;
 }
 
 .crm2-pj-attachment-drafts {
   display: grid;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--hub-ds-space-2);
+  margin-top: var(--hub-ds-space-3);
 }
 
 .crm2-pj-attachment-draft {
   align-items: center;
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   grid-template-columns: minmax(0, 1fr) 160px auto;
 }
 
 .crm2-pj-status-section small {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   display: block;
-  margin-top: 6px;
+  margin-top: var(--hub-ds-space-2);
 }
 
 .crm2-pj-detail-layout,
@@ -161,7 +161,7 @@
 
 .crm2-pj-form-layout {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
 }
 
 .crm2-pj-form-layout > .crm2-pf-notes-attachments-grid {

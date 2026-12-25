@@ -6,59 +6,17 @@
  * O escopo fica no body para alcançar também os modais movidos para fora do #app.
  */
 body:has(> #app > .hub-vidro-crm2) {
-  --cor-principal: var(--hub-ds-accent);
-  --color-primary: var(--hub-ds-accent);
-  --azul-primario: var(--hub-ds-accent);
-  --link-color: var(--hub-ds-accent);
-  --color-primary-dark: var(--hub-ds-accent-hover);
-  --color-primary-soft: var(--hub-ds-selected);
-  --texto: var(--hub-ds-text);
-  --text-color: var(--hub-ds-text);
-  --color-text: var(--hub-ds-text);
-  --color-navy: var(--hub-ds-text);
-  --texto-suave: var(--hub-ds-muted);
-  --muted-text: var(--hub-ds-muted);
-  --hub-muted: var(--hub-ds-muted);
-  --color-text-muted: var(--hub-ds-muted);
-  --borda: var(--hub-ds-border);
-  --border-color: var(--hub-ds-border);
-  --hub-border: var(--hub-ds-border);
-  --color-border: var(--hub-ds-border);
-  --border-subtle: 1px solid var(--hub-ds-control-border);
-  --glass-border-subtle: 1px solid var(--hub-ds-border);
-  --card: var(--hub-ds-control);
-  --fundo-card: var(--hub-ds-control);
-  --surface: var(--hub-ds-control);
-  --surface-color: var(--hub-ds-control);
-  --color-surface: var(--hub-ds-control);
-  --hub-surface: var(--hub-ds-control);
-  --surface-glass-strong: var(--hub-ds-surface);
-  --surface-muted: var(--hub-ds-subtle);
-  --color-surface-muted: var(--hub-ds-subtle);
-  --glass-blue-bg: var(--hub-ds-subtle);
-  --radius-card: var(--hub-ds-radius-lg);
-  --radius-card-compact: var(--hub-ds-radius-md);
-  --radius-input: var(--hub-ds-radius-sm);
-  --radius-control: var(--hub-ds-radius-sm);
-  --radius-button-primary: var(--hub-ds-radius-sm);
-  --radius-button-secondary: var(--hub-ds-radius-sm);
-  --shadow-card: var(--hub-ds-shadow-overlay);
   --shadow-button: var(--hub-ds-shadow-raised);
-  --transition-fast: var(--hub-ds-duration-fast) var(--hub-ds-ease);
-  --color-success: var(--hub-ds-success-text);
-  --color-warning: var(--hub-ds-warning-text);
-  --color-danger: var(--hub-ds-danger-text);
-  --color-error: var(--hub-ds-danger-text);
 }
 
 /* Painel de cada tela: superfície opaca, raio lg e sombra de sobreposição. */
-.hub-vidro-crm2 > main > .hub-ds-nav { margin-block: 15px 18px; }
+.hub-vidro-crm2 > main > .hub-ds-nav { margin-block: var(--hub-ds-space-4) var(--hub-ds-space-4); }
 .hub-vidro-crm2 :is(.admin-panel, .hub-form-screen):is([class*="crm2-"], .ar-crm-client-screen) {
   width: 100%;
   max-width: none;
   min-width: 0;
   margin: 0;
-  padding: 22px;
+  padding: var(--hub-ds-space-20);
   color: var(--hub-ds-text);
   font-family: var(--hub-ds-font);
   background: var(--hub-ds-surface);
@@ -126,7 +84,7 @@ body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related
   background: var(--hub-ds-control);
   color: var(--hub-ds-text);
   font-family: var(--hub-ds-font);
-  font-weight: 600;
+  font-weight: var(--hub-ds-weight-semibold);
   box-shadow: none;
   transition: var(--hub-ds-transition);
 }
@@ -191,7 +149,7 @@ body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related
   gap: var(--hub-ds-space-1);
   width: max-content;
   max-width: 100%;
-  padding: 5px;
+  padding: var(--hub-ds-space-1);
   overflow-x: auto;
   scrollbar-width: thin;
   border: 0;
@@ -204,7 +162,7 @@ body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related
 .hub-vidro-crm2 :is(.crm2-cadastro-tabs, .crm2-settings-nav, .crm2-comm-section-tabs, .crm2-auto-section-tabs, .crm2-comm-tabs, .crm2-opp-module-nav) > :is(button, a) {
   flex: none;
   min-height: var(--hub-ds-control-height-sm);
-  padding: 6px 14px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   border: 0;
   border-radius: var(--hub-ds-radius-pill);
   background: transparent;
@@ -236,7 +194,7 @@ body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related
   background: var(--hub-ds-subtle);
   color: var(--hub-ds-muted);
   font-size: var(--hub-ds-text-caption);
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
   border-color: var(--hub-ds-border);
 }
 .hub-vidro-crm2 :is(.admin-table, .hub-data-table, .crm2-opp-table, .crm2-cadastro-table table) td {
@@ -332,7 +290,7 @@ body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related
 
 /* Mensagens e estados de carregamento, vazio e erro. */
 .hub-vidro-crm2 .admin-message {
-  padding: 12px 14px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
   border: 1px solid transparent;
   border-radius: var(--hub-ds-radius-sm);
   background: var(--hub-ds-info-bg);
@@ -355,9 +313,9 @@ body:has(> #app > .hub-vidro-crm2) :is(.crm2-opp-filter-modal, .crm2-opp-related
 .hub-vidro-crm2 :is(.crm2-opp-pill, .crm2-pedidos-status, .crm2-pedidos-financial, .crm2-comm-status, .crm2-comm-integration-status, .crm2-auto-status, .crm2-pf-status-pill, .crm2-opp-detail-badge) {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   min-height: 24px;
-  padding: 2px 9px;
+  padding: var(--hub-ds-space-0) var(--hub-ds-space-2);
   border: 0;
   border-radius: var(--hub-ds-radius-pill);
   background: var(--hub-ds-neutral-bg);

@@ -118,7 +118,7 @@ function injetarEstilosAvatar() {
       font-weight: 750;
       line-height: 1.35;
       background: rgba(41, 72, 149, 0.10);
-      color: var(--cor-principal, #294895);
+      color: var(--hub-ds-accent);
     }
 
     .hub-profile-avatar-message.error {

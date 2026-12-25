@@ -53,20 +53,20 @@ function injetarEstilos() {
   style.textContent = `
     .operations-corretora-placeholder .operations-placeholder-card {
       background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.90), var(--glass-blue-bg)),
-        var(--surface-glass-strong);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: var(--glass-border-subtle);
-      border-radius: var(--radius-card-highlight);
-      box-shadow: var(--shadow-card);
+        linear-gradient(135deg, rgba(255, 255, 255, 0.90), var(--hub-ds-subtle)),
+        var(--hub-ds-surface);
+      backdrop-filter: var(--hub-ds-card-blur);
+      -webkit-backdrop-filter: var(--hub-ds-card-blur);
+      border: 1px solid var(--hub-ds-border);
+      border-radius: var(--hub-ds-radius-lg);
+      box-shadow: var(--hub-ds-shadow-raised);
       display: grid;
       gap: 16px;
       padding: 26px;
     }
 
     .operations-corretora-placeholder .operations-placeholder-card h2 {
-      color: var(--color-navy);
+      color: var(--hub-ds-text);
       font-size: 26px;
       font-weight: 800;
       margin: 0;
@@ -77,7 +77,7 @@ function injetarEstilos() {
     }
 
     .operations-corretora-placeholder .operations-placeholder-card p {
-      color: var(--texto-suave);
+      color: var(--hub-ds-muted);
       margin: 0;
       max-width: 72ch;
     }
@@ -87,7 +87,7 @@ function injetarEstilos() {
       gap: 8px;
       margin: 0;
       padding-left: 18px;
-      color: var(--texto-suave);
+      color: var(--hub-ds-muted);
     }
   `;
   document.head.appendChild(style);

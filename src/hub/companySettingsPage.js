@@ -1,5 +1,5 @@
 import { supabase, exigirSupabaseConfigurado } from './supabaseClient.js';
-import { createIcons, Plus, Trash2 } from 'lucide';
+import { createIcons } from './icones/index.js';
 import { salvarCorretoraViaRpc } from './companySettingsSaveRpcFix.js';
 import { hasPermission, normalizarPermissoes } from './services/permissionService.js';
 import {
@@ -83,7 +83,7 @@ function injetarEstilos() {
     }
 
     .company-settings-card-header {
-      border-bottom: 1px solid color-mix(in srgb, var(--cor-principal) 10%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--hub-ds-accent) 10%, transparent);
       display: grid;
       gap: 3px;
       margin-bottom: 12px;
@@ -92,7 +92,7 @@ function injetarEstilos() {
     }
 
     .company-settings-card-header h2 {
-      color: var(--texto);
+      color: var(--hub-ds-text);
       font-size: 15px;
       font-weight: 800;
       line-height: 1.25;
@@ -135,7 +135,7 @@ function injetarEstilos() {
     }
 
     .company-settings-partner-row label > span {
-      color: var(--texto-suave);
+      color: var(--hub-ds-muted);
       font-size: 12px;
       font-weight: 400;
       line-height: 1.25;
@@ -155,7 +155,7 @@ function injetarEstilos() {
     }
 
     .company-settings-partners-empty {
-      color: var(--texto-suave);
+      color: var(--hub-ds-muted);
       font-size: 13px;
       margin: 0;
       padding: 4px 0;
@@ -192,8 +192,8 @@ function injetarEstilos() {
     }
 
     .company-settings-upload:focus-within {
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-principal) 18%, transparent);
-      outline: 2px solid color-mix(in srgb, var(--cor-principal) 42%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--hub-ds-accent) 18%, transparent);
+      outline: 2px solid color-mix(in srgb, var(--hub-ds-accent) 42%, transparent);
       outline-offset: 2px;
     }
 
@@ -244,7 +244,7 @@ function injetarEstilos() {
     }
 
     .company-settings-grid label > span {
-      color: var(--texto-suave);
+      color: var(--hub-ds-muted);
       font-size: 12px;
       font-weight: 400;
       line-height: 1.25;
@@ -263,13 +263,13 @@ function injetarEstilos() {
       width: 100%;
       max-width: 148px;
       height: 96px;
-      border-radius: var(--radius-card-compact, 14px);
+      border-radius: var(--hub-ds-radius-md);
       border: 1px solid rgba(148, 163, 184, 0.28);
       background: rgba(248, 250, 252, 0.9);
       display: grid;
       place-items: center;
       overflow: hidden;
-      color: var(--text-muted, #64748b);
+      color: var(--hub-ds-muted);
       font-weight: 800;
       text-align: center;
       padding: 10px;
@@ -557,7 +557,6 @@ function atualizarListaSocios({ focarUltimo = false } = {}) {
 
   lista.innerHTML = renderListaSocios();
   createIcons({
-    icons: { Plus, Trash2 },
     root: document.querySelector('.company-settings-page') || lista,
     attrs: { 'stroke-width': 1.9 }
   });

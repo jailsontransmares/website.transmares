@@ -349,7 +349,7 @@ function aplicarEstilosMenuUsuario() {
       font-weight: 800;
       letter-spacing: -0.03em;
       color: #ffffff;
-      background: linear-gradient(135deg, var(--cor-principal, #294895), var(--cor-destaque, #16A34A));
+      background: var(--hub-ds-avatar);
       box-shadow: inset 0 0 0 1px rgba(255,255,255,0.24);
       flex: 0 0 auto;
     }

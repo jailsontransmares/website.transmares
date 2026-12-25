@@ -1,4 +1,4 @@
-const MODAL_SELECTOR = '.modal-backdrop, .fin-modal-backdrop';
+const MODAL_SELECTOR = '.modal-backdrop, .fin-modal-backdrop, .cartas-overlay';
 const DIALOG_SELECTOR = '[role="dialog"], .small-modal, .fin-modal';
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -12,8 +12,49 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])'
 ].join(',');
 
-const previousFocus = new WeakMap();
+// Um item por nível de modal aberto. Sobrevive a renderizações que recriam a tela.
+const returnStack = [];
+const knownModals = new WeakSet();
+let lastFocus = null;
 let activeModal = null;
+
+const DESCRIPTOR_ATTRIBUTES = ['onclick', 'aria-label', 'title', 'href', 'name', 'type', 'class'];
+
+function describe(element) {
+  if (!element || element === document.body) return null;
+  const attributes = Array.from(element.attributes)
+    .filter(({ name }) => name.startsWith('data-') || DESCRIPTOR_ATTRIBUTES.includes(name))
+    .map(({ name, value }) => [name, value]);
+  const descriptor = { element, id: element.id, tag: element.tagName, attributes, text: element.textContent.trim(), index: 0 };
+  descriptor.index = Math.max(0, findMatches(descriptor).indexOf(element));
+  return descriptor;
+}
+
+function findMatches({ tag, attributes, text }) {
+  return Array.from(document.getElementsByTagName(tag)).filter(element =>
+    element.textContent.trim() === text
+    && attributes.every(([name, value]) => element.getAttribute(name) === value));
+}
+
+function restoreFocus(descriptor) {
+  let target = descriptor && (document.contains(descriptor.element)
+    ? descriptor.element
+    : (descriptor.id && document.getElementById(descriptor.id)) || findMatches(descriptor)[descriptor.index]);
+  if (!target || !isVisible(target)) {
+    target = document.querySelector('.hub-page-content') || document.querySelector('main');
+    if (target && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  }
+  target?.focus({ preventScroll: true });
+}
+
+function rememberFocus(element) {
+  const modal = element?.closest(MODAL_SELECTOR);
+  if (element && (!modal || knownModals.has(modal))) lastFocus = describe(element);
+}
+
+document.addEventListener('focusin', event => rememberFocus(event.target.closest?.('*')), true);
+// Nem todo navegador foca o botão no clique.
+document.addEventListener('click', event => rememberFocus(event.target.closest?.('button, a[href], input, [tabindex]')), true);
 
 function isVisible(element) {
   return Boolean(element && (element.offsetWidth || element.offsetHeight || element.getClientRects().length));
@@ -52,11 +93,7 @@ function enhanceModal(backdrop) {
   dialog.setAttribute('aria-modal', 'true');
   if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
   ensureHeadingId(dialog);
-
-  if (!previousFocus.has(backdrop)) {
-    const focused = document.activeElement;
-    previousFocus.set(backdrop, focused && !dialog.contains(focused) ? focused : null);
-  }
+  knownModals.add(backdrop);
 }
 
 function updateScrollLock() {
@@ -84,7 +121,10 @@ function focusTrap(event) {
 
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
-  if (event.shiftKey && document.activeElement === first) {
+  if (document.activeElement === document.body || document.activeElement === dialog) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && document.activeElement === first) {
     event.preventDefault();
     last.focus();
   } else if (!event.shiftKey && document.activeElement === last) {
@@ -116,36 +156,28 @@ function syncModals() {
     enhanceModal(modal);
   });
   const nextModal = openModals[openModals.length - 1] || null;
+  let closed = null;
+  while (returnStack.length > openModals.length) closed = { to: returnStack.pop() };
+  while (returnStack.length < openModals.length) returnStack.push(lastFocus);
 
   if (nextModal !== activeModal) {
     activeModal = nextModal;
-    if (activeModal) {
+    if (activeModal && !closed) {
       focusInitialElement(getDialog(activeModal));
     }
   }
 
   updateScrollLock();
-
-  if (!activeModal && previousFocus.size) {
-    // O foco é restaurado no callback de remoção abaixo para preservar a referência correta.
-    document.querySelectorAll(MODAL_SELECTOR).forEach(modal => previousFocus.delete(modal));
-  }
+  if (closed) restoreFocus(closed.to);
 }
 
-const observer = new MutationObserver(() => {
-  const previousModal = activeModal;
-  syncModals();
+const observer = new MutationObserver(syncModals);
 
-  if (!activeModal && previousModal) {
-    const trigger = previousFocus.get(previousModal);
-    previousFocus.delete(previousModal);
-    if (trigger && document.contains(trigger)) trigger.focus({ preventScroll: true });
-  }
-});
-
-document.addEventListener('keydown', event => {
+// Em window para rodar antes dos ouvintes do documento e ver a lista ainda aberta.
+window.addEventListener('keydown', event => {
   if (!activeModal) return;
   if (event.key === 'Escape') {
+    if (document.querySelector('[role="combobox"][aria-expanded="true"]')) return;
     event.preventDefault();
     closeWithEscape();
     return;

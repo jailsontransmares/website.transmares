@@ -8,11 +8,11 @@
   display: flex;
   align-items: center;
   height: 36px;
-  padding: 0 28px 0 10px;
-  background: white;
-  border: 1px solid #c7d9ea;
+  padding: 0 var(--hub-ds-space-5) 0 var(--hub-ds-space-3);
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-control-border);
   border-radius: 10px;
-  color: #243e5e;
+  color: var(--hub-ds-text);
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
@@ -42,7 +42,7 @@
 }
 
 .saude-status-filter[open] > summary {
-  border-color: #085cc5;
+  border-color: var(--hub-ds-accent);
 }
 
 .saude-status-filter-menu {
@@ -51,11 +51,11 @@
   right: 0;
   z-index: 20;
   display: grid;
-  gap: 4px;
+  gap: var(--hub-ds-space-1);
   min-width: 220px;
-  padding: 8px;
-  background: white;
-  border: 1px solid #c7d9ea;
+  padding: var(--hub-ds-space-2);
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-control-border);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(36, 62, 94, 0.14);
 }
@@ -63,17 +63,17 @@
 .saude-status-filter-option {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   min-height: 30px;
-  padding: 0 6px;
+  padding: 0 var(--hub-ds-space-2);
   border-radius: 6px;
-  color: #243e5e;
+  color: var(--hub-ds-text);
   font-size: 13px;
   cursor: pointer;
 }
 
 .saude-status-filter-option:hover {
-  background: #eef5fc;
+  background: var(--hub-ds-subtle);
 }
 
 .saude-status-filter-option input {
@@ -81,16 +81,16 @@
 }
 
 .saude-status-filter-clear {
-  margin-top: 4px;
+  margin-top: var(--hub-ds-space-1);
   min-height: 30px;
   border: 0;
-  border-top: 1px solid #d1e0ef;
+  border-top: 1px solid var(--hub-ds-border);
   border-radius: 0;
   background: transparent;
-  color: #085cc5;
+  color: var(--hub-ds-accent);
   font-size: 13px;
   text-align: left;
-  padding: 6px 6px 0;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-2) 0;
   cursor: pointer;
 }
 
@@ -106,7 +106,7 @@
   height: var(--hub-ds-control-height-sm, 36px);
   padding: 0;
   overflow: visible;
-  background: var(--hub-ds-control, white);
+  background: var(--hub-ds-control, var(--hub-ds-control));
   border-color: var(--hub-ds-control-border, #c7d9ea);
   border-radius: var(--hub-ds-radius-sm, 10px);
   color: var(--hub-ds-text, #243e5e);
@@ -134,12 +134,12 @@
   justify-content: center;
   min-width: 16px;
   height: 16px;
-  padding: 0 4px;
+  padding: 0 var(--hub-ds-space-1);
   border-radius: 99px;
   background: var(--hub-ds-selected, #085cc5);
   color: var(--hub-ds-on-selected, white);
-  font-size: 9px;
-  font-weight: 700;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
   line-height: 1;
 }
 

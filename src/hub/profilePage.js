@@ -114,7 +114,7 @@ function injetarEstilosPerfil() {
       display: grid;
       place-items: center;
       overflow: hidden;
-      background: linear-gradient(135deg, var(--cor-principal, #294895), var(--cor-destaque, #16A34A));
+      background: var(--hub-ds-avatar);
       color: #fff;
       font-size: 2rem;
       font-weight: 900;

@@ -140,8 +140,8 @@ function injetarEstilos() {
     }
 
     .admin-user-direct-header > * { position: relative; z-index: 1; }
-    .admin-user-direct-header h3 { margin: 0; font-size: clamp(1.12rem, 1.6vw, 1.36rem); font-weight: 850; letter-spacing: -0.035em; color: var(--text-strong, #0f172a); }
-    .admin-user-direct-header p { margin: 5px 0 0; max-width: 640px; color: var(--text-muted, #64748b); font-size: 0.9rem; line-height: 1.45; }
+    .admin-user-direct-header h3 { margin: 0; font-size: clamp(1.12rem, 1.6vw, 1.36rem); font-weight: 850; letter-spacing: -0.035em; color: var(--hub-ds-text); }
+    .admin-user-direct-header p { margin: 5px 0 0; max-width: 640px; color: var(--hub-ds-muted); font-size: 0.9rem; line-height: 1.45; }
 
     .admin-user-direct-card {
       border-radius: 28px;
@@ -173,8 +173,8 @@ function injetarEstilos() {
       border-color: rgba(148, 163, 184, 0.16);
     }
 
-    .admin-user-direct-section h4 { margin: 0; color: var(--text-strong, #0f172a); font-size: 1.02rem; font-weight: 820; letter-spacing: -0.02em; }
-    .admin-user-direct-section p { margin: 4px 0 0; color: var(--text-muted, #64748b); font-size: 0.82rem; line-height: 1.4; }
+    .admin-user-direct-section h4 { margin: 0; color: var(--hub-ds-text); font-size: 1.02rem; font-weight: 820; letter-spacing: -0.02em; }
+    .admin-user-direct-section p { margin: 4px 0 0; color: var(--hub-ds-muted); font-size: 0.82rem; line-height: 1.4; }
 
     .admin-user-direct-fields {
       display: grid;
@@ -195,7 +195,7 @@ function injetarEstilos() {
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.07em;
-      color: var(--text-muted, #64748b);
+      color: var(--hub-ds-muted);
     }
 
     .admin-user-direct-section .config-input {
@@ -223,7 +223,7 @@ function injetarEstilos() {
       padding: 10px 12px;
       border-radius: 14px;
       background: rgba(41, 72, 149, 0.08);
-      color: var(--text-muted, #64748b);
+      color: var(--hub-ds-muted);
       font-size: 0.8rem;
     }
 

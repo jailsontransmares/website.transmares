@@ -1,20 +1,20 @@
 .crm2-pedidos-page .crm2-pedidos-subtitle {
-  color: var(--muted-text, #6b7280);
-  margin: 6px 0 0;
+  color: var(--hub-ds-muted);
+  margin: var(--hub-ds-space-2) 0 0;
 }
 
 .crm2-pedido-number-pill {
-  background: var(--surface-muted, #f5f7fa);
-  border: 1px solid var(--border-color, #dfe4ec);
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 999px;
-  color: var(--muted-text, #64748b);
+  color: var(--hub-ds-muted);
   display: inline-flex;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
   letter-spacing: .04em;
   line-height: 1.2;
-  margin-bottom: 4px;
-  padding: 3px 8px;
+  margin-bottom: var(--hub-ds-space-1);
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pedidos-table {
@@ -39,7 +39,7 @@
 .crm2-pedido-number-link {
   background: transparent;
   border: 0;
-  color: var(--link-color, #2856a6);
+  color: var(--hub-ds-accent);
   cursor: pointer;
   font: inherit;
   padding: 0;
@@ -53,7 +53,7 @@
 
 .crm2-pedido-form {
   display: grid;
-  gap: 16px;
+  gap: var(--hub-ds-space-4);
 }
 
 .crm2-opp-form-grid .crm2-pedido-name-field {
@@ -82,20 +82,20 @@
 
 .crm2-pedido-form-grid {
   display: grid;
-  gap: 14px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .crm2-pedido-form-grid label {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pedido-form-grid label > span,
 .crm2-pedido-detail-grid span,
 .crm2-pedidos-detail-summary span {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
   font-size: 12px;
 }
 
@@ -106,7 +106,7 @@
 
 .crm2-pedido-form-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: flex-end;
 }
 
@@ -116,40 +116,40 @@
 
 .crm2-pedidos-detail-summary {
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 18px 0;
+  margin: var(--hub-ds-space-4) 0;
 }
 
 .crm2-pedidos-detail-summary article {
-  background: var(--surface-muted, rgba(245, 247, 251, 0.8));
-  border: 1px solid var(--border-color, #dfe4ec);
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
+  gap: var(--hub-ds-space-2);
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
 }
 
 .crm2-pedidos-detail-summary strong {
-  color: var(--text-color, #25314a);
+  color: var(--hub-ds-text);
   font-size: 15px;
 }
 
 .crm2-pedido-tabs {
-  margin: 18px 0;
+  margin: var(--hub-ds-space-4) 0;
 }
 
 .crm2-pedido-detail-grid {
   display: grid;
-  gap: 16px;
+  gap: var(--hub-ds-space-4);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .crm2-pedido-detail-grid > div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pedido-detail-grid > div.is-wide {
@@ -157,28 +157,28 @@
 }
 
 .crm2-pedido-view-field {
-  background: var(--surface-muted, #f5f7fa);
-  border: var(--border-subtle, 1px solid #dfe4ec);
-  border-radius: var(--radius-input, 8px);
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-control-border);
+  border-radius: var(--hub-ds-radius-sm);
   box-sizing: border-box;
-  color: var(--text-color, #172033);
+  color: var(--hub-ds-text);
   display: block;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: var(--hub-ds-weight-regular);
   min-height: 38px;
-  padding: 8px 10px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   width: 100%;
 }
 
 .crm2-pedido-view-field.is-placeholder {
-  color: var(--muted-text, #64748b);
-  font-weight: 500;
+  color: var(--hub-ds-muted);
+  font-weight: var(--hub-ds-weight-medium);
 }
 
 .crm2-pedido-linked-view {
   align-items: center;
   display: flex;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
 }
 
@@ -189,10 +189,10 @@
 
 .crm2-pedido-related-link-button {
   align-items: center;
-  background: #fff;
-  border: 1px solid #dfe7f1;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 10px;
-  color: #245b9b;
+  color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white));
   display: inline-flex;
   flex: 0 0 38px;
   height: 38px;
@@ -203,9 +203,9 @@
 
 .crm2-pedido-related-link-button:hover,
 .crm2-pedido-related-link-button:focus-visible {
-  background: #eef5ff;
-  border-color: #b8cde8;
-  color: #0c63d8;
+  background: light-dark(#eef5ff, color-mix(in srgb, #eef5ff 16%, var(--hub-ds-control)));
+  border-color: var(--hub-ds-border);
+  color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white));
 }
 
 .crm2-pedido-related-link-button > svg {
@@ -215,17 +215,17 @@
 
 .crm2-pedido-inline-form {
   display: grid;
-  gap: 16px;
+  gap: var(--hub-ds-space-4);
 }
 
 .crm2-pedido-inline-grid label {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-pedido-inline-grid label > span {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
   font-size: 12px;
 }
 
@@ -240,7 +240,7 @@
 .crm2-pedido-cnpj-control {
   align-items: center;
   display: flex;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pedido-cnpj-control input {
@@ -253,35 +253,35 @@
 }
 
 .crm2-pedido-inline-edit-page .crm2-pedido-tab-content {
-  margin-top: 18px;
+  margin-top: var(--hub-ds-space-4);
 }
 
 .crm2-pedido-data-layout {
   align-items: start;
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
   min-width: 0;
 }
 
 .crm2-pedido-data-main {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
 .crm2-pedido-history-section {
   align-self: start;
-  background: var(--surface-glass-strong, #fff);
-  border: var(--glass-border-subtle, 1px solid #dfe4ec);
-  border-radius: var(--radius-card, 12px);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
   box-sizing: border-box;
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
   overflow: hidden;
-  padding: 14px;
+  padding: var(--hub-ds-space-3);
   position: sticky;
   top: 16px;
 }
@@ -290,20 +290,20 @@
   align-items: baseline;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pedido-history-title > div > strong {
-  color: var(--text-color, #25314a);
+  color: var(--hub-ds-text);
   font-size: 13px;
   line-height: 1.2;
 }
 
 .crm2-pedido-history-title > div > span {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
   flex: 0 0 auto;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-medium);
   line-height: 1.2;
 }
 
@@ -312,44 +312,44 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: var(--hub-ds-space-1);
 }
 
 .crm2-pedido-detail-grid small,
 .crm2-pedido-related-list small,
 .crm2-pedido-timeline p,
 .crm2-pedido-timeline small {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
 }
 
 .crm2-pedido-related-list,
 .crm2-pedido-timeline {
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pedido-related-list article {
-  border: 1px solid var(--border-color, #dfe4ec);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 10px;
   display: grid;
-  gap: 5px;
-  padding: 12px;
+  gap: var(--hub-ds-space-1);
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-pedido-timeline article {
-  background: color-mix(in srgb, var(--surface-glass-strong, #fff) 72%, transparent);
-  border: var(--glass-border-subtle, 1px solid #dfe4ec);
-  border-left: 3px solid color-mix(in srgb, var(--color-primary, #466fc1) 42%, var(--border-color, #dfe4ec));
-  border-radius: var(--radius-card-compact, 8px);
+  background: color-mix(in srgb, var(--hub-ds-surface) 72%, transparent);
+  border: 1px solid var(--hub-ds-border);
+  border-left: 3px solid color-mix(in srgb, var(--hub-ds-accent) 42%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-md);
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   grid-template-columns: minmax(0, 1fr);
-  padding: 11px 12px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
 }
 
 .crm2-pedido-timeline article > div {
   display: grid;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
 }
 
@@ -370,35 +370,35 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: space-between;
 }
 
 .crm2-pedido-history-type {
-  background: color-mix(in srgb, var(--color-primary, #466fc1) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary, #466fc1) 20%, var(--border-color, #dfe4ec));
+  background: color-mix(in srgb, var(--hub-ds-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 20%, var(--hub-ds-border));
   border-radius: 999px;
-  color: var(--color-primary, #466fc1);
-  font-size: 10px;
-  font-weight: 800;
-  padding: 3px 7px;
+  color: var(--hub-ds-accent);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pedido-history-type.is-revogacao {
-  background: #fcebec;
-  color: #a13b42;
+  background: var(--hub-ds-danger-bg);
+  color: light-dark(var(--hub-ds-danger-text), color-mix(in srgb, var(--hub-ds-danger-text) 35%, white));
 }
 
 .crm2-pedido-timeline-heading small,
 .crm2-pedido-timeline article p,
 .crm2-pedido-timeline article > div > small {
-  color: var(--muted-text, #6b7280);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   line-height: 1.4;
 }
 
 .crm2-pedido-timeline article > div > strong {
-  color: var(--text-color, #25314a);
+  color: var(--hub-ds-text);
   font-size: 12px;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -409,37 +409,37 @@
 }
 
 .crm2-pedido-history-type.is-financeiro {
-  background: #e8f6ee;
-  color: #1f7141;
+  background: var(--hub-ds-subtle);
+  color: var(--hub-ds-success-text);
 }
 
 .crm2-pedido-closed-notice {
-  background: #f5f7fb;
-  border: 1px solid var(--border-color, #dfe4ec);
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 8px;
-  color: var(--muted-text, #6b7280);
-  margin: 14px 0;
-  padding: 10px 12px;
+  color: var(--hub-ds-muted);
+  margin: var(--hub-ds-space-3) 0;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
 }
 
 .crm2-pedido-revoke-action {
-  border-color: #efc2c5;
-  color: #a13b42;
+  border-color: light-dark(#efc2c5, var(--hub-ds-border));
+  color: light-dark(var(--hub-ds-danger-text), color-mix(in srgb, var(--hub-ds-danger-text) 35%, white));
 }
 
 .crm2-pedido-close-action {
-  border-color: #b7e4c9;
-  color: #1f7141;
+  border-color: light-dark(#b7e4c9, var(--hub-ds-border));
+  color: var(--hub-ds-success-text);
 }
 
 .crm2-pedido-timeline p {
-  margin: 5px 0;
+  margin: var(--hub-ds-space-1) 0;
 }
 
 .crm2-pedidos-table td small {
-  color: var(--muted-text, #6b7280);
+  color: var(--hub-ds-muted);
   font-size: 12px;
-  margin-top: 3px;
+  margin-top: var(--hub-ds-space-1);
 }
 
 .crm2-pedidos-status,
@@ -448,33 +448,33 @@
   border-radius: 999px;
   display: inline-flex;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--hub-ds-weight-bold);
   line-height: 1.2;
-  padding: 4px 8px;
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
   white-space: nowrap;
 }
 
 .crm2-pedidos-status.is-ativo,
 .crm2-pedidos-status.is-pedido-emitido,
 .crm2-pedidos-financial.is-pago {
-  background: #e8f6ee;
-  border-color: #b7e4c9;
-  color: #1f7141;
+  background: var(--hub-ds-subtle);
+  border-color: light-dark(#b7e4c9, var(--hub-ds-border));
+  color: var(--hub-ds-success-text);
 }
 
 .crm2-pedidos-status.is-vencido,
 .crm2-pedidos-status.is-revogado,
 .crm2-pedidos-financial.is-estornado {
-  background: #fcebec;
-  border-color: #efc2c5;
-  color: #a13b42;
+  background: var(--hub-ds-danger-bg);
+  border-color: light-dark(#efc2c5, var(--hub-ds-border));
+  color: light-dark(var(--hub-ds-danger-text), color-mix(in srgb, var(--hub-ds-danger-text) 35%, white));
 }
 
 .crm2-pedidos-status.is-concluido,
 .crm2-pedidos-status.is-pedido-validado {
-  background: #e9eefb;
-  border-color: #c9d5f5;
-  color: #36569a;
+  background: light-dark(#e9eefb, color-mix(in srgb, #e9eefb 16%, var(--hub-ds-control)));
+  border-color: var(--hub-ds-border);
+  color: light-dark(var(--hub-ds-accent), color-mix(in srgb, var(--hub-ds-accent) 35%, white));
 }
 
 .crm2-pedidos-status.is-em-validacao,
@@ -486,18 +486,18 @@
 .crm2-pedidos-status.is-aguardando-pagamento,
 .crm2-pedidos-status.is-aguardando-validacao,
 .crm2-pedidos-financial.is-pendente {
-  background: #fff5df;
-  border-color: #f0d59b;
-  color: #86600d;
+  background: var(--hub-ds-warning-bg);
+  border-color: light-dark(#f0d59b, var(--hub-ds-border));
+  color: light-dark(var(--hub-ds-warning-text), color-mix(in srgb, var(--hub-ds-warning-text) 35%, white));
 }
 
 .crm2-pedidos-pending {
-  color: #86600d !important;
-  font-weight: 600;
+  color: light-dark(var(--hub-ds-warning-text), color-mix(in srgb, var(--hub-ds-warning-text) 35%, white)) !important;
+  font-weight: var(--hub-ds-weight-semibold);
 }
 
 .crm2-pedidos-state {
-  margin-top: 18px;
+  margin-top: var(--hub-ds-space-4);
 }
 
 @media (max-width: 900px) {
@@ -552,23 +552,23 @@
   border: 0;
   box-shadow: none;
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
   padding: 0;
 }
 
 .crm2-pedido-detail-header {
   align-items: center;
-  border-bottom: 1px solid var(--border-color, #dfe7f1);
-  gap: 24px;
+  border-bottom: 1px solid var(--hub-ds-border);
+  gap: var(--hub-ds-space-5);
   margin: 0;
-  padding: 12px 2px 20px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-0) var(--hub-ds-space-20);
 }
 
 .crm2-pedido-title-heading {
   align-items: center;
   display: flex;
-  gap: 16px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
@@ -580,16 +580,16 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 5px;
+  gap: var(--hub-ds-space-3);
+  margin-bottom: var(--hub-ds-space-1);
 }
 
 .crm2-pedido-title-block h3 {
-  color: var(--text-color, #0f1b34);
+  color: var(--hub-ds-text);
   font-size: clamp(26px, 2.1vw, 34px);
   letter-spacing: -.035em;
   line-height: 1.08;
-  margin: 0 0 5px;
+  margin: 0 0 var(--hub-ds-space-1);
 }
 
 .crm2-pedido-number-pill {
@@ -601,21 +601,21 @@
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   justify-content: flex-end;
 }
 
 .crm2-pedido-header-actions > button {
   border-radius: 12px;
   min-height: 42px;
-  padding: 0 14px;
+  padding: 0 var(--hub-ds-space-3);
   white-space: nowrap;
 }
 
 .crm2-pedido-action-with-icon {
   align-items: center;
   display: inline-flex;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   justify-content: center;
 }
 
@@ -625,15 +625,15 @@
 }
 
 .crm2-pedido-header-actions .crm2-pedido-revoke-action {
-  background: #fff;
-  border-color: #efb9bd;
-  color: #bf3f49;
+  background: var(--hub-ds-control);
+  border-color: light-dark(#efb9bd, var(--hub-ds-border));
+  color: light-dark(var(--hub-ds-danger-text), color-mix(in srgb, var(--hub-ds-danger-text) 35%, white));
 }
 
 .crm2-pedido-header-actions .crm2-pedido-close-action {
-  background: #fff;
-  border-color: #9bd2b0;
-  color: #16874f;
+  background: var(--hub-ds-control);
+  border-color: light-dark(#9bd2b0, var(--hub-ds-border));
+  color: light-dark(var(--hub-ds-success-text), color-mix(in srgb, var(--hub-ds-success-text) 35%, white));
 }
 
 .crm2-pedido-data-layout {
@@ -641,14 +641,14 @@
 }
 
 .crm2-pedido-data-main {
-  gap: 14px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pedido-detail-section,
 .crm2-pedido-history-section,
 .crm2-pedido-attachments-container {
-  background: color-mix(in srgb, var(--surface-glass-strong, #fff) 96%, transparent);
-  border: var(--glass-border-subtle, 1px solid #dfe7f1);
+  background: color-mix(in srgb, var(--hub-ds-surface) 96%, transparent);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 16px;
   box-shadow: 0 10px 30px rgba(28, 55, 91, .045);
   min-width: 0;
@@ -657,14 +657,14 @@
 .crm2-pedido-detail-section,
 .crm2-pedido-history-section,
 .crm2-pedido-attachments-container {
-  padding: 18px 20px;
+  padding: var(--hub-ds-space-4) var(--hub-ds-space-20);
 }
 
 .crm2-pedido-card-heading {
   align-items: center;
   display: flex;
-  gap: 10px;
-  margin: 0 0 15px;
+  gap: var(--hub-ds-space-3);
+  margin: 0 0 var(--hub-ds-space-4);
 }
 
 .crm2-pedido-detail-section > .crm2-pedido-card-heading {
@@ -672,17 +672,17 @@
 }
 
 .crm2-pedido-card-heading > strong {
-  color: var(--text-color, #0f1b34);
+  color: var(--hub-ds-text);
   font-size: 16px;
   line-height: 1.25;
 }
 
 .crm2-pedido-section-icon {
   align-items: center;
-  background: #f2f6fb;
-  border: 1px solid #e5edf7;
+  background: var(--hub-ds-subtle);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 9px;
-  color: #315987;
+  color: light-dark(#315987, var(--hub-ds-muted));
   display: inline-flex;
   flex: 0 0 30px;
   height: 30px;
@@ -696,35 +696,35 @@
 }
 
 .crm2-pedido-detail-grid {
-  gap: 14px 16px;
+  gap: var(--hub-ds-space-3) var(--hub-ds-space-4);
 }
 
 .crm2-pedido-detail-grid > div > span:first-child,
 .crm2-pedido-inline-grid label > span,
 .crm2-pedido-identity-grid label > span {
-  color: #687a94;
+  color: var(--hub-ds-muted);
   font-size: 12px;
   font-weight: 650;
 }
 
 .crm2-pedido-view-field {
-  background: linear-gradient(180deg, #fbfdff, #f5f8fc);
-  border: 1px solid #e2eaf4;
+  background: linear-gradient(180deg, var(--hub-ds-control), var(--hub-ds-control));
+  border: 1px solid var(--hub-ds-border);
   border-radius: 11px;
-  color: #172743;
+  color: var(--hub-ds-text);
   font-size: 14px;
   min-height: 44px;
-  padding: 10px 13px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
 }
 
 .crm2-pedido-detail-grid small {
   font-size: 12px;
-  padding-left: 12px;
+  padding-left: var(--hub-ds-space-3);
 }
 
 .crm2-pedido-history-section {
-  gap: 12px;
-  padding: 18px;
+  gap: var(--hub-ds-space-3);
+  padding: var(--hub-ds-space-4);
   position: sticky;
   top: 16px;
 }
@@ -739,7 +739,7 @@
 .crm2-pedido-history-title > div {
   align-items: center;
   display: flex;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pedido-history-title > div > strong {
@@ -747,24 +747,24 @@
 }
 
 .crm2-pedido-history-title > span {
-  color: #687a94;
+  color: var(--hub-ds-muted);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .crm2-pedido-history-scroll {
   max-height: min(680px, calc(100dvh - 280px));
-  padding: 2px 4px 0 0;
+  padding: var(--hub-ds-space-0) var(--hub-ds-space-1) 0 0;
 }
 
 .crm2-pedido-timeline {
   gap: 0;
-  padding-left: 26px;
+  padding-left: var(--hub-ds-space-5);
   position: relative;
 }
 
 .crm2-pedido-timeline::before {
-  background: #dfe6ef;
+  background: light-dark(#dfe6ef, color-mix(in srgb, #dfe6ef 16%, var(--hub-ds-control)));
   bottom: 8px;
   content: '';
   left: 7px;
@@ -776,16 +776,16 @@
 .crm2-pedido-timeline article {
   background: transparent;
   border: 0;
-  border-bottom: 1px solid #e9eef5;
+  border-bottom: 1px solid var(--hub-ds-border);
   border-radius: 0;
   display: block;
   margin: 0;
-  padding: 0 0 14px;
+  padding: 0 0 var(--hub-ds-space-3);
   position: relative;
 }
 
 .crm2-pedido-timeline article + article {
-  padding-top: 14px;
+  padding-top: var(--hub-ds-space-3);
 }
 
 .crm2-pedido-timeline article:last-child {
@@ -794,8 +794,8 @@
 }
 
 .crm2-pedido-timeline-marker {
-  background: #3b82f6;
-  border: 3px solid #eef4ff;
+  background: var(--hub-ds-accent);
+  border: 3px solid var(--hub-ds-border);
   border-radius: 50%;
   display: block;
   height: 16px;
@@ -816,7 +816,7 @@
 }
 
 .crm2-pedido-timeline article > div {
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pedido-timeline-heading small,
@@ -830,8 +830,8 @@
 }
 
 .crm2-pedido-history-type {
-  font-size: 11px;
-  padding: 4px 9px;
+  font-size: var(--hub-ds-text-caption);
+  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
 }
 
 .crm2-pedido-attachments-container {
@@ -839,32 +839,32 @@
 }
 
 .crm2-pedido-attachments-container .hub-form-section-title > span:last-child {
-  color: #71839b;
+  color: var(--hub-ds-muted);
   font-size: 12px;
   margin-left: auto;
 }
 
 .crm2-pedido-attachments-list {
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-pedido-attachments-list > div {
   align-items: center;
-  background: #fff;
-  border: 1px solid #e3eaf3;
+  background: var(--hub-ds-control);
+  border: 1px solid var(--hub-ds-border);
   border-radius: 11px;
   display: flex;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   min-height: 46px;
-  padding: 8px 11px;
+  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
 }
 
 .crm2-pedido-attachment-icon {
   align-items: center;
-  background: #fff0f0;
+  background: var(--hub-ds-subtle);
   border-radius: 8px;
-  color: #dc4545;
+  color: light-dark(var(--hub-ds-danger-text), color-mix(in srgb, var(--hub-ds-danger-text) 35%, white));
   display: inline-flex;
   flex: 0 0 30px;
   height: 30px;
@@ -879,7 +879,7 @@
 .crm2-pedido-attachment-meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--hub-ds-space-1);
   min-width: 0;
 }
 
@@ -891,23 +891,23 @@
 }
 
 .crm2-pedido-attachment-meta strong {
-  color: #172743;
+  color: var(--hub-ds-text);
   font-size: 12px;
 }
 
 .crm2-pedido-attachment-meta small {
-  color: #71839b;
-  font-size: 11px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-pedido-inline-edit-page .crm2-pedido-inline-form {
-  gap: 14px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-pedido-edit-linked-field {
   align-items: center;
   display: flex;
-  gap: 7px;
+  gap: var(--hub-ds-space-2);
   min-width: 0;
 }
 
@@ -924,7 +924,7 @@
 }
 
 .crm2-pedido-inline-edit-page .crm2-opp-items-form {
-  margin-top: 2px;
+  margin-top: var(--hub-ds-space-0);
 }
 
 @media (max-width: 1050px) {
@@ -955,7 +955,7 @@
 
 @media (max-width: 640px) {
   .crm2-pedido-detail-header {
-    gap: 14px;
+    gap: var(--hub-ds-space-3);
   }
 
   .crm2-pedido-header-actions {
@@ -972,7 +972,7 @@
   .crm2-pedido-detail-section,
   .crm2-pedido-history-section,
   .crm2-pedido-attachments-container {
-    padding: 14px;
+    padding: var(--hub-ds-space-3);
   }
 
   .crm2-pedido-attachments-container .hub-form-section-title > span:last-child {

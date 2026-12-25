@@ -12,86 +12,86 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-draft-banner {
   align-items: center;
-  background: color-mix(in srgb, var(--color-warning, #b54708) 8%, var(--surface-glass-strong));
-  border: 1px solid color-mix(in srgb, var(--color-warning, #b54708) 28%, var(--borda));
-  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--hub-ds-warning-text) 8%, var(--hub-ds-surface));
+  border: 1px solid color-mix(in srgb, var(--hub-ds-warning-text) 28%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-lg);
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-draft-banner > div:first-child {
   display: grid;
-  gap: 3px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-cadastro-draft-banner strong {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 13px;
 }
 
 .crm2-cadastro-draft-banner span {
-  color: var(--texto-suave);
-  font-size: 11px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-cadastro-draft-banner > div:last-child {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-cadastro-existing-summary {
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
   display: grid;
-  gap: 14px;
-  padding: 14px;
+  gap: var(--hub-ds-space-3);
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-existing-summary-header {
   align-items: flex-start;
   display: flex;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
   justify-content: space-between;
 }
 
 .crm2-cadastro-existing-summary h3 {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 17px;
-  margin: 3px 0 0;
+  margin: var(--hub-ds-space-1) 0 0;
 }
 
 .crm2-cadastro-existing-summary dl {
   display: grid;
-  gap: 10px 18px;
+  gap: var(--hub-ds-space-3) var(--hub-ds-space-4);
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
 }
 
 .crm2-cadastro-existing-summary dl div {
   display: grid;
-  gap: 3px;
+  gap: var(--hub-ds-space-1);
   min-width: 0;
 }
 
 .crm2-cadastro-existing-summary dt {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-bold);
   text-transform: uppercase;
 }
 
 .crm2-cadastro-existing-summary dd {
-  color: var(--texto);
+  color: var(--hub-ds-text);
   font-size: 13px;
   margin: 0;
   overflow-wrap: anywhere;
@@ -105,20 +105,20 @@
 
 .crm2-cadastro-steps {
   display: grid;
-  gap: 8px;
+  gap: var(--hub-ds-space-2);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   min-width: 0;
 }
 
 .crm2-cadastro-step {
   align-items: center;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card-compact);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-md);
   display: flex;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
-  padding: 11px 12px;
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
   text-align: left;
   width: 100%;
 }
@@ -130,8 +130,8 @@ button.crm2-cadastro-step {
 }
 
 .crm2-cadastro-step.is-active {
-  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--borda));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 9%, transparent);
+  border-color: color-mix(in srgb, var(--hub-ds-accent) 45%, var(--hub-ds-border));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--hub-ds-accent) 9%, transparent);
 }
 
 .crm2-cadastro-step.is-disabled {
@@ -144,13 +144,13 @@ button.crm2-cadastro-step:disabled {
 
 .crm2-cadastro-step-number {
   align-items: center;
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--hub-ds-accent) 12%, transparent);
   border-radius: 999px;
-  color: var(--color-primary);
+  color: var(--hub-ds-accent);
   display: inline-flex;
   flex: 0 0 28px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--hub-ds-weight-heavy);
   height: 28px;
   justify-content: center;
   width: 28px;
@@ -158,25 +158,25 @@ button.crm2-cadastro-step:disabled {
 
 .crm2-cadastro-step > span:last-child {
   display: grid;
-  gap: 2px;
+  gap: var(--hub-ds-space-0);
   min-width: 0;
 }
 
 .crm2-cadastro-step strong {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 12px;
 }
 
 .crm2-cadastro-step small,
 .crm2-cadastro-results-heading span,
 .crm2-cadastro-footer-hint {
-  color: var(--texto-suave);
-  font-size: 11px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-cadastro-pf-step {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
   min-width: 0;
 }
 
@@ -186,46 +186,46 @@ button.crm2-cadastro-step:disabled {
 
 .crm2-cadastro-section-header {
   align-items: end;
-  border-bottom: 1px solid var(--borda);
-  padding-bottom: 13px;
+  border-bottom: 1px solid var(--hub-ds-border);
+  padding-bottom: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-section-header h2 {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: clamp(20px, 2vw, 26px);
-  margin: 3px 0 4px;
+  margin: var(--hub-ds-space-1) 0 var(--hub-ds-space-1);
 }
 
 .crm2-cadastro-section-header p {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 13px;
   margin: 0;
 }
 
 .crm2-cadastro-search {
   align-items: end;
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
-  padding: 14px;
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-search label {
   display: grid;
   flex: 1 1 360px;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-cadastro-search label span,
 .crm2-cadastro-form label > span {
-  color: var(--texto-suave);
-  font-size: 11px;
-  font-weight: 800;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
 }
 
 .crm2-cadastro-results {
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   min-width: 0;
 }
 
@@ -234,7 +234,7 @@ button.crm2-cadastro-step:disabled {
 }
 
 .crm2-cadastro-results-heading strong {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 13px;
 }
 
@@ -252,20 +252,20 @@ button.crm2-cadastro-step:disabled {
 
 .crm2-cadastro-table th,
 .crm2-cadastro-table td {
-  border-bottom: 1px solid var(--borda);
-  padding: 12px 10px;
+  border-bottom: 1px solid var(--hub-ds-border);
+  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
   text-align: left;
   vertical-align: middle;
 }
 
 .crm2-cadastro-table th {
-  color: var(--texto-suave);
-  font-size: 10px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
   text-transform: uppercase;
 }
 
 .crm2-cadastro-table td {
-  color: var(--texto);
+  color: var(--hub-ds-text);
   font-size: 12px;
 }
 
@@ -276,22 +276,22 @@ button.crm2-cadastro-step:disabled {
 }
 
 .crm2-cadastro-table td small {
-  color: var(--texto-suave);
-  font-size: 11px;
-  margin-top: 3px;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  margin-top: var(--hub-ds-space-1);
 }
 
 .crm2-cadastro-table tr.is-selected {
-  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  background: color-mix(in srgb, var(--hub-ds-accent) 7%, transparent);
 }
 
 .crm2-cadastro-new-badge {
-  color: var(--color-primary) !important;
-  font-weight: 800;
+  color: var(--hub-ds-accent) !important;
+  font-weight: var(--hub-ds-weight-heavy);
 }
 
 .crm2-cadastro-pagination {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 12px;
   justify-content: space-between;
 }
@@ -299,100 +299,100 @@ button.crm2-cadastro-step:disabled {
 .crm2-cadastro-pagination > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--hub-ds-space-2);
 }
 
 .crm2-cadastro-selected {
   align-items: flex-start;
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--surface-glass-strong));
-  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--borda));
-  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--hub-ds-accent) 7%, var(--hub-ds-surface));
+  border: 1px solid color-mix(in srgb, var(--hub-ds-accent) 25%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-lg);
   justify-content: space-between;
-  padding: 14px;
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-selected h3 {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 16px;
-  margin: 4px 0;
+  margin: var(--hub-ds-space-1) 0;
 }
 
 .crm2-cadastro-selected p {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 12px;
   margin: 0;
 }
 
 .crm2-cadastro-optional-choice {
   align-items: center;
-  border-top: 1px solid var(--borda);
-  color: var(--texto-suave);
+  border-top: 1px solid var(--hub-ds-border);
+  color: var(--hub-ds-muted);
   display: flex;
   flex-wrap: wrap;
   font-size: 12px;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   justify-content: space-between;
-  padding-top: 14px;
+  padding-top: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-vinculo-field {
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
-  padding: 14px;
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-vinculo-field label {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
   max-width: 420px;
 }
 
 .crm2-cadastro-vinculo-field label > span {
-  color: var(--texto-suave);
-  font-size: 11px;
-  font-weight: 800;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
 }
 
 .crm2-cadastro-vinculo-field.has-error {
-  border-color: var(--color-danger, #b42318);
+  border-color: var(--hub-ds-danger-text);
 }
 
 .crm2-cadastro-review {
   display: grid;
-  gap: 10px;
+  gap: var(--hub-ds-space-3);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .crm2-cadastro-review-section {
   display: grid;
-  gap: 12px;
+  gap: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-review > div {
-  background: var(--surface-glass-strong);
-  border: var(--glass-border-subtle);
-  border-radius: var(--radius-card);
+  background: var(--hub-ds-surface);
+  border: 1px solid var(--hub-ds-border);
+  border-radius: var(--hub-ds-radius-lg);
   display: grid;
-  gap: 4px;
+  gap: var(--hub-ds-space-1);
   min-width: 0;
-  padding: 13px;
+  padding: var(--hub-ds-space-3);
 }
 
 .crm2-cadastro-review small {
-  color: var(--texto-suave);
-  font-size: 10px;
-  font-weight: 800;
+  color: var(--hub-ds-muted);
+  font-size: var(--hub-ds-text-caption);
+  font-weight: var(--hub-ds-weight-heavy);
   text-transform: uppercase;
 }
 
 .crm2-cadastro-review strong {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   overflow-wrap: anywhere;
 }
 
 .crm2-cadastro-review span {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 12px;
 }
 
@@ -406,19 +406,19 @@ button.crm2-cadastro-step:disabled {
 
 .crm2-cadastro-success {
   align-items: center;
-  background: color-mix(in srgb, var(--color-success, #067647) 8%, var(--surface-glass-strong));
-  border: 1px solid color-mix(in srgb, var(--color-success, #067647) 28%, var(--borda));
-  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--hub-ds-success-text) 8%, var(--hub-ds-surface));
+  border: 1px solid color-mix(in srgb, var(--hub-ds-success-text) 28%, var(--hub-ds-border));
+  border-radius: var(--hub-ds-radius-lg);
   display: flex;
-  gap: 12px;
-  padding: 16px;
+  gap: var(--hub-ds-space-3);
+  padding: var(--hub-ds-space-4);
 }
 
 .crm2-cadastro-success-icon {
   align-items: center;
-  background: color-mix(in srgb, var(--color-success, #067647) 16%, transparent);
+  background: color-mix(in srgb, var(--hub-ds-success-text) 16%, transparent);
   border-radius: 999px;
-  color: var(--color-success, #067647);
+  color: var(--hub-ds-success-text);
   display: inline-flex;
   flex: 0 0 34px;
   font-size: 18px;
@@ -429,20 +429,20 @@ button.crm2-cadastro-step:disabled {
 }
 
 .crm2-cadastro-success h2 {
-  color: var(--color-navy);
+  color: var(--hub-ds-text);
   font-size: 18px;
-  margin: 3px 0;
+  margin: var(--hub-ds-space-1) 0;
 }
 
 .crm2-cadastro-success p {
-  color: var(--texto-suave);
+  color: var(--hub-ds-muted);
   font-size: 12px;
   margin: 0;
 }
 
 .crm2-cadastro-form {
   display: grid;
-  gap: 18px;
+  gap: var(--hub-ds-space-4);
 }
 
 .crm2-cadastro-form .hub-form-grid {
@@ -451,7 +451,7 @@ button.crm2-cadastro-step:disabled {
 
 .crm2-cadastro-form label {
   display: grid;
-  gap: 5px;
+  gap: var(--hub-ds-space-1);
 }
 
 .crm2-cadastro-form label.is-wide {
@@ -459,12 +459,12 @@ button.crm2-cadastro-step:disabled {
 }
 
 .crm2-cadastro-form label.has-error .config-input {
-  border-color: var(--color-danger, #b42318);
+  border-color: var(--hub-ds-danger-text);
 }
 
 .crm2-cadastro-form .crm2-field-error {
-  color: var(--color-danger, #b42318);
-  font-size: 11px;
+  color: var(--hub-ds-danger-text);
+  font-size: var(--hub-ds-text-caption);
 }
 
 .crm2-cadastro-footer {
@@ -506,7 +506,7 @@ button.crm2-cadastro-step:disabled {
   }
 
   .crm2-cadastro-step {
-    padding: 9px 10px;
+    padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
   }
 
   .crm2-cadastro-section-header > :last-child,
