@@ -7,3 +7,4 @@ dist/
 dist-hub/
 supabase/.temp/
 .superdesign/
+.pnpm-store/
