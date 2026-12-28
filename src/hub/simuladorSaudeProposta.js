@@ -3,7 +3,7 @@
 import { normalizeCoparticipacaoTable } from './simuladorSaudeCoparticipacao.js';
 import { normalizeCarenciaTable } from './simuladorSaudeCarencias.js';
 
-const FAIXAS_COMPACTAS = 5; // a partir de 5 faixas a página 1 entra em modo compacto
+const FAIXAS_COMPACTAS = 4; // a partir de 4 faixas a página 1 entra em modo compacto
 const VIDAS_COMPACTAS = 9; // de 9 a 15 vidas a página 3 entra em modo compacto
 const VIDAS_POR_PAGINA = 15; // acima disso a tabela por família pode continuar na página seguinte
 const MARCOS_POR_LINHA = 7;
@@ -222,6 +222,7 @@ function paginaComparacao(modelo) {
     const z = () => (zebra++ % 2 === 0 ? ' z' : '');
     const linhas = [
       `<tr class="ab${z()}"><th>Abrangência</th>${lista.map(plano => `<td>${esc(plano.abrangencia || '—')}</td>`).join('')}</tr>`,
+      `<tr class="ac${z()}"><th>Acomodação</th>${lista.map(plano => `<td>${esc(plano.acomodacao || '—')}</td>`).join('')}</tr>`,
       ...faixas.map(({ faixa, vidas }) => `<tr class="band${z()}"><th>${esc(rotuloFaixa(faixa))} <span class="hint">${plural(vidas, 'vida', 'vidas')}</span></th>${lista.map(plano => `<td>${valor(plano.precosFaixa[faixa])}</td>`).join('')}</tr>`),
       `<tr class="total"><th>Total mensal <span class="hint">${plural(cliente.vidas, 'vida', 'vidas')}</span></th>${lista.map(plano => `<td>${Number.isFinite(plano.total) ? valor(plano.total) : '<span class="inc">Cotação incompleta</span>'}</td>`).join('')}</tr>`
     ];
@@ -278,7 +279,7 @@ function paginaFamilias(modelo) {
   const cabecalhoGrupos = `<tr class="gh"><th colspan="2"></th>${qtdC ? `<th colspan="${qtdC}" class="c"><span class="pill"><i></i>Com coparticipação</span></th>` : ''}${qtdS ? `<th colspan="${qtdS}" class="s${qtdC ? ' sep' : ''}"><span class="pill"><i></i>Sem coparticipação</span></th>` : ''}</tr>`;
   const vidas = cliente.vidas;
   const classes = ['page', 'p3', vidas >= VIDAS_COMPACTAS ? 'fdense' : '', vidas > VIDAS_POR_PAGINA ? 'flow' : ''].filter(Boolean).join(' ');
-  return `<section class="${classes}">${topo(modelo, 'Valores por família', 'Quanto custa cada beneficiário, pela faixa etária, e o total de cada família em cada plano. Valores mensais, já com IOF.', 3)}<table class="ft"><colgroup><col style="width:14%"><col style="width:5%"><col span="${planos.length}"></colgroup><thead>${cabecalhoGrupos}<tr class="pl"><th class="lbl">Beneficiário</th><th class="lbl">Faixa</th>${planos.map((plano, indice) => `<th class="${plano.grupo}${sep(indice)}">${cabecalhoPlano(plano)}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table><div class="fill"></div>${rodape(modelo, AVISO, 3)}</section>`;
+  return `<section class="${classes}">${topo(modelo, 'Valores por família', 'Quanto custa cada beneficiário, pela faixa etária, e o total de cada família em cada plano. Valores mensais, já com IOF.', 3)}<table class="ft"><colgroup><col style="width:14%"><col style="width:5%"><col span="${planos.length}"></colgroup><thead>${cabecalhoGrupos}<tr class="pl"><th class="lbl">Beneficiário</th><th class="lbl">Faixa</th>${planos.map((plano, indice) => `<th class="${plano.grupo}${sep(indice)}">${cabecalhoPlano(plano)}${plano.acomodacao ? `<small class="acm">${esc(plano.acomodacao)}</small>` : ''}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table><div class="fill"></div>${rodape(modelo, AVISO, 3)}</section>`;
 }
 
 export function renderPropostaHtml(modelo, { autoPrint = true } = {}) {
@@ -429,6 +430,7 @@ table.ft{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed
 .ft thead tr.pl th{padding:8px 4px;vertical-align:bottom;font-weight:400}
 .ft thead tr.pl th .oplogo{max-height:20px}
 .ft thead tr.pl th strong{display:block;font-size:9px;font-weight:600;margin-top:3px;white-space:normal}
+.ft thead tr.pl th .acm{display:block;font-size:8px;color:var(--muted);margin-top:1px}
 .ft thead tr.pl th.lbl{text-align:left;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .ft .sep{border-left:1px solid var(--rule)}
 .ft tr.fam>*{background:#edf0f5;padding-top:6px;padding-bottom:6px;font-weight:600;color:var(--ink)}

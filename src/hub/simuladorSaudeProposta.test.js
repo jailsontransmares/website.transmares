@@ -111,3 +111,21 @@ test('renderPropostaHtml gera 3 páginas, grupos e famílias', () => {
   assert.ok(html.includes('Cotação incompleta'));
   assert.ok(!html.includes('window.print()},'));
 });
+
+test('renderPropostaHtml mostra a acomodação na página 1 (abaixo da abrangência) e na página 3 (abaixo do nome do plano)', () => {
+  const op = { nome: 'Bradesco', monograma: 'B', cor: '#c41426' };
+  const plano = (chave, acomodacao) => ({ chave, grupo: 'c', nome: `Plano ${chave}`, abrangencia: 'Nacional', acomodacao, operadora: op, total: 100, precosFaixa: { '19-23': 100 }, coparticipacao: [] });
+  const html = renderPropostaHtml({
+    tituloDocumento: 'Proposta', emitidaEm: '28/12/2026', corretora: { nome: 'Transmares' }, consultor: null,
+    cliente: { nome: 'G', vidas: 1, titulares: 1, dependentes: 0 }, planoAtual: null, totalOperadoras: 1,
+    faixas: [{ faixa: '19-23', vidas: 1 }],
+    planos: [plano('a', 'Enfermaria'), plano('b', 'Apartamento'), plano('c', '')],
+    familias: [{ numero: '01', totais: { a: 100, b: 100, c: 100 }, vidas: [{ nome: 'Ana', titular: true, faixa: '19-23', precos: { a: 100, b: 100, c: 100 } }] }],
+    carencias: [], operadorasSemCarencia: []
+  }, { autoPrint: false });
+  const [, pagina1, , pagina3] = html.split('<section class="page');
+  assert.match(pagina1, /<th>Abrangência<\/th>(<td>Nacional<\/td>){3}<\/tr><tr class="ac[^"]*"><th>Acomodação<\/th><td>Enfermaria<\/td><td>Apartamento<\/td><td>—<\/td><\/tr>/);
+  assert.match(pagina3, /<strong>Plano a<\/strong><small class="acm">Enfermaria<\/small>/);
+  assert.match(pagina3, /<strong>Plano b<\/strong><small class="acm">Apartamento<\/small>/);
+  assert.match(pagina3, /<strong>Plano c<\/strong><\/th>/);
+});

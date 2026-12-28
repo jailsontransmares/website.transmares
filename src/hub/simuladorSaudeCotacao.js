@@ -1961,6 +1961,7 @@ function proposalHtml(branding, saved, { autoPrint = true } = {}) {
     grupo: isCopay(item.table) ? 'c' : 's',
     nome: item.plan.nome || 'Plano',
     abrangencia: item.plan.abrangencia || '',
+    acomodacao: item.table.acomodacao || '',
     operadora: operatorModel(item.operator),
     total: planTotal(item.tableId),
     precosFaixa: Object.fromEntries(faixas.map(({ faixa }) => [faixa, planPrice(item.tableId, livesWithBand.find(entry => entry.faixa === faixa).life)])),
