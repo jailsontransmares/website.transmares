@@ -12892,13 +12892,13 @@ function renderBarraProdutosSelecionadosAr() {
 
   return `
     <div class="hub-ds-selection" role="status">
-      <strong>${total} produto${total === 1 ? '' : 's'} selecionado${total === 1 ? '' : 's'}</strong>
+      <strong>${total}<span class="ar-barra-extra"> produto${total === 1 ? '' : 's'} selecionado${total === 1 ? '' : 's'}</span></strong>
       <button class="secondary-btn" type="button" onclick="limparProdutosListaSelecionadosAr()">Limpar</button>
       ${state.ar.listaStatusProdutos === 'ativo' ? `
-        ${pode('painel_ar.produtos', 'update') ? `<button class="secondary-btn ar-products-status-action" type="button" onclick="alterarStatusProdutosSelecionadosAr('inativo')" ${state.ar.alterandoStatusProdutos ? 'disabled' : ''}>Inativar produto${total === 1 ? '' : 's'}</button>` : ''}
-        <button class="save-btn" type="button" onclick="abrirVisualizacaoProdutosClienteAr()">Visualizar para cliente</button>
+        ${pode('painel_ar.produtos', 'update') ? `<button class="secondary-btn ar-products-status-action" type="button" onclick="alterarStatusProdutosSelecionadosAr('inativo')" ${state.ar.alterandoStatusProdutos ? 'disabled' : ''}><span>Inativar<span class="ar-barra-extra"> produto${total === 1 ? '' : 's'}</span></span></button>` : ''}
+        <button class="save-btn" type="button" onclick="abrirVisualizacaoProdutosClienteAr()"><span>Visualizar<span class="ar-barra-extra"> para cliente</span></span></button>
       ` : `
-        ${pode('painel_ar.produtos', 'update') ? `<button class="save-btn ar-products-status-action" type="button" onclick="alterarStatusProdutosSelecionadosAr('ativo')" ${state.ar.alterandoStatusProdutos ? 'disabled' : ''}>Reativar produto${total === 1 ? '' : 's'}</button>` : ''}
+        ${pode('painel_ar.produtos', 'update') ? `<button class="save-btn ar-products-status-action" type="button" onclick="alterarStatusProdutosSelecionadosAr('ativo')" ${state.ar.alterandoStatusProdutos ? 'disabled' : ''}><span>Reativar<span class="ar-barra-extra"> produto${total === 1 ? '' : 's'}</span></span></button>` : ''}
       `}
     </div>
   `;

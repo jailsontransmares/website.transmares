@@ -15,6 +15,8 @@ A fonte de referência é [design-system.css](../src/hub/design-system.css). As 
 | Cores de status | Verde para sucesso ou ativo, âmbar para atenção, vermelho para erro e cinza para inativo ou arquivado. Usar os nomes e estados já definidos pelo módulo. |
 | Tema e contraste | Usar o par de cores de texto e fundo de cada estado. Superfícies sólidas continuam disponíveis sem suporte ao desfoque. |
 
+Quando o campo fica dentro de uma caixa com ícone, o foco aparece só na caixa. As caixas estão listadas junto da regra `.hub-ds :focus-visible` em [design-system.css](../src/hub/design-system.css); uma caixa nova precisa entrar nas duas listas.
+
 ## Modelos de página
 
 | Modelo | Composição | Referência |

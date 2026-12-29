@@ -159,6 +159,13 @@ body.dark {
   letter-spacing: normal;
 }
 .hub-ds :focus-visible { outline: 3px solid var(--hub-ds-focus); outline-offset: 2px; }
+/* Campo dentro de uma caixa: o foco aparece uma vez só, na caixa. Caixa nova entra nas duas listas. */
+.hub-ds :is(.ar-products-search-control, .crm2-opp-search-control, .crm2-cadastro-directory-search-control, .password-manager-search,
+  .hub-menu-busca, .rhv-search, .simsaude-search-control, .saude-home-search, .home-modules-search, .admin-users-search,
+  .permission-search, .admin-user-input-wrap, .hub-acesso-campo):has(input:focus-visible) { outline: 2px solid var(--hub-ds-focus); }
+.hub-ds :is(.ar-products-search-control, .crm2-opp-search-control, .crm2-cadastro-directory-search-control, .password-manager-search,
+  .hub-menu-busca, .rhv-search, .simsaude-search-control, .saude-home-search, .home-modules-search, .admin-users-search,
+  .permission-search, .admin-user-input-wrap, .hub-acesso-campo) input:focus-visible { outline: none; }
 .hub-ds a { color: inherit; }
 .hub-ds [hidden] { display: none !important; }
 .hub-ds-shell { width: var(--hub-ds-workspace-width); margin-inline: auto; }

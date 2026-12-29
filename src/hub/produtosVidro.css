@@ -14,7 +14,6 @@
   min-height:var(--hub-ds-control-height); padding:0 var(--hub-ds-space-3); border-radius:var(--hub-ds-control-radius);
   background:var(--hub-ds-control); color:var(--hub-ds-muted); border-color:var(--hub-ds-border);
 }
-.hub-vidro-produtos .ar-products-search-control:focus-within {outline:2px solid var(--hub-ds-focus)}
 .hub-vidro-produtos .ar-products-search-control .hub-ds-input {
   width:100%; min-width:0; height:var(--hub-ds-control-height-sm); min-height:var(--hub-ds-control-height-sm);
   padding:0; border:0; border-radius:var(--hub-ds-control-radius); background:var(--hub-ds-control); color:var(--hub-ds-text);
@@ -46,4 +45,11 @@
   .hub-vidro-produtos .ar-products-toolbar-actions {order:3;width:100%;position:relative}
   .hub-vidro-produtos .ar-products-filter-menu {position:static}
   .hub-vidro-produtos .ar-products-filter-dropdown {left:0;width:auto}
+}
+/* A barra de seleção flutua no rodapé da janela, sempre em uma linha. O overflow-x:hidden do #app desliga o sticky. */
+#app:has(.hub-vidro-produtos) {overflow-x:clip}
+.hub-vidro-produtos .hub-ds-selection {flex-wrap:nowrap;white-space:nowrap}
+@media(max-width:700px){
+  .hub-vidro-produtos .hub-ds-selection {gap:var(--hub-ds-space-1);padding:var(--hub-ds-space-2)}
+  .hub-vidro-produtos .ar-barra-extra {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
