@@ -33,8 +33,7 @@
 .rhv .rhv-table td small {display:inline-block;margin-left:var(--hub-ds-space-2);color:var(--hub-ds-muted)}
 .rhv .rhv-contact {flex-wrap:nowrap;overflow-wrap:anywhere}
 .rhv .rhv-contact svg,.rhv .rh-collaborator-accordion-summary strong svg {color:var(--rh-blue)}
-.rhv-avatar,.rhv-status {display:inline-flex;align-items:center;justify-content:center;flex:none;font-weight:var(--hub-ds-weight-semibold);border-radius:var(--hub-ds-radius-pill)}
-.rhv-avatar {width:30px;height:30px;background:var(--rh-soft);color:var(--rh-blue);font-size:var(--hub-ds-text-caption)}
+.rhv-status {display:inline-flex;align-items:center;justify-content:center;flex:none;font-weight:var(--hub-ds-weight-semibold);border-radius:var(--hub-ds-radius-pill)}
 .rhv-status {font-size:var(--hub-ds-text-caption);color:var(--hub-ds-success-text);background:var(--hub-ds-success-bg);padding:var(--hub-ds-space-1) var(--hub-ds-space-2);gap:var(--hub-ds-space-2)}
 .rhv-status:before {content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .rhv-status.off {background:var(--hub-ds-neutral-bg);color:var(--hub-ds-neutral-text)}
@@ -53,7 +52,6 @@
 .rhv .rh-record-actions-trigger {cursor:pointer;list-style:none}
 .rhv .hub-native-select-native {left:0!important;max-width:100%!important}
 .rhv .rhv-mobile-label {display:none}
-.rhv .rhv-avatar {font-weight:var(--hub-ds-weight-bold)}
 .rhv .rhv-filters b {font-size:var(--hub-ds-text-caption);font-variant-numeric:tabular-nums}
 .rhv .rhv-table :is(.rh-person-name,.rhv-open):focus-visible,
 .rhv :is(.rhv-filters button,.rh-record-tab, summary):focus-visible {
@@ -65,7 +63,6 @@
 .rhv .rhv-table .rh-person-name {font-weight:var(--hub-ds-weight-semibold)}
 .rhv .rhv-table .rh-person-name:hover {text-decoration:underline;text-underline-offset:3px}
 .rhv .rh-pdf-actions svg {width:16px;height:16px;color:var(--rh-blue)}
-.rhv .rh-collaborator-header-content .rhv-avatar {width:38px;height:38px;font-size:var(--hub-ds-text-control)}
 .rhv .rh-collaborator-screen .rh-record-header h3 {font-size:var(--hub-ds-text-title-s);line-height:1.25}
 .rhv .rhv-mode {font-size:var(--hub-ds-text-caption);color:var(--rh-blue);background:var(--rh-soft);padding:var(--hub-ds-space-1) var(--hub-ds-space-3);border-radius:var(--hub-ds-radius-pill)}
 .rhv .rh-collaborator-accordion > summary:hover {background:var(--rh-soft)}
@@ -174,8 +171,6 @@
   .rhv .rhv-table .admin-table td:last-child {display:none}
   .rhv .rhv-table td:nth-child(3) {text-align:right}
   .rhv .rhv-table .rh-person-name-row {align-items:center;gap:var(--hub-ds-space-2)}
-  .rhv .rhv-avatar {width:26px;height:26px}
-  .rhv .rh-collaborator-header-content .rhv-avatar {width:28px;height:28px;font-size:var(--hub-ds-text-caption)}
   .rhv .rhv-top .secondary-btn {flex:1 1 auto;white-space:nowrap}
   .rhv .rhv-top h2 {white-space:nowrap}
   .rhv .rh-pdf-actions {width:100%;display:flex;justify-content:space-between}
@@ -200,7 +195,7 @@
   .rhv .hub-pagination-size > span:first-child {display:none}
   .rhv .hub-pagination-controls {gap:var(--hub-ds-space-2);justify-content:space-between;width:100%}
   .rhv .hub-pagination-page {font-size:var(--hub-ds-text-caption)}
-  .rhv .rhv-avatar,.rhv .rhv-top h2 svg {display:none}
+  .rhv .rhv-top h2 svg {display:none}
   .rhv .rhv-top h2 {font-size:16px}
   .rhv .rhv-top .save-btn svg {display:none}
   .rhv .rhv-sheets button svg {display:none}

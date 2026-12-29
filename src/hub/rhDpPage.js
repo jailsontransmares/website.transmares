@@ -1058,12 +1058,6 @@ export function criarRhDpController({
     return /^[\d\s().-]+$/.test(valor) && [10, 11].includes(numero.length) ? formatarTelefone(numero) : valor;
   }
 
-  function avatarRh(nome) {
-    const partes = String(nome || '').trim().split(/\s+/);
-    const iniciais = partes[0].slice(0, 1) + (partes.length > 1 ? partes.at(-1).slice(0, 1) : '');
-    return `<span class="rhv-avatar" aria-hidden="true">${escapeHtml(iniciais.toUpperCase())}</span>`;
-  }
-
   function statusRh(status) {
     const inativo = status === 'inativo';
     return `<span class="rhv-status ${inativo ? 'off' : ''}">${inativo ? 'Inativo' : 'Ativo'}</span>`;
@@ -1106,7 +1100,6 @@ export function criarRhDpController({
     return `
       <tr>
         <td><div class="rh-person-name-row">
-          ${avatarRh(item.nome_completo)}
           <button class="rh-person-name" type="button" aria-label="Visualizar cadastro de ${escapeAttr(item.nome_completo || 'colaborador')}" onclick="hubRhDpAbrirCadastro('${colaboradorCodigo}', 'view')">${escapeHtml(item.nome_completo || '-')}</button>
         </div></td>
         <td><span class="rhv-mobile-label">CPF </span>${escapeHtml(formatarCpf(item.cpf_busca || '') || '—')}</td>
@@ -1485,7 +1478,6 @@ export function criarRhDpController({
       <section class="rh-form-section">
         <div class="rh-form-section-title">
           <strong>Endereço</strong>
-          <span>Localização residencial com preenchimento automático pelo CEP.</span>
         </div>
         <div class="rh-form-grid rh-address-grid">
           ${readonly ? dadoCadastro('endereco_cep', 'CEP', formatarCep(item.endereco_cep)) : `<label>
@@ -1633,7 +1625,7 @@ export function criarRhDpController({
   function renderSecaoBancarios(readonly) {
     if (!podeVerSensiveis()) return '';
     const item = state.modal.bancarios;
-    return `<section class="rh-form-section"><div class="rh-form-section-title"><strong>Dados bancários</strong><span>Dados sensíveis para controle interno.</span></div><div class="rh-form-grid rh-banking-grid">${campoSelect('banco_tipo_conta','Tipo de conta',item.tipo_conta,['corrente','poupanca','pagamento','outro'],{readonly})}${campo('banco_codigo','Código do banco',item.banco_codigo,{readonly})}${campo('banco_nome','Banco',item.banco_nome,{readonly})}${campo('banco_agencia','Agência',item.agencia,{readonly})}${campo('banco_conta','Conta',item.conta,{readonly})}${campoSelect('banco_pix_tipo','Tipo da chave PIX',item.pix_tipo,['cpf','email','telefone','aleatoria'],{readonly})}${campo('banco_pix_chave','Chave PIX',item.pix_chave,{readonly})}</div></section>`;
+    return `<section class="rh-form-section"><div class="rh-form-section-title"><strong>Dados bancários</strong></div><div class="rh-form-grid rh-banking-grid">${campoSelect('banco_tipo_conta','Tipo de conta',item.tipo_conta,['corrente','poupanca','pagamento','outro'],{readonly})}${campo('banco_codigo','Código do banco',item.banco_codigo,{readonly})}${campo('banco_nome','Banco',item.banco_nome,{readonly})}${campo('banco_agencia','Agência',item.agencia,{readonly})}${campo('banco_conta','Conta',item.conta,{readonly})}${campoSelect('banco_pix_tipo','Tipo da chave PIX',item.pix_tipo,['cpf','email','telefone','aleatoria'],{readonly})}${campo('banco_pix_chave','Chave PIX',item.pix_chave,{readonly})}</div></section>`;
   }
 
   function renderSecaoHistoricoAlteracoes(readonly) {
@@ -1789,8 +1781,7 @@ export function criarRhDpController({
   function renderBlocoCadastro(id, titulo, conteudo, { className = '' } = {}) {
     const aberto = state.modal.blocosAbertos?.[id] ?? id === 'dados-pessoais';
     const icones = {
-      'dados-pessoais': 'user-round', endereco: 'house', documentos: 'id-card',
-      bancarios: 'landmark', vinculo: 'briefcase-business', complemento: 'users-round',
+      'dados-pessoais': 'user-round', endereco: 'house', bancarios: 'landmark', vinculo: 'briefcase-business', complemento: 'users-round',
       observacoes: 'file-text', anexos: 'paperclip'
     };
     return `
@@ -1814,11 +1805,10 @@ export function criarRhDpController({
       renderBlocoCadastro(
         'dados-pessoais',
         'Dados pessoais',
-        `<div class="rh-personal-data-sections">${renderSecaoDadosPessoais(readonly)}${renderSecaoContatos(readonly)}</div>`,
+        `<div class="rh-personal-data-sections">${renderSecaoDadosPessoais(readonly)}${renderSecaoDocumentos(readonly)}${renderSecaoContatos(readonly)}</div>`,
         { className: 'rh-personal-data-accordion' }
       ),
       renderBlocoCadastro('endereco', 'Endereço', renderSecaoEndereco(readonly)),
-      renderBlocoCadastro('documentos', 'Documentos', renderSecaoDocumentos(readonly)),
       ...(podeVerSensiveis() ? [renderBlocoCadastro('bancarios', 'Dados bancários', renderSecaoBancarios(readonly))] : []),
       renderBlocoCadastro('vinculo', 'Vínculo profissional', renderSecaoVinculo(readonly)),
       ...(podeVerSensiveis() ? [
@@ -2114,7 +2104,7 @@ export function criarRhDpController({
             className: 'rh-record-header hub-record-header',
             backClassName: 'icon-btn hub-record-back-button rh-collaborator-back-button',
             contentClassName: 'hub-record-header-content rh-collaborator-header-content',
-            content: `${state.modal.id && !state.modal.loading ? avatarRh(titulo) : ''}<h3>${escapeHtml(titulo)}</h3>${state.modal.modo === 'edit' ? '<span class="rhv-mode">Em edição</span>' : ''}${!state.modal.loading && state.modal.id ? statusRh(state.modal.colaborador.status) : ''}`,
+            content: `<h3>${escapeHtml(titulo)}</h3>${state.modal.modo === 'edit' ? '<span class="rhv-mode">Em edição</span>' : ''}${!state.modal.loading && state.modal.id ? statusRh(state.modal.colaborador.status) : ''}`,
             actions: readonly
               ? `<div class="rh-pdf-actions"><button type="button" class="secondary-btn" onclick="hubRhDpGerarFichaPdf('simplificada')" aria-label="Gerar ficha simplificada em PDF" title="Dados funcionais para compartilhamento"><i data-lucide="file-text" aria-hidden="true"></i>PDF simplificada</button><button type="button" class="secondary-btn" onclick="hubRhDpGerarFichaPdf('completa')" aria-label="Gerar ficha completa em PDF" title="Inclui todos os dados e históricos do cadastro"><i data-lucide="clipboard-list" aria-hidden="true"></i>PDF completa</button>${podeEditar() ? renderHubRecordEditButton({ onClick: 'hubRhDpEditarCadastroAtual()', label: 'Editar', className: 'save-btn hub-record-edit-button' }) : ''}</div>`
               : state.modal.loading ? '' : renderHubRecordFormFooter({
@@ -2229,7 +2219,7 @@ export function criarRhDpController({
     }
 
     if (podeVerSensiveis() && !cpfValido(documentos.cpf)) {
-      return { mensagem: 'Informe um CPF válido.', blocoId: 'documentos', campoId: 'rh_cpf' };
+      return { mensagem: 'Informe um CPF válido.', blocoId: 'dados-pessoais', campoId: 'rh_cpf' };
     }
 
     if (podeVerSensiveis()) {
