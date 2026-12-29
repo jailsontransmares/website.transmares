@@ -112,7 +112,7 @@ Acrescentar testes de: desconto maior que o padrão, SKU repetido (no grupo e em
 ### Task 2: Gravação atômica do grupo
 
 **Files:**
-- Create: `supabase/migrations/20261229120000_ar_salvar_grupo_produtos.sql`
+- Create: `supabase/migrations/20261229191537_ar_salvar_grupo_produtos.sql`
 - Create: `supabase/tests/ar_salvar_grupo_produtos.sql`
 - Modify: `src/hub/services/arService.js`, `src/hub/api.js` (perto da linha 231)
 
