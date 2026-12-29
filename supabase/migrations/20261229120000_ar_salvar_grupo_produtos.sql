@@ -29,6 +29,9 @@ begin
       using errcode = '42501';
   end if;
 
+  -- Uma gravação por vez: as checagens de grupo e combinação não têm constraint no banco.
+  perform pg_advisory_xact_lock(hashtext('ar_salvar_grupo_produtos'));
+
   if v_grupo = '' then
     raise exception 'Grupo de produtos não informado.';
   end if;
@@ -57,6 +60,16 @@ begin
     if jsonb_array_length(v_criar) = 0 then
       raise exception 'Inclua ao menos um produto no grupo.';
     end if;
+  elsif jsonb_array_length(v_criar) > 0 and not exists (
+    select 1
+    from public.produtos_ar produto
+    where coalesce(
+      nullif(btrim(produto.tipo_certificado), ''),
+      nullif(btrim(produto.ac), ''),
+      'Produtos'
+    ) = v_grupo
+  ) then
+    raise exception 'O grupo % não existe.', v_grupo;
   end if;
 
   if jsonb_array_length(v_atualizar) > 0 then
