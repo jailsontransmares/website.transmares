@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { criarRascunho } from './arProdutosMatriz.js';
+import { criarRascunho, renomearValidade } from './arProdutosMatriz.js';
 import { renderCartaoEdicao, renderCartaoGrupo } from './arProdutosMatrizView.js';
 
 const escapeHtml = texto => String(texto || '')
@@ -135,12 +135,21 @@ test('célula vazia tem "Adicionar produto" e há "Adicionar modelo" e "Adiciona
   assert.match(html, />\+ Adicionar validade</);
 });
 
-test('só validade nova tem o nome editável', () => {
-  assert.doesNotMatch(renderEdicao(), /list="ar-matriz-lista-validades"/);
-  assert.match(
-    renderEdicao({ ajustar: rascunho => rascunho.validades.push('') }),
-    /<input[^>]*list="ar-matriz-lista-validades"[^>]*value=""/
-  );
+test('toda validade tem o nome editável; só a coluna sem produto salvo pode ser removida', () => {
+  const atual = renderEdicao();
+  assert.match(atual, /<input[^>]*list="ar-matriz-lista-validades"[^>]*value="1 ano"/);
+  assert.doesNotMatch(atual, /Remover coluna|ar-matriz-alterado/);
+
+  const nova = renderEdicao({ ajustar: rascunho => rascunho.validades.push('') });
+  assert.equal(nova.match(/list="ar-matriz-lista-validades"/g).length, 2);
+  assert.equal(nova.match(/Remover coluna/g).length, 1);
+});
+
+test('validade renomeada fica marcada como alterada e continua sem remover', () => {
+  const html = renderEdicao({ ajustar: rascunho => renomearValidade(rascunho, 0, '18 meses') });
+
+  assert.match(html, /<input[^>]*ar-matriz-alterado[^>]*value="18 meses"/);
+  assert.doesNotMatch(html, /Remover coluna/);
 });
 
 test('só produto novo pode ser removido do rascunho', () => {

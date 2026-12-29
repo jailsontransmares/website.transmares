@@ -12600,7 +12600,10 @@ function renomearValidadeMatrizProdutosAr(elemento) {
   const indice = Number(elemento.dataset.coluna);
   const erro = renomearValidade(edicao.rascunho, indice, elemento.value, obterOpcoesEdicaoMatrizAr(edicao).validades);
 
-  elemento.value = edicao.rascunho.validades[indice];
+  const validade = edicao.rascunho.validades[indice];
+  elemento.value = validade;
+  elemento.classList.toggle('ar-matriz-alterado', !edicao.original.validades.includes(validade)
+    && edicao.rascunho.linhas.some(linha => linha.celulas[validade]?.some(item => item.id)));
   if (erro) window.alert(erro);
   atualizarContadorEdicaoMatrizAr();
 }

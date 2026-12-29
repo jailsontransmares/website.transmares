@@ -260,6 +260,20 @@ test('renomearValidade move as células no próprio rascunho e usa a grafia já 
   assert.equal('' in linha.celulas, false);
 });
 
+test('renomear uma validade já cadastrada envia só a nova validade dos produtos dela', () => {
+  const produtos = [{ id: 'p1', descricao_comercial: 'Um', product_id: 'S1', modelo: 'A1', midia: 'Arquivo', validade: '1 ano', ac: 'AC', preco_com_desconto: 90, preco_sem_desconto: 100 }];
+  const original = criarRascunho({ nome: 'e-CPF', produtos });
+  const atual = criarRascunho({ nome: 'e-CPF', produtos });
+
+  assert.equal(renomearValidade(atual, 0, '18 meses'), '');
+
+  const { erro, atualizar, criar } = montarPayload(original, atual, { produtos });
+  assert.equal(erro, '');
+  assert.equal(atualizar[0].validade, '18 meses');
+  assert.equal(atualizar[0].modelo, undefined);
+  assert.deepEqual(criar, []);
+});
+
 test('renomearValidade recusa nome de outra coluna sem mexer no rascunho', () => {
   const { atual } = editar([p('a', 'Token', '1 ano')]);
   atual.validades.push('');

@@ -128,9 +128,14 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
     `).join('')}</td>`;
   };
 
-  const cabecalhoValidade = (validade, j) => (original.validades.includes(validade)
-    ? `<th scope="col">${escapeHtml(validade)}</th>`
-    : `<th scope="col"><input class="hub-ds-input ar-matriz-campo" type="text" autocomplete="off" list="ar-matriz-lista-validades" placeholder="Validade, ex.: 1 ano" aria-label="Nome da nova validade" value="${escapeAttr(validade)}" data-coluna="${j}" onchange="renomearValidadeMatrizProdutosAr(this)"><button class="ar-matriz-remover" type="button" onclick="removerValidadeMatrizAr(${j})">Remover coluna</button></th>`);
+  // Coluna com produto já cadastrado pode ser renomeada, mas não removida.
+  const cabecalhoValidade = (validade, j) => {
+    const temSalvo = linhas.some(linha => linha.celulas[validade]?.some(item => item.id));
+    const alterada = temSalvo && !original.validades.includes(validade);
+    const remover = temSalvo ? '' : `<button class="ar-matriz-remover" type="button" onclick="removerValidadeMatrizAr(${j})">Remover coluna</button>`;
+
+    return `<th scope="col"><input class="hub-ds-input ar-matriz-campo${alterada ? ' ar-matriz-alterado' : ''}" type="text" autocomplete="off" list="ar-matriz-lista-validades" placeholder="Validade, ex.: 1 ano" aria-label="Nome da validade" value="${escapeAttr(validade)}" data-coluna="${j}" onchange="renomearValidadeMatrizProdutosAr(this)">${remover}</th>`;
+  };
 
   const linhaTabela = (linha, i) => {
     const antes = linhasOriginais.get(linha.chave);
