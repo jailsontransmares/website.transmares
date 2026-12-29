@@ -6933,8 +6933,6 @@ body.dark .admin-partners-actions-menu {
   }
 }
 
-
-
 @media (max-width: 780px) {
   .ar-crm-phase1-intro,
   .ar-crm-phase1-next-step {
@@ -7384,108 +7382,6 @@ body.dark .password-row h3 {
 .password-manager .password-manager-add svg {
   height: 16px;
   width: 16px;
-}
-
-.password-manager .password-manager-table-card {
-  background: color-mix(in srgb, var(--hub-ds-surface) 94%, var(--hub-ds-subtle));
-  border: 1px solid var(--hub-ds-border);
-  border-radius: var(--hub-ds-radius-md);
-  min-width: 0;
-  overflow: hidden;
-}
-
-.password-manager .password-manager-table-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-}
-
-.password-manager .password-manager-table {
-  border-collapse: separate;
-  border-spacing: 0;
-  min-width: 1020px;
-  width: 100%;
-}
-
-.password-manager .password-manager-table th,
-.password-manager .password-manager-table td {
-  border-bottom: 1px solid color-mix(in srgb, var(--hub-ds-border) 72%, transparent);
-  padding: var(--hub-ds-space-3) var(--hub-ds-space-3);
-  text-align: left;
-  vertical-align: middle;
-}
-
-.password-manager .password-manager-table thead th {
-  background: color-mix(in srgb, var(--hub-ds-subtle) 82%, var(--hub-ds-surface));
-  color: var(--hub-ds-muted);
-  font-size: var(--hub-ds-text-caption);
-  font-weight: var(--hub-ds-weight-heavy);
-  white-space: nowrap;
-}
-
-.password-manager .password-manager-table thead th:first-child {
-  width: 27%;
-}
-
-.password-manager .password-manager-table thead th:nth-child(2) {
-  width: 18%;
-}
-
-.password-manager .password-manager-table thead th:nth-child(3) {
-  width: 17%;
-}
-
-.password-manager .password-manager-table thead th:nth-child(4) {
-  width: 23%;
-}
-
-.password-manager .password-manager-table thead th:nth-child(5) {
-  width: 90px;
-}
-
-.password-manager .password-manager-table tbody tr:last-child td,
-.password-manager .password-manager-table tbody tr:last-child th {
-  border-bottom: 0;
-}
-
-.password-manager .password-manager-table tbody tr.password-manager-access-row:hover td {
-  background: color-mix(in srgb, var(--hub-ds-accent) 4%, var(--hub-ds-surface));
-}
-
-.password-manager .password-manager-table [hidden] {
-  display: none !important;
-}
-
-.password-manager .password-manager-category-row th {
-  position: relative;
-  background: color-mix(in srgb, var(--hub-ds-subtle) 65%, var(--hub-ds-surface));
-  padding: 0;
-}
-
-.password-manager .password-manager-category-toggle {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: var(--hub-ds-text);
-  cursor: pointer;
-  display: flex;
-  gap: var(--hub-ds-space-3);
-  min-height: 39px;
-  padding: var(--hub-ds-space-2) var(--hub-ds-space-3);
-  text-align: left;
-  padding-right: 126px;
-  width: 100%;
-}
-
-.password-manager .password-manager-insurer-actions {
-  align-items: center;
-  display: flex;
-  gap: var(--hub-ds-space-1);
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 .password-manager .password-manager-batch-modal {
@@ -8182,13 +8078,6 @@ body.dark .password-row h3 {
     justify-self: end;
   }
 
-  .password-manager .password-manager-table-scroll {
-    overflow-x: auto;
-  }
-
-  .password-manager .password-manager-table {
-    min-width: 860px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -8196,125 +8085,13 @@ body.dark .password-row h3 {
     grid-template-columns: 1fr;
   }
 
-  .password-manager .password-manager-category-toggle {
-    gap: var(--hub-ds-space-2);
-    padding-right: 96px;
-  }
-
-  .password-manager .password-manager-insurer-actions {
-    right: 4px;
-  }
 }
 
-.password-manager .password-manager-category-toggle:hover {
-  color: var(--hub-ds-accent);
-}
-
-.password-manager .password-manager-category-toggle svg {
-  color: var(--hub-ds-muted);
-  height: 16px;
-  width: 16px;
-}
-
-.password-manager .password-manager-category-toggle strong {
-  font-size: var(--hub-ds-text-label);
-}
-
-.password-manager .password-manager-category-toggle span {
-  background: color-mix(in srgb, var(--hub-ds-accent) 8%, var(--hub-ds-surface));
-  border-radius: var(--hub-ds-radius-pill);
-  color: var(--hub-ds-muted);
-  font-size: var(--hub-ds-text-caption);
-  margin-left: var(--hub-ds-space-0);
-  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
-}
-
-.password-manager .password-manager-category-toggle .password-manager-status {
-  flex: 0 0 auto;
-  font-size: var(--hub-ds-text-caption);
-  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
-}
-
-.password-manager .password-manager-access-title,
-.password-manager .password-manager-secret,
-.password-manager .password-manager-actions {
+.password-manager .password-manager-secret {
   align-items: center;
   display: flex;
   gap: var(--hub-ds-space-2);
   min-width: 0;
-}
-
-.password-manager .password-manager-tree-indent {
-  border-bottom: 1px solid color-mix(in srgb, var(--hub-ds-muted) 38%, transparent);
-  border-left: 1px solid color-mix(in srgb, var(--hub-ds-muted) 38%, transparent);
-  border-bottom-left-radius: 6px;
-  flex: 0 0 15px;
-  height: 19px;
-  margin: calc(-1 * var(--hub-ds-space-2)) 1px 0 var(--hub-ds-space-2);
-}
-
-.password-manager .password-manager-access-title > svg {
-  color: var(--hub-ds-accent);
-  flex: 0 0 16px;
-  height: 16px;
-  width: 16px;
-}
-
-.password-manager .password-manager-access-title a,
-.password-manager .password-manager-access-title strong {
-  align-items: center;
-  color: var(--hub-ds-text);
-  display: inline-flex;
-  font-size: var(--hub-ds-text-caption);
-  font-weight: 650;
-  gap: var(--hub-ds-space-1);
-  min-width: 0;
-  overflow: hidden;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.password-manager .password-manager-access-title a:hover {
-  color: var(--hub-ds-accent);
-  text-decoration: underline;
-}
-
-.password-manager .password-manager-access-title a svg {
-  flex: 0 0 13px;
-  height: 13px;
-  width: 13px;
-}
-
-.password-manager .password-manager-access-title small {
-  background: color-mix(in srgb, var(--hub-ds-accent) 7%, var(--hub-ds-surface));
-  border-radius: var(--hub-ds-radius-pill);
-  color: var(--hub-ds-muted);
-  flex: 0 0 auto;
-  font-size: var(--hub-ds-text-caption);
-  max-width: 100px;
-  overflow: hidden;
-  padding: var(--hub-ds-space-1) var(--hub-ds-space-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.password-manager .password-manager-cell-text {
-  color: var(--hub-ds-text);
-  display: block;
-  font-size: var(--hub-ds-text-caption);
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.password-manager .password-manager-description {
-  color: var(--hub-ds-muted);
-  max-width: 300px;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  white-space: pre-line;
 }
 
 .password-manager .password-manager-secret-value {
@@ -8355,41 +8132,6 @@ body.dark .password-row h3 {
 
 .password-manager .password-manager-icon-button.is-danger {
   color: var(--hub-ds-danger-text);
-}
-
-.password-manager .password-manager-status {
-  border-radius: var(--hub-ds-radius-pill);
-  display: inline-block;
-  font-size: var(--hub-ds-text-caption);
-  font-weight: 750;
-  padding: var(--hub-ds-space-1) var(--hub-ds-space-3);
-  white-space: nowrap;
-}
-
-.password-manager .password-manager-status.is-active {
-  background: var(--hub-ds-success-bg);
-  color: var(--hub-ds-success-text);
-}
-
-.password-manager .password-manager-status.is-inactive {
-  background: var(--hub-ds-subtle);
-  color: var(--hub-ds-muted);
-}
-
-.password-manager .password-manager-empty-row td {
-  color: var(--hub-ds-muted);
-  padding: var(--hub-ds-space-4);
-  text-align: center;
-}
-
-body.dark .password-manager .password-manager-status.is-active {
-  background: rgba(21, 134, 92, 0.22);
-  color: #8de0b5;
-}
-
-body.dark .password-manager .password-manager-status.is-inactive {
-  background: rgba(148, 163, 184, 0.16);
-  color: #c2ccda;
 }
 
 @media (max-width: 1100px) {
@@ -8445,9 +8187,6 @@ body.dark .password-manager .password-manager-status.is-inactive {
     justify-self: end;
   }
 
-  .password-manager .password-manager-table {
-    min-width: 960px;
-  }
 }
 
 .audit-list {
@@ -19221,7 +18960,6 @@ body:has(> [data-hub-form-footer]:not(.hub-record-workflow-footer)) .hub-toast-h
 @media (max-width: 600px) {
   body:has(> [data-hub-form-footer]:not(.hub-record-workflow-footer)) .hub-toast-host { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 148px); }
 }
-
 
 .ar-recibos-filters {
   align-items: center;

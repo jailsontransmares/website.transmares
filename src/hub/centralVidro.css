@@ -10,12 +10,10 @@
 .central-vidro .central-title > svg {width:42px;height:42px;padding:var(--hub-ds-space-3);border-radius:var(--hub-ds-radius-md);background:var(--hub-ds-selected);color:var(--hub-ds-on-selected)}
 .hub-layout .central-vidro .module-tabs {width:auto;margin:0 auto 0 0;padding:var(--hub-ds-space-1);border-radius:var(--hub-ds-radius-xl);background:var(--hub-ds-subtle)}
 .hub-layout .central-vidro .password-manager-add {background:var(--hub-ds-accent);color:var(--hub-ds-on-accent);border-radius:var(--hub-ds-radius-sm);min-height:42px;padding:0 var(--hub-ds-space-4)}
-.hub-layout .central-vidro .password-manager-toolbar {display:flex;gap:var(--hub-ds-space-3);margin:var(--hub-ds-space-4) 0;align-items:center}
+.hub-layout .central-vidro .password-manager-toolbar {display:flex;flex-wrap:wrap;gap:var(--hub-ds-space-3);margin:var(--hub-ds-space-4) 0;align-items:center}
 .hub-layout .central-vidro .password-manager-search {flex:1;min-width:0}
-.hub-layout .central-vidro .password-manager-filter-button {display:flex;gap:var(--hub-ds-space-2);width:auto;padding:0 var(--hub-ds-space-3);height:42px;border-radius:var(--hub-ds-radius-sm)}
-.central-vidro .password-manager-table-card {border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-md);background:var(--hub-ds-control)}
-.central-vidro .password-manager-table thead th {background:var(--hub-ds-subtle);color:var(--hub-ds-muted);font-size:var(--hub-ds-text-label);text-transform:none}
-.central-vidro .password-manager-access-title small {background:var(--hub-ds-subtle);color:var(--hub-ds-muted);padding:var(--hub-ds-space-1) var(--hub-ds-space-2);border-radius:var(--hub-ds-radius-lg)}
+.hub-layout .central-vidro .password-manager-filter-button {display:grid;place-items:center;width:var(--hub-ds-button-height);min-width:var(--hub-ds-button-height);height:var(--hub-ds-button-height) !important;min-height:var(--hub-ds-button-height) !important;padding:0;border-radius:var(--hub-ds-radius-sm)}
+
 .hub-layout .central-vidro .password-manager-modal-backdrop {padding:var(--hub-ds-space-3);inset:0;background:var(--hub-ds-backdrop);backdrop-filter:blur(5px);place-items:center}
 .hub-layout .central-vidro .password-manager-batch-modal {
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:0;
@@ -61,3 +59,47 @@
 .central-vidro .password-manager-modal-body .password-manager-batch-heading {flex-direction:row;align-items:center}
 .central-vidro .password-manager-batch-modal .password-manager-modal-footer button {white-space:nowrap;padding:var(--hub-ds-space-2) var(--hub-ds-space-3);border-radius:var(--hub-ds-radius-sm)}
 .central-vidro .password-manager-batch-modal .password-manager-modal-footer .save-btn {background:var(--hub-ds-accent);color:var(--hub-ds-on-accent)}
+
+/* Senhas Salvas: um cartão por seguradora, dois por linha. */
+.central-vidro .password-manager-group-chips {display:flex;flex-wrap:wrap;gap:var(--hub-ds-space-2)}
+.central-vidro .password-manager-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hub-ds-space-3);align-items:start}
+.central-vidro .password-manager-card {min-width:0;border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-md);background:var(--hub-ds-control);box-shadow:var(--hub-ds-shadow-raised)}
+.central-vidro .password-manager-card.is-open {border-color:var(--hub-ds-accent)}
+.central-vidro .password-manager-card [hidden], .central-vidro .password-manager-card[hidden], .central-vidro .password-manager-cards-empty[hidden] {display:none !important}
+.central-vidro .password-manager-card-header {display:flex;align-items:center;gap:var(--hub-ds-space-1);padding:var(--hub-ds-space-2) var(--hub-ds-space-2) var(--hub-ds-space-2) var(--hub-ds-space-4);border-radius:var(--hub-ds-radius-md)}
+.central-vidro .password-manager-card.is-open .password-manager-card-header {background:var(--hub-ds-subtle);border-radius:var(--hub-ds-radius-md) var(--hub-ds-radius-md) 0 0}
+.central-vidro .password-manager-card-header h3 {flex:1;min-width:0;margin:0;font:inherit}
+.hub-layout .central-vidro .password-manager-card-toggle {display:grid;justify-items:start;width:100%;min-height:44px;margin:0;padding:var(--hub-ds-space-1) 0;border:0;background:none;box-shadow:none;color:var(--hub-ds-text);text-align:left;font-family:var(--hub-ds-font);cursor:pointer}
+.central-vidro .password-manager-card-toggle strong {font-size:var(--hub-ds-text-body);overflow-wrap:anywhere}
+.central-vidro .password-manager-card-toggle span {color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption)}
+.central-vidro .password-manager-card-chevron svg {transition:rotate var(--hub-ds-duration-base) var(--hub-ds-ease)}
+.central-vidro .password-manager-card.is-open .password-manager-card-chevron svg {rotate:180deg}
+.central-vidro .password-manager-card-menu {position:relative}
+.central-vidro .password-manager-card-menu > summary {list-style:none;cursor:pointer}
+.central-vidro .password-manager-card-menu > summary::-webkit-details-marker {display:none}
+.central-vidro .password-manager-card-menu .hub-row-actions-popover {top:calc(100% + var(--hub-ds-space-1));right:0;background:var(--hub-ds-control)}
+.central-vidro .password-manager-card-body {margin:0;padding:0;list-style:none}
+.central-vidro .password-manager-card-vazio {color:var(--hub-ds-muted)}
+.hub-layout .central-vidro .password-manager-group-chips button[aria-pressed="true"] {background:var(--hub-ds-selected);color:var(--hub-ds-on-selected);border-color:var(--hub-ds-accent)}
+.central-vidro .password-manager-card {container-type:inline-size}
+.central-vidro :is(.password-manager-access,.password-manager-card-vazio) {display:grid;gap:var(--hub-ds-space-1);padding:var(--hub-ds-space-2) var(--hub-ds-space-2) var(--hub-ds-space-2) var(--hub-ds-space-4);border-top:1px solid var(--hub-ds-border)}
+.central-vidro .password-manager-card-vazio {color:var(--hub-ds-muted)}
+.central-vidro .password-manager-access-row-line {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;align-items:center;gap:var(--hub-ds-space-2)}
+.central-vidro .password-manager-access-heading {display:flex;align-items:center;flex-wrap:wrap;gap:var(--hub-ds-space-1) var(--hub-ds-space-2);min-width:0}
+.central-vidro .password-manager-access-heading :is(a,strong) {display:inline-flex;align-items:center;gap:var(--hub-ds-space-1);min-width:0;overflow-wrap:anywhere;font-weight:var(--hub-ds-weight-bold);text-decoration:none;color:var(--hub-ds-text)}
+.central-vidro .password-manager-access-heading a {color:var(--hub-ds-accent)}
+.central-vidro .password-manager-access-heading a:hover {text-decoration:underline}
+.central-vidro .password-manager-access-heading a svg {flex:none;width:13px;height:13px}
+.central-vidro .password-manager-access-heading small {padding:var(--hub-ds-space-0) var(--hub-ds-space-2);border-radius:var(--hub-ds-radius-pill);background:var(--hub-ds-subtle);color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption)}
+.central-vidro .password-manager-login {min-width:0;overflow-wrap:anywhere}
+.central-vidro .password-manager-access .password-manager-secret {display:flex;align-items:center;gap:var(--hub-ds-space-0)}
+.central-vidro .password-manager-access-description {margin:0;color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption);overflow-wrap:anywhere}
+.central-vidro .password-manager-sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.central-vidro .password-manager-card .password-manager-icon-button {flex:0 0 36px;width:36px;height:36px;border-radius:var(--hub-ds-radius-sm)}
+.central-vidro .password-manager-card .password-manager-icon-button:focus-visible, .central-vidro .password-manager-card-toggle:focus-visible, .central-vidro .password-manager-card-menu .hub-row-actions-popover button:focus-visible, .hub-layout .central-vidro .password-manager-group-chips button:focus-visible {outline:2px solid var(--hub-ds-focus);outline-offset:-2px}
+@container (max-width:480px) {
+  .central-vidro .password-manager-access-row-line {grid-template-columns:minmax(0,1fr) auto}
+  .central-vidro .password-manager-access-row-line .password-manager-secret {justify-self:end}
+}
+@media(max-width:700px),(pointer:coarse){.central-vidro .password-manager-card .password-manager-icon-button {flex-basis:44px;width:44px;height:44px}}
+@media(max-width:900px){.central-vidro .password-manager-cards {grid-template-columns:minmax(0,1fr)}}

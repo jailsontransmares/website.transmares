@@ -295,7 +295,7 @@ const state = {
     },
     filtrosAbertos: false,
     busca: '',
-    categoriasRecolhidas: {},
+    cartoesAbertos: {},
     senhasVisiveis: {},
     modalAberto: false,
     cadastroSeguradoraAberto: false,
@@ -8005,7 +8005,6 @@ function renderToolbarSenhas(gestor) {
   const filtros = state.passwords.filtros;
   const totalFiltrosAtivos = [
     filtros.seguradoraId,
-    filtros.grupo,
     gestor && filtros.status !== 'ativo' ? 'status' : '',
     pode('central_senhas', 'update') && filtros.statusSeguradora !== 'ativo' ? filtros.statusSeguradora : ''
   ].filter(Boolean).length;
@@ -8015,19 +8014,20 @@ function renderToolbarSenhas(gestor) {
         <i data-lucide="search" aria-hidden="true"></i>
         <input type="search" value="${escapeAttr(state.passwords.busca || '')}" placeholder="Buscar acessos" title="Buscar por seguradora, título, login ou descrição" aria-label="Buscar acessos" oninput="alterarBuscaSenha(this.value)">
       </label>
+      ${state.passwords.grupos.length ? `
+        <div class="password-manager-group-chips" role="group" aria-label="Filtrar por grupo">
+          ${['', ...state.passwords.grupos.map(item => item.nome)].map(nome => `<button class="hub-ds-button" type="button" aria-pressed="${filtros.grupo === nome}" data-grupo="${escapeAttr(nome)}" onclick="filtrarGrupoSenhas(this.dataset.grupo)">${escapeHtml(nome || 'Todos')}</button>`).join('')}
+        </div>
+      ` : ''}
       <div class="password-manager-filter-menu">
         <button class="icon-btn password-manager-filter-button ${totalFiltrosAtivos ? 'is-active' : ''}" type="button" onclick="alternarFiltrosSenhas()" aria-haspopup="dialog" aria-expanded="${state.passwords.filtrosAbertos ? 'true' : 'false'}" aria-label="Filtros${totalFiltrosAtivos ? `: ${totalFiltrosAtivos} ativos` : ''}" title="Filtros${totalFiltrosAtivos ? ` (${totalFiltrosAtivos})` : ''}">
-          <i data-lucide="filter" aria-hidden="true"></i> Filtros${totalFiltrosAtivos ? `<span>${totalFiltrosAtivos}</span>` : ''}
+          <i data-lucide="filter" aria-hidden="true"></i>
         </button>
         ${state.passwords.filtrosAbertos ? `
           <div class="password-manager-filter-popover" role="dialog" aria-label="Filtros dos acessos">
             <label><span>Seguradora</span><select class="config-input" onchange="alterarFiltroSenha('seguradoraId', this.value)">
               <option value="">Todas as seguradoras</option>
               ${state.passwords.seguradoras.map(item => `<option value="${escapeAttr(item.id)}" ${filtros.seguradoraId === item.id ? 'selected' : ''}>${escapeHtml(item.nome)}</option>`).join('')}
-            </select></label>
-            <label><span>Grupo</span><select class="config-input" onchange="alterarFiltroSenha('grupo', this.value)">
-              <option value="">Todos os grupos</option>
-              ${state.passwords.grupos.map(item => `<option value="${escapeAttr(item.nome)}" ${filtros.grupo === item.nome ? 'selected' : ''}>${escapeHtml(item.nome)}</option>`).join('')}
             </select></label>
             ${gestor ? `<label><span>Status dos acessos</span><select class="config-input" onchange="alterarFiltroSenha('status', this.value)">
               <option value="ativo" ${filtros.status === 'ativo' ? 'selected' : ''}>Ativos</option>
@@ -8077,96 +8077,104 @@ function renderListaSenhas(gestor, podeVerSenha) {
     grupos.get(id).acessos.push(item);
   });
 
-  const linhas = [...grupos.entries()].map(([id, grupo]) => {
-    const { seguradora, acessos } = grupo;
-    const termoSeguradora = normalizarTextoBuscaSenha(seguradora.nome);
-    const seguradoraCorresponde = busca && termoSeguradora.includes(busca);
-    const acessosVisiveis = seguradoraCorresponde ? acessos : acessos.filter(item => correspondeBuscaSenha(item, busca));
-    if (busca && !acessosVisiveis.length && !seguradoraCorresponde) return '';
-    if (state.passwords.filtros.seguradoraId && seguradora.id !== state.passwords.filtros.seguradoraId) return '';
-    const chaveGrupo = id;
-    const recolhido = !seguradoraCorresponde && !busca && Boolean(state.passwords.categoriasRecolhidas?.[chaveGrupo]);
-    const nomeCategoria = seguradora.nome;
-    const seguradoraAtiva = seguradora.status !== 'inativo';
-    const acoesSeguradora = `
-      ${pode('central_senhas', 'create') && seguradoraAtiva ? `<button class="password-manager-icon-button" type="button" onclick="abrirCadastroSeguradora('${escapeAttr(seguradora.id)}')" title="Adicionar acesso" aria-label="Adicionar acesso"><i data-lucide="plus" aria-hidden="true"></i></button>` : ''}
-      ${pode('central_senhas', 'update') ? `<button class="password-manager-icon-button" type="button" onclick="renomearSeguradoraUI('${escapeAttr(seguradora.id)}')" title="Renomear seguradora" aria-label="Renomear seguradora"><i data-lucide="pencil" aria-hidden="true"></i></button>` : ''}
-      ${pode('central_senhas', 'update') ? `<button class="password-manager-icon-button ${seguradoraAtiva ? 'is-danger' : ''}" type="button" onclick="alterarStatusSeguradoraUI('${escapeAttr(seguradora.id)}')" title="${seguradoraAtiva ? 'Inativar seguradora' : 'Reativar seguradora'}" aria-label="${seguradoraAtiva ? 'Inativar seguradora' : 'Reativar seguradora'}"><i data-lucide="${seguradoraAtiva ? 'x' : 'rotate-ccw'}" aria-hidden="true"></i></button>` : ''}
-      ${pode('central_senhas', 'delete') && !acessos.length ? `<button class="password-manager-icon-button is-danger" type="button" onclick="excluirSeguradoraUI('${escapeAttr(seguradora.id)}')" title="Excluir seguradora" aria-label="Excluir seguradora"><i data-lucide="trash-2" aria-hidden="true"></i></button>` : ''}
-    `;
+  const cartoes = [...grupos.entries()]
+    .filter(([, { seguradora, acessos }]) =>
+      (!state.passwords.filtros.seguradoraId || seguradora.id === state.passwords.filtros.seguradoraId)
+      && (!state.passwords.filtros.grupo || acessos.length))
+    .map(([chave, grupo], indice) => renderCartaoSeguradora(chave, grupo, indice, busca, gestor, podeVerSenha))
+    .join('');
 
-    return `
-      <tr class="password-manager-category-row" data-password-category-row data-category-key="${escapeAttr(chaveGrupo)}" data-search-category="${escapeAttr(termoSeguradora)}">
-        <th colspan="5">
-          <button class="password-manager-category-toggle" type="button" onclick="alternarCategoriaSenhas(this.closest('tr').dataset.categoryKey)" aria-expanded="${!recolhido}">
-            <i data-lucide="${recolhido ? 'chevron-right' : 'chevron-down'}" aria-hidden="true"></i>
-            <strong>${escapeHtml(nomeCategoria)}</strong>
-            <span class="password-manager-status ${seguradoraAtiva ? 'is-active' : 'is-inactive'}">${seguradoraAtiva ? 'Ativa' : 'Inativa'}</span>
-            <span>${acessos.length} ${acessos.length === 1 ? 'acesso' : 'acessos'}</span>
-          </button>
-          <div class="password-manager-insurer-actions">${acoesSeguradora}</div>
-        </th>
-      </tr>
-      ${acessos.map(item => renderSenhaItem(item, gestor, podeVerSenha, recolhido, chaveGrupo, Boolean(busca && !seguradoraCorresponde && !correspondeBuscaSenha(item, busca)))).join('')}
-    `;
-  }).join('');
-
-  if (!linhas.trim()) return '<p class="quick-link-empty">Nenhum acesso corresponde à busca.</p>';
+  if (!cartoes) return '<p class="quick-link-empty">Nenhum acesso corresponde aos filtros.</p>';
 
   return `
-    <div class="password-manager-table-card">
-      <div class="password-manager-table-scroll" role="region" aria-label="Tabela de acessos salvos" tabindex="0">
-        <table class="password-manager-table">
-          <thead><tr>
-            <th scope="col">Seguradora / Acesso</th>
-            <th scope="col">Login</th>
-            <th scope="col">Senha</th>
-            <th scope="col">Descrição</th>
-            <th scope="col">Ações</th>
-          </tr></thead>
-          <tbody>
-            ${linhas}
-            <tr class="password-manager-empty-row" data-password-empty-row hidden><td colspan="5">Nenhum acesso corresponde à busca.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <div class="password-manager-cards">${cartoes}</div>
+    <p class="quick-link-empty password-manager-cards-empty" ${busca && !cartoes.includes('data-match="true"') ? '' : 'hidden'}>Nenhum acesso corresponde à busca.</p>
   `;
 }
 
-function renderSenhaItem(item, gestor, podeVerSenha, recolhido = false, chaveGrupo = '', ocultoPorBusca = false) {
-  const podeEditar = pode('central_senhas', 'update');
-  const podeExcluir = pode('central_senhas', 'delete');
+function renderCartaoSeguradora(chave, { seguradora, acessos }, indice, busca, gestor, podeVerSenha) {
+  const termoSeguradora = normalizarTextoBuscaSenha(seguradora.nome);
+  const seguradoraCorresponde = Boolean(busca) && termoSeguradora.includes(busca);
+  const algumAcesso = acessos.some(item => correspondeBuscaSenha(item, busca));
+  const visivel = !busca || seguradoraCorresponde || algumAcesso;
+  const aberto = busca ? visivel : Boolean(state.passwords.cartoesAbertos?.[chave]);
+  const ativa = seguradora.status !== 'inativo';
+  const nome = escapeHtml(seguradora.nome);
+  const id = escapeAttr(seguradora.id);
+  const corpoId = `senhas_cartao_${indice}`;
+  const acoes = [
+    pode('central_senhas', 'update') ? `<button type="button" onclick="renomearSeguradoraUI('${id}')">Renomear seguradora</button>` : '',
+    pode('central_senhas', 'update') ? `<button type="button" class="${ativa ? 'danger-text' : ''}" onclick="alterarStatusSeguradoraUI('${id}')">${ativa ? 'Inativar seguradora' : 'Reativar seguradora'}</button>` : '',
+    pode('central_senhas', 'delete') && !acessos.length ? `<button type="button" class="danger-text" onclick="excluirSeguradoraUI('${id}')">Excluir seguradora</button>` : ''
+  ].join('');
+
+  return `
+    <article class="password-manager-card ${aberto ? 'is-open' : ''}" data-password-card data-category-key="${escapeAttr(chave)}" data-search-category="${escapeAttr(termoSeguradora)}" data-match="${visivel}" ${visivel ? '' : 'hidden'}>
+      <header class="password-manager-card-header">
+        <h3><button class="password-manager-card-toggle" type="button" onclick="alternarCartaoSenhas(this)" aria-expanded="${aberto}" aria-controls="${corpoId}">
+          <strong>${nome}</strong>
+          <span>${acessos.length} ${acessos.length === 1 ? 'acesso' : 'acessos'}</span>
+        </button></h3>
+        ${pode('central_senhas', 'create') && ativa ? `<button class="password-manager-icon-button" type="button" onclick="abrirCadastroSeguradora('${id}')" title="Adicionar acesso" aria-label="Adicionar acesso em ${escapeAttr(seguradora.nome)}"><i data-lucide="plus" aria-hidden="true"></i></button>` : ''}
+        ${acoes ? `
+          <details class="password-manager-card-menu" onfocusout="if (!this.contains(event.relatedTarget)) this.open = false" onkeydown="if (event.key === 'Escape') { this.open = false; this.querySelector('summary').focus(); }">
+            <summary class="password-manager-icon-button" title="Mais ações" aria-label="Mais ações de ${escapeAttr(seguradora.nome)}"><i data-lucide="more-horizontal" aria-hidden="true"></i></summary>
+            <div class="hub-row-actions-popover">${acoes}</div>
+          </details>
+        ` : ''}
+        <button class="password-manager-icon-button password-manager-card-chevron" type="button" onclick="alternarCartaoSenhas(this)" tabindex="-1" aria-hidden="true"><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+      </header>
+      <ul class="password-manager-card-body" id="${corpoId}" ${aberto ? '' : 'hidden'}>
+        ${acessos.map(item => renderSenhaItem(item, seguradora.nome, gestor, podeVerSenha, Boolean(busca) && !seguradoraCorresponde && !correspondeBuscaSenha(item, busca))).join('')
+          || '<li class="password-manager-card-vazio">Nenhum acesso cadastrado.</li>'}
+      </ul>
+    </article>
+  `;
+}
+
+function renderSenhaItem(item, seguradoraNome, gestor, podeVerSenha, ocultoPorBusca = false) {
+  const podeEditar = gestor && pode('central_senhas', 'update');
+  const podeExcluir = gestor && pode('central_senhas', 'delete');
   const senhaVisivel = Boolean(state.passwords.senhasVisiveis?.[item.id]);
   const senhaTexto = item.senha || '';
   const termoBusca = normalizarTextoBuscaSenha([item.seguradoraNome || item.categoria || 'Sem seguradora', item.titulo, item.login, item.descricao].join(' '));
+  const titulo = item.titulo || 'Acesso';
+  const id = escapeAttr(item.id);
+  const contexto = escapeAttr(`${titulo}, ${seguradoraNome}`);
+  const rotuloVer = `${senhaVisivel ? 'Ocultar' : 'Visualizar'} senha`;
+  const valorSenha = !podeVerSenha
+    ? 'Oculta por permissão'
+    : !senhaTexto ? '-'
+      : senhaVisivel ? escapeHtml(senhaTexto)
+        : '<span aria-hidden="true">••••••••••</span><span class="password-manager-sr-only">oculta</span>';
 
   return `
-    <tr class="password-manager-access-row status-line-${escapeAttr(item.status || 'inativo')}" data-password-access-row data-category-key="${escapeAttr(chaveGrupo)}" data-collapsed="${recolhido}" data-search="${escapeAttr(termoBusca)}" ${recolhido || ocultoPorBusca ? 'hidden' : ''}>
-      <td>
-        <div class="password-manager-access-title">
-          <span class="password-manager-tree-indent" aria-hidden="true"></span>
-          <i data-lucide="link-2" aria-hidden="true"></i>
-          ${item.url ? `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.titulo || 'Acesso')}<i data-lucide="external-link" aria-hidden="true"></i></a>` : `<strong>${escapeHtml(item.titulo || 'Acesso')}</strong>`}
+    <li class="password-manager-access" data-password-access data-search="${escapeAttr(termoBusca)}" ${ocultoPorBusca ? 'hidden' : ''}>
+      <div class="password-manager-access-row-line">
+        <div class="password-manager-access-heading">
+          ${item.url ? `<a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">${escapeHtml(titulo)}<i data-lucide="external-link" aria-hidden="true"></i></a>` : `<strong>${escapeHtml(titulo)}</strong>`}
           ${item.grupo ? `<small>${escapeHtml(item.grupo)}</small>` : ''}
         </div>
-      </td>
-      <td><span class="password-manager-cell-text" title="${escapeAttr(item.login || '-')}" >${escapeHtml(item.login || '-')}</span></td>
-      <td>
+        <span class="password-manager-login" title="Login"><span class="password-manager-sr-only">Login: </span>${escapeHtml(item.login || '-')}</span>
         <div class="password-manager-secret">
-          <span class="password-manager-secret-value">${podeVerSenha ? (senhaVisivel ? escapeHtml(senhaTexto || '-') : (senhaTexto ? '••••••••••' : '-')) : 'Oculta por permissão'}</span>
+          <span class="password-manager-secret-value"><span class="password-manager-sr-only">Senha: </span>${valorSenha}</span>
           ${podeVerSenha ? `
-            <button class="password-manager-icon-button" type="button" onclick="alternarVisibilidadeSenhaAcesso('${escapeAttr(item.id)}')" aria-label="${senhaVisivel ? 'Ocultar senha' : 'Visualizar senha'}" title="${senhaVisivel ? 'Ocultar senha' : 'Visualizar senha'}"><i data-lucide="${senhaVisivel ? 'eye-off' : 'eye'}" aria-hidden="true"></i></button>
-            <button class="password-manager-icon-button" type="button" onclick="copiarSenhaAcesso('${escapeAttr(item.id)}')" aria-label="Copiar senha" title="Copiar senha"><i data-lucide="copy" aria-hidden="true"></i></button>
+            <button class="password-manager-icon-button" type="button" data-senha-acao="ver" data-acesso="${id}" onclick="alternarVisibilidadeSenhaAcesso('${id}')" aria-label="${rotuloVer} de ${contexto}" title="${rotuloVer}"><i data-lucide="${senhaVisivel ? 'eye-off' : 'eye'}" aria-hidden="true"></i></button>
+            <button class="password-manager-icon-button" type="button" data-senha-acao="copiar" data-acesso="${id}" onclick="copiarSenhaAcesso('${id}')" aria-label="Copiar senha de ${contexto}" title="Copiar senha"><i data-lucide="copy" aria-hidden="true"></i></button>
           ` : ''}
         </div>
-      </td>
-      <td><span class="password-manager-cell-text password-manager-description" title="${escapeAttr(item.descricao || '-')}">${escapeHtml(item.descricao || '-')}</span></td>
-      <td><div class="password-manager-actions">
-        ${gestor && podeEditar ? `<button class="password-manager-icon-button" type="button" onclick="abrirModalSenha('${escapeAttr(item.id)}')" aria-label="Editar acesso" title="Editar"><i data-lucide="pencil" aria-hidden="true"></i></button>` : ''}
-        ${gestor && podeExcluir ? `<button class="password-manager-icon-button is-danger" type="button" onclick="excluirSenhaItem('${escapeAttr(item.id)}')" aria-label="Excluir acesso" title="Excluir"><i data-lucide="trash-2" aria-hidden="true"></i></button>` : ''}
-      </div></td>
-    </tr>
+        ${podeEditar || podeExcluir ? `
+          <details class="password-manager-card-menu" onfocusout="if (!this.contains(event.relatedTarget)) this.open = false" onkeydown="if (event.key === 'Escape') { this.open = false; this.querySelector('summary').focus(); }">
+            <summary class="password-manager-icon-button" title="Ações do acesso" aria-label="Ações de ${contexto}"><i data-lucide="more-horizontal" aria-hidden="true"></i></summary>
+            <div class="hub-row-actions-popover">
+              ${podeEditar ? `<button type="button" onclick="abrirModalSenha('${id}')">Editar acesso</button>` : ''}
+              ${podeExcluir ? `<button type="button" class="danger-text" onclick="excluirSenhaItem('${id}')">Excluir acesso</button>` : ''}
+            </div>
+          </details>
+        ` : ''}
+      </div>
+      ${item.descricao ? `<p class="password-manager-access-description">${escapeHtml(item.descricao)}</p>` : ''}
+    </li>
   `;
 }
 
@@ -8182,33 +8190,45 @@ function correspondeBuscaSenha(item, busca) {
 function alterarBuscaSenha(valor) {
   state.passwords.busca = valor || '';
   const busca = normalizarTextoBuscaSenha(valor);
-  const linhas = [...document.querySelectorAll('.password-manager-access-row')];
-  const categoriasComResultado = new Set();
+  let encontrados = 0;
 
-  linhas.forEach(linha => {
-    const corresponde = !busca || normalizarTextoBuscaSenha(linha.dataset.search).includes(busca);
-    if (corresponde) categoriasComResultado.add(linha.dataset.categoryKey);
-    linha.hidden = !corresponde || (linha.dataset.collapsed === 'true' && !busca);
+  document.querySelectorAll('[data-password-card]').forEach(cartao => {
+    const seguradoraCorresponde = Boolean(busca) && cartao.dataset.searchCategory.includes(busca);
+    let algumAcesso = false;
+    cartao.querySelectorAll('[data-password-access]').forEach(acesso => {
+      const corresponde = !busca || seguradoraCorresponde || acesso.dataset.search.includes(busca);
+      if (corresponde) algumAcesso = true;
+      acesso.hidden = !corresponde;
+    });
+    const visivel = !busca || seguradoraCorresponde || algumAcesso;
+    cartao.hidden = !visivel;
+    if (visivel) encontrados += 1;
+    definirCartaoSenhasAberto(cartao, busca ? visivel : Boolean(state.passwords.cartoesAbertos?.[cartao.dataset.categoryKey]));
   });
-
-  document.querySelectorAll('.password-manager-category-row').forEach(linha => {
-    const seguradoraCorresponde = busca && normalizarTextoBuscaSenha(linha.dataset.searchCategory).includes(busca);
-    linha.hidden = !categoriasComResultado.has(linha.dataset.categoryKey) && !seguradoraCorresponde;
-    if (seguradoraCorresponde) {
-      categoriasComResultado.add(linha.dataset.categoryKey);
-      document.querySelectorAll(`.password-manager-access-row[data-category-key="${CSS.escape(linha.dataset.categoryKey)}"]`).forEach(acesso => {
-        acesso.hidden = acesso.dataset.collapsed === 'true';
-      });
-    }
-  });
-  const linhaVazia = document.querySelector('.password-manager-empty-row');
-  if (linhaVazia) linhaVazia.hidden = categoriasComResultado.size > 0;
+  const vazio = document.querySelector('.password-manager-cards-empty');
+  if (vazio) vazio.hidden = encontrados > 0;
 }
 
-function alternarCategoriaSenhas(chaveGrupo) {
-  state.passwords.categoriasRecolhidas ||= {};
-  state.passwords.categoriasRecolhidas[chaveGrupo] = !state.passwords.categoriasRecolhidas[chaveGrupo];
-  renderCentralSenhas();
+function definirCartaoSenhasAberto(cartao, aberto) {
+  cartao.classList.toggle('is-open', aberto);
+  cartao.querySelector('.password-manager-card-toggle').setAttribute('aria-expanded', String(aberto));
+  cartao.querySelector('.password-manager-card-body').hidden = !aberto;
+}
+
+// Só troca o cartão clicado, sem redesenhar a tela, para não perder o foco.
+function alternarCartaoSenhas(botao) {
+  const cartao = botao.closest('[data-password-card]');
+  const aberto = !cartao.classList.contains('is-open');
+  state.passwords.cartoesAbertos ||= {};
+  state.passwords.cartoesAbertos[cartao.dataset.categoryKey] = aberto;
+  definirCartaoSenhasAberto(cartao, aberto);
+}
+
+function filtrarGrupoSenhas(grupo) {
+  state.passwords.filtros.grupo = grupo;
+  carregarCentralSenhas().then(() => window.requestAnimationFrame(() => {
+    document.querySelector('.password-manager-group-chips [aria-pressed="true"]')?.focus({ preventScroll: true });
+  }));
 }
 
 function alternarVisibilidadeSenhaAcesso(id) {
@@ -8216,6 +8236,11 @@ function alternarVisibilidadeSenhaAcesso(id) {
   state.passwords.senhasVisiveis ||= {};
   state.passwords.senhasVisiveis[id] = !state.passwords.senhasVisiveis[id];
   renderCentralSenhas();
+  focarBotaoSenha('ver', id);
+}
+
+function focarBotaoSenha(acao, id) {
+  window.requestAnimationFrame(() => document.querySelector(`[data-senha-acao="${acao}"][data-acesso="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }));
 }
 
 async function copiarSenhaAcesso(id) {
@@ -8224,6 +8249,7 @@ async function copiarSenhaAcesso(id) {
   if (!item?.senha) {
     state.passwords.message = 'Não há senha disponível para copiar.';
     renderCentralSenhas();
+    focarBotaoSenha('copiar', id);
     return;
   }
 
@@ -8234,6 +8260,7 @@ async function copiarSenhaAcesso(id) {
     state.passwords.message = 'Não foi possível copiar a senha.';
   }
   renderCentralSenhas();
+  focarBotaoSenha('copiar', id);
 }
 
 function renderHistoricoSenhas() {
@@ -17552,7 +17579,8 @@ Object.assign(window, {
   alterarBuscaProdutoAr,
   alterarFiltroLinks,
   alterarBuscaSenha,
-  alternarCategoriaSenhas,
+  alternarCartaoSenhas,
+  filtrarGrupoSenhas,
   alternarVisibilidadeSenhaAcesso,
   copiarSenhaAcesso,
   alterarFiltroValidacoesAr,
