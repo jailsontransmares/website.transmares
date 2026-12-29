@@ -75,3 +75,7 @@
 @media(max-width:600px){
   .ar-matriz-soltos .ar-matriz-opcao {flex-wrap:wrap}
 }
+
+.ar-matriz-chips button[draggable="true"] { cursor: grab; }
+.ar-matriz-chips button.is-arrastando { opacity: .45; }
+.ar-matriz-chips button.is-alvo { outline: 2px dashed currentColor; outline-offset: 2px; }

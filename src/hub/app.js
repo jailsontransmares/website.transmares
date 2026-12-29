@@ -1,4 +1,5 @@
 import { lerPreco } from './arPrecos.js';
+import { ativarArrasteGrupos, moverGrupo, ordenarGrupos } from './arOrdemGrupos.js';
 import { instalarCascataHub } from './menuCascata.js';
 import { atualizarMenuLateral } from './menuLateral.js';
 import './style.css';
@@ -121,6 +122,8 @@ function obterPreferenciaSidebarFixado() {
     return false;
   }
 }
+
+const ROTULOS_ORDEM_GRUPOS_AR = { equipe: 'Ordem da equipe', asc: 'A–Z', desc: 'Z–A' };
 
 const state = {
   usuario: null,
@@ -326,8 +329,9 @@ const state = {
   alterandoStatusProdutos: false,
   filtrosListaAberto: false,
   produtosListaSelecionados: [],
-  ordenacaoGruposProdutos: 'asc',
-  ordenacaoGruposProdutosInicializada: false,
+  ordenacaoGruposProdutos: 'equipe',
+  ordemGrupos: null,
+  salvandoOrdemGrupos: false,
   modalVisualizacaoProdutos: false,
   edicaoMatriz: null,
   mensagemProdutosLista: '',
@@ -8869,6 +8873,7 @@ async function carregarPainelAr() {
 
     state.ar.produtos = response.data.produtos || [];
     state.ar.parceiros = response.data.parceiros || [];
+    state.ar.ordemGrupos = response.data.ordemGrupos ?? null;
     state.ar.loading = false;
     renderPainelAr();
   } catch (erro) {
@@ -12277,7 +12282,6 @@ function renderResumoProdutoMvpAr(produto) {
 }
 
 function renderListaProdutosAr() {
-  carregarOrdenacaoGruposProdutosAr();
   const totalFiltrosAtivos = contarFiltrosListaProdutosAr();
   const rotuloBotaoFiltros = totalFiltrosAtivos
     ? `Filtros: ${totalFiltrosAtivos} ativo${totalFiltrosAtivos === 1 ? '' : 's'}`
@@ -12309,11 +12313,10 @@ function renderListaProdutosAr() {
               ${state.ar.filtrosListaAberto ? renderDropdownFiltrosListaProdutosAr() : ''}
             </div>
             <details class="ar-products-sort-menu">
-              <summary class="secondary-btn ar-products-settings-btn" aria-label="Ordenar grupos" title="Ordenar grupos"><span data-produtos-ordem>${state.ar.ordenacaoGruposProdutos === 'desc' ? 'Z–A' : 'A–Z'}</span></summary>
+              <summary class="secondary-btn ar-products-settings-btn" aria-label="Ordenar grupos" title="Ordenar grupos"><span data-produtos-ordem>${ROTULOS_ORDEM_GRUPOS_AR[state.ar.ordenacaoGruposProdutos]}</span></summary>
               <div class="ar-products-sort-dropdown" role="group" aria-label="Ordenar grupos de produtos">
                 <span>Ordem dos grupos</span>
-                <button type="button" class="${state.ar.ordenacaoGruposProdutos === 'asc' ? 'is-selected' : ''}" aria-pressed="${state.ar.ordenacaoGruposProdutos === 'asc'}" onclick="definirOrdenacaoGruposProdutosAr('asc')">A–Z</button>
-                <button type="button" class="${state.ar.ordenacaoGruposProdutos === 'desc' ? 'is-selected' : ''}" aria-pressed="${state.ar.ordenacaoGruposProdutos === 'desc'}" onclick="definirOrdenacaoGruposProdutosAr('desc')">Z–A</button>
+                ${Object.entries(ROTULOS_ORDEM_GRUPOS_AR).map(([modo, rotulo]) => `<button type="button" data-ordem="${modo}" class="${state.ar.ordenacaoGruposProdutos === modo ? 'is-selected' : ''}" aria-pressed="${state.ar.ordenacaoGruposProdutos === modo}" onclick="definirOrdenacaoGruposProdutosAr('${modo}')">${rotulo}</button>`).join('')}
               </div>
             </details>
           </div>
@@ -12412,9 +12415,9 @@ function renderTabelaProdutosAr() {
 function renderChipsGruposProdutosAr(todosMarcados) {
   const selecionados = state.ar.listaGrupos || [];
   // Grupo filtrado sem produtos no status atual continua visível para ser desmarcado.
-  const grupos = [...new Set([...obterOpcoesFiltroListaProdutosAr('grupo'), ...selecionados])]
-    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const chip = (rotulo, grupo, ativo) => `<button class="hub-ds-button hub-ds-button--sm ${ativo ? 'hub-ds-button--primary' : ''}" type="button" data-group="${escapeAttr(grupo)}" aria-pressed="${ativo}" onclick="alternarChipGrupoProdutosAr(this.dataset.group)">${escapeHtml(rotulo)}</button>`;
+  const grupos = ordenarNomesGruposProdutosAr([...obterOpcoesFiltroListaProdutosAr('grupo'), ...selecionados]);
+  const arrastavel = podeArrastarGruposProdutosAr() ? ' draggable="true" title="Arraste para mudar a ordem dos grupos"' : '';
+  const chip = (rotulo, grupo, ativo) => `<button class="hub-ds-button hub-ds-button--sm ${ativo ? 'hub-ds-button--primary' : ''}" type="button" data-group="${escapeAttr(grupo)}"${grupo ? arrastavel : ''} aria-pressed="${ativo}" onclick="alternarChipGrupoProdutosAr(this.dataset.group)">${escapeHtml(rotulo)}</button>`;
 
   return `
     <div class="ar-matriz-chips" role="group" aria-label="Filtrar por grupo">
@@ -12798,7 +12801,7 @@ function renderMensagemListaProdutosAr() {
 }
 
 function renderDropdownFiltrosListaProdutosAr() {
-  const grupos = obterOpcoesFiltroListaProdutosAr('grupo');
+  const grupos = ordenarNomesGruposProdutosAr(obterOpcoesFiltroListaProdutosAr('grupo'));
   const acs = obterOpcoesFiltroListaProdutosAr('ac');
 
   return `
@@ -12957,8 +12960,6 @@ function obterGrupoProdutoListaAr(produto) {
 }
 
 function agruparProdutosListaAr(produtos) {
-  carregarOrdenacaoGruposProdutosAr();
-
   const grupos = new Map();
 
   produtos.forEach(produto => {
@@ -12971,22 +12972,15 @@ function agruparProdutosListaAr(produtos) {
     grupos.get(nomeGrupo).push(produto);
   });
 
-  const gruposOrdenados = Array.from(grupos.entries()).map(([nome, itens]) => ({
-    nome,
-    produtos: itens
-  }));
-
-  const ordem = state.ar.ordenacaoGruposProdutos === 'desc' ? -1 : 1;
-  return gruposOrdenados.sort((a, b) => ordem * a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
+  return ordenarNomesGruposProdutosAr([...grupos.keys()]).map(nome => ({ nome, produtos: grupos.get(nome) }));
 }
 
-function carregarOrdenacaoGruposProdutosAr() {
-  if (state.ar.ordenacaoGruposProdutosInicializada) return;
-  try {
-    const preferencia = window.localStorage.getItem('hub-ar-produtos-ordenacao-grupos-v1');
-    if (preferencia === 'asc' || preferencia === 'desc') state.ar.ordenacaoGruposProdutos = preferencia;
-  } catch { /* usa a ordem padrão */ }
-  state.ar.ordenacaoGruposProdutosInicializada = true;
+// Cartões, botões e filtro usam a mesma ordem.
+function ordenarNomesGruposProdutosAr(nomes) {
+  const modo = state.ar.ordenacaoGruposProdutos;
+  if (modo === 'equipe') return ordenarGrupos(nomes, state.ar.ordemGrupos || []);
+  const alfabeticos = ordenarGrupos(nomes);
+  return modo === 'desc' ? alfabeticos.reverse() : alfabeticos;
 }
 
 function renderOpcoesProdutosAr() {
@@ -13695,19 +13689,58 @@ async function copiarVisualizacaoProdutosClienteAr() {
 }
 
 function definirOrdenacaoGruposProdutosAr(ordem) {
-  if (!['asc', 'desc'].includes(ordem)) return;
+  if (!ROTULOS_ORDEM_GRUPOS_AR[ordem]) return;
   state.ar.ordenacaoGruposProdutos = ordem;
-  try {
-    window.localStorage.setItem('hub-ar-produtos-ordenacao-grupos-v1', ordem);
-  } catch { /* preferência local é opcional */ }
   document.querySelector('.ar-products-sort-menu')?.removeAttribute('open');
   document.querySelectorAll('.ar-products-sort-dropdown button').forEach(botao => {
-    const selecionado = botao.textContent.trim() === (ordem === 'asc' ? 'A–Z' : 'Z–A');
+    const selecionado = botao.dataset.ordem === ordem;
     botao.classList.toggle('is-selected', selecionado);
     botao.setAttribute('aria-pressed', String(selecionado));
   });
+  const rotulo = document.querySelector('[data-produtos-ordem]');
+  if (rotulo) rotulo.textContent = ROTULOS_ORDEM_GRUPOS_AR[ordem];
   atualizarListaProdutosDomAr();
 }
+
+function podeArrastarGruposProdutosAr() {
+  return state.ar.ordenacaoGruposProdutos === 'equipe'
+    && Array.isArray(state.ar.ordemGrupos)
+    && !state.ar.salvandoOrdemGrupos
+    && pode('painel_ar.produtos', 'update');
+}
+
+async function moverGrupoProdutosAr(arrastado, alvo) {
+  if (!podeArrastarGruposProdutosAr()) return;
+  const anterior = state.ar.ordemGrupos;
+  const visiveis = Array.from(document.querySelectorAll('.ar-matriz-chips button[data-group]'), botao => botao.dataset.group).filter(Boolean);
+  // Grupo salvo que não aparece agora mantém o lugar.
+  const completa = ordenarGrupos([...anterior, ...visiveis], anterior);
+  const nova = moverGrupo(completa, arrastado, alvo);
+  const redesenhar = () => {
+    if (document.getElementById('ar_produtos_lista_resultado')) atualizarListaProdutosDomAr();
+  };
+  const desfazer = mensagem => {
+    state.ar.ordemGrupos = anterior;
+    definirMensagemListaProdutosAr(mensagem || 'Não foi possível salvar a ordem dos grupos.');
+  };
+
+  state.ar.ordemGrupos = nova;
+  state.ar.salvandoOrdemGrupos = true;
+  definirMensagemListaProdutosAr('');
+  redesenhar();
+
+  try {
+    const response = await chamarApi('saveArGroupOrder', { grupos: nova });
+    if (!response.ok) desfazer(obterMensagemApi(response, 'Não foi possível salvar a ordem dos grupos.'));
+  } catch (erro) {
+    desfazer(erro.message);
+  } finally {
+    state.ar.salvandoOrdemGrupos = false;
+    redesenhar();
+  }
+}
+
+ativarArrasteGrupos(document.getElementById('app'), moverGrupoProdutosAr);
 
 function campoProdutoCombinaAr(valor, filtro) {
   const textoFiltro = normalizarBuscaAr(filtro);

@@ -77,13 +77,30 @@ export async function carregarParceirosAtivos() {
   return data || [];
 }
 
+// null = ordem indisponível (tabela ainda não criada ou erro de leitura).
+async function carregarOrdemGruposAR() {
+  const supabase = exigirSupabaseConfigurado();
+  const { data, error } = await supabase.from('ar_produtos_grupos_ordem').select('grupos').maybeSingle();
+  return error ? null : (data?.grupos || []);
+}
+
+export async function salvarOrdemGruposAR({ grupos }) {
+  const supabase = exigirSupabaseConfigurado();
+  const { error } = await supabase
+    .from('ar_produtos_grupos_ordem')
+    .upsert({ id: true, grupos, updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.message || 'Não foi possível salvar a ordem dos grupos.');
+  return { grupos };
+}
+
 export async function carregarDadosAR(opcoes) {
-  const [produtos, parceiros] = await Promise.all([
+  const [produtos, parceiros, ordemGrupos] = await Promise.all([
     carregarProdutosAR(opcoes),
-    carregarParceirosAtivos()
+    carregarParceirosAtivos(),
+    carregarOrdemGruposAR()
   ]);
 
-  return { produtos, parceiros };
+  return { produtos, parceiros, ordemGrupos };
 }
 
 export async function salvarGrupoProdutosAR({ grupo, novo, atualizar = [], criar = [] }) {
