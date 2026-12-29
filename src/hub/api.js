@@ -1,4 +1,4 @@
-import { atualizarProdutosGrupoAR, atualizarStatusProdutosAR, carregarDadosAR, carregarProdutosARPorStatus, criarProdutoAR, gerarLinksAR } from './services/arService.js';
+import { atualizarProdutosGrupoAR, atualizarStatusProdutosAR, carregarDadosAR, carregarProdutosARPorStatus, criarProdutoAR, gerarLinksAR, salvarGrupoProdutosAR } from './services/arService.js';
 import { adicionarAnexoCrmAr, alternarReacaoComentarioCrmAr, atualizarComentarioCrmAr, atualizarTarefaCrmAr, carregarAtividadeCrmAr, carregarDadosCrmAr, carregarOpcoesCadastroCrmAr, carregarPedidosRelacionadosCrmAr, criarClienteCrmAr, criarComentarioCrmAr, excluirComentarioCrmAr, responderComentarioCrmAr, sincronizarCrmAr, sincronizarPendenciaCrmAr } from './services/arCrmService.js';
 import {
   cancelarReciboAR,
@@ -230,6 +230,11 @@ export async function chamarApi(action, payload = {}) {
 
     if (action === 'updateArProductsGroup') {
       const resultado = await atualizarProdutosGrupoAR(payload);
+      return { ok: true, data: resultado };
+    }
+
+    if (action === 'saveArProductGroup') {
+      const resultado = await salvarGrupoProdutosAR(payload);
       return { ok: true, data: resultado };
     }
 

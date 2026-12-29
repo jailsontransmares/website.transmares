@@ -131,6 +131,22 @@ export async function atualizarProdutosGrupoAR({ grupo, produtos }) {
   };
 }
 
+export async function salvarGrupoProdutosAR({ grupo, novo, atualizar = [], criar = [] }) {
+  const supabase = exigirSupabaseConfigurado();
+  const { data, error } = await supabase.rpc('ar_salvar_grupo_produtos', {
+    p_grupo: grupo,
+    p_novo: Boolean(novo),
+    p_atualizar: atualizar,
+    p_criar: criar
+  });
+
+  if (error) {
+    throw new Error(error.message || 'Não foi possível salvar o grupo de produtos.');
+  }
+
+  return data || { grupo, total: 0, produtos: [] };
+}
+
 export async function gerarLinksAR({ produto_id, parceiro_id }) {
   const supabase = exigirSupabaseConfigurado();
   const [{ data: produto, error: erroProduto }, { data: parceiro, error: erroParceiro }] = await Promise.all([
