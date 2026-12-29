@@ -1,5 +1,8 @@
 /* Consulta da Lista de produtos em matriz. */
-.ar-matriz-chips {display:flex;flex-wrap:wrap;gap:var(--hub-ds-space-2);margin-bottom:var(--hub-ds-space-3)}
+.ar-matriz-todos {display:flex;align-items:center;gap:var(--hub-ds-space-2);margin-left:auto;font:600 var(--hub-ds-text-label) var(--hub-ds-font);color:var(--hub-ds-text);cursor:pointer}
+.ar-matriz-todos input {width:16px;height:16px;margin:0;accent-color:var(--hub-ds-accent);cursor:pointer}
+.ar-matriz-chips {display:flex;align-items:center;flex-wrap:wrap;gap:var(--hub-ds-space-2);margin-bottom:var(--hub-ds-space-3)}
+.ar-matriz-area {container-type:inline-size}
 .ar-matriz-grade {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hub-ds-space-4);align-items:start}
 .ar-matriz-card {
   min-width:0;overflow:hidden;border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-lg);
@@ -19,26 +22,27 @@
 .ar-matriz-tabela tbody td {min-width:128px;height:1px}
 .ar-matriz-opcao,
 .ar-matriz-vazia {
-  display:flex;align-items:center;gap:var(--hub-ds-space-2);min-height:52px;margin:0;box-sizing:border-box;
-  padding:var(--hub-ds-space-1) 6px;border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-sm);
+  display:flex;align-items:center;gap:var(--hub-ds-space-1);min-height:52px;margin:0;box-sizing:border-box;
+  padding:var(--hub-ds-space-1);border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-sm);
 }
-.ar-matriz-opcao {background:var(--hub-ds-control);cursor:pointer;gap:6px}
+.ar-matriz-opcao {background:var(--hub-ds-control);cursor:pointer}
 .ar-matriz-opcao + .ar-matriz-opcao {margin-top:var(--hub-ds-space-1)}
 .ar-matriz-opcao:has(input:checked) {background:var(--hub-ds-selected);border-color:var(--hub-ds-accent)}
 .ar-matriz-opcao:focus-within {outline:2px solid var(--hub-ds-focus);outline-offset:1px}
 .ar-matriz-opcao input {flex:none;width:16px;height:16px;margin:0;accent-color:var(--hub-ds-accent);cursor:pointer}
 .ar-matriz-vazia {justify-content:center;border-style:dashed;color:var(--hub-ds-muted)}
-.ar-matriz-precos {display:flex;flex:1;min-width:0;flex-wrap:wrap;justify-content:space-between;gap:var(--hub-ds-space-0) 6px}
+.ar-matriz-precos {display:flex;flex:1;justify-content:space-between;gap:var(--hub-ds-space-2)}
 .ar-matriz-preco {display:flex;flex-direction:column;font-size:var(--hub-ds-text-caption);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ar-matriz-preco small {color:var(--hub-ds-muted);font-size:11px}
+.ar-matriz-preco small {color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption)}
 .ar-matriz-preco-desconto strong {color:var(--hub-ds-text);font-size:var(--hub-ds-text-label);font-weight:750}
 .ar-matriz-soltos {padding:var(--hub-ds-space-2) var(--hub-ds-space-4) var(--hub-ds-space-3);border-top:1px solid var(--hub-ds-border)}
 .ar-matriz-soltos h3 {margin:0 0 var(--hub-ds-space-2);color:var(--hub-ds-muted);font:650 var(--hub-ds-text-label) var(--hub-ds-font)}
 .ar-matriz-soltos-lista {display:grid;gap:var(--hub-ds-space-1)}
 .ar-matriz-soltos .ar-matriz-opcao + .ar-matriz-opcao {margin-top:0}
 .ar-matriz-descricao {flex:1 1 40%;min-width:0;overflow-wrap:anywhere;font:600 var(--hub-ds-text-label) var(--hub-ds-font)}
-.ar-matriz-soltos .ar-matriz-precos {flex:0 1 220px;font:var(--hub-ds-text-label) var(--hub-ds-font)}
-@media(max-width:1279px){
+.ar-matriz-soltos .ar-matriz-precos {flex:0 0 auto;min-width:220px;font:var(--hub-ds-text-label) var(--hub-ds-font)}
+/* Duas colunas só quando dois cartões de 3 validades cabem com os preços lado a lado. */
+@container (max-width:1359px){
   .ar-matriz-grade {grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){

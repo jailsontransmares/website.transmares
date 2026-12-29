@@ -12399,24 +12399,31 @@ function renderTabelaProdutosAr() {
 
   return `
     ${renderMensagemListaProdutosAr()}
-    ${renderChipsGruposProdutosAr()}
-    <div class="ar-matriz-grade">
-      ${agruparProdutosListaAr(produtos).map(grupo => renderCartaoGrupo(
-        { nome: grupo.nome, produtos: grupo.produtos, selecionados, podeEditar },
-        { escapeHtml, escapeAttr, moeda: formatarMoedaProdutoAr }
-      )).join('')}
+    ${renderChipsGruposProdutosAr(produtos.every(produto => selecionados.has(produto.id)))}
+    <div class="ar-matriz-area">
+      <div class="ar-matriz-grade">
+        ${agruparProdutosListaAr(produtos).map(grupo => renderCartaoGrupo(
+          { nome: grupo.nome, produtos: grupo.produtos, selecionados, podeEditar },
+          { escapeHtml, escapeAttr, moeda: formatarMoedaProdutoAr }
+        )).join('')}
+      </div>
     </div>
   `;
 }
 
-function renderChipsGruposProdutosAr() {
+// todosMarcados ausente: não há produtos para selecionar.
+function renderChipsGruposProdutosAr(todosMarcados) {
   const selecionados = state.ar.listaGrupos || [];
+  // Grupo filtrado sem produtos no status atual continua visível para ser desmarcado.
+  const grupos = [...new Set([...obterOpcoesFiltroListaProdutosAr('grupo'), ...selecionados])]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const chip = (rotulo, grupo, ativo) => `<button class="hub-ds-button hub-ds-button--sm ${ativo ? 'hub-ds-button--primary' : ''}" type="button" data-group="${escapeAttr(grupo)}" aria-pressed="${ativo}" onclick="alternarChipGrupoProdutosAr(this.dataset.group)">${escapeHtml(rotulo)}</button>`;
 
   return `
     <div class="ar-matriz-chips" role="group" aria-label="Filtrar por grupo">
       ${chip('Todos', '', !selecionados.length)}
-      ${obterOpcoesFiltroListaProdutosAr('grupo').map(grupo => chip(grupo, grupo, selecionados.includes(grupo))).join('')}
+      ${grupos.map(grupo => chip(grupo, grupo, selecionados.includes(grupo))).join('')}
+      ${todosMarcados === undefined ? '' : `<label class="ar-matriz-todos"><input type="checkbox" data-selecionar-produtos${todosMarcados ? ' checked' : ''}>Selecionar todos</label>`}
     </div>
   `;
 }
@@ -16994,6 +17001,8 @@ const renderPainelArHubPhase1 = function() {
         ${state.ar.loading ? renderHubLoading('Carregando produtos e parceiros...') : renderGeradorLinksAr()}
       `
     });
+    // O estado parcial de "Selecionar todos" só pode ser aplicado depois do HTML montado.
+    if (produtos && document.getElementById('produtos-selecao')) atualizarSelecaoProdutosAr();
     return;
   }
 
