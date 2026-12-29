@@ -39,6 +39,7 @@ import { obterRotuloStatusHub } from './statusLabels.js';
 import { registerHubRecordShortcutHandler, renderHubRecordHeader, renderHubRecordEditButton, renderHubRecordFormFooter, removeHubRecordWorkflowFooter } from './recordWorkflow.js';
 import { removeHubFormFooterPortals } from './formFooterPortal.js';
 import { renderHubDataTable } from './hubDataTable.js';
+import { renderFichaCompletaHtml, rotuloFichaPdf, valorFichaPdf } from './rhFichaColaborador.js';
 const VIA_CEP_ENDPOINT = 'https://viacep.com.br/ws';
 
 function novoColaborador() {
@@ -1913,94 +1914,30 @@ export function criarRhDpController({
       : '';
   }
 
-  const ROTULOS_FICHA_PDF = {
-    id: 'Identificador do registro', colaborador_id: 'Identificador do colaborador', codigo: 'Matrícula',
-    nome_completo: 'Nome completo', data_nascimento: 'Data de nascimento', estado_civil: 'Estado civil',
-    nacionalidade: 'Nacionalidade', naturalidade: 'Naturalidade', nome_pai: 'Nome do pai', nome_mae: 'Nome da mãe',
-    sexo: 'Sexo', escolaridade: 'Escolaridade', cor_raca: 'Cor/raça', telefone_celular: 'Telefone celular',
-    email_contato: 'E-mail', contato_emergencia_nome: 'Contato de emergência', contato_emergencia_telefone: 'Telefone de emergência',
-    endereco_logradouro: 'Logradouro', endereco_numero: 'Número', endereco_complemento: 'Complemento', endereco_bairro: 'Bairro',
-    endereco_cidade: 'Cidade', endereco_uf: 'UF', endereco_cep: 'CEP', status: 'Status', observacoes: 'Observações',
-    cpf: 'CPF', identidade_tipo: 'Tipo de identidade', identidade_numero: 'Número da identidade',
-    identidade_data_emissao: 'Data de emissão', identidade_orgao_emissor: 'Órgão emissor', identidade_uf_emissor: 'UF emissora',
-    cnh_categoria: 'Categoria CNH', titulo_eleitor: 'Título de eleitor', zona_eleitoral: 'Zona eleitoral', secao_eleitoral: 'Seção eleitoral',
-    ctps_numero: 'Número CTPS', ctps_serie: 'Série CTPS', ctps_data_expedicao: 'Expedição CTPS', ctps_uf: 'UF CTPS',
-    pis_numero: 'PIS/NIT', pis_data_cadastro: 'Data de cadastro do PIS', reservista_numero: 'Documento militar',
-    reservista_categoria: 'Categoria de reservista', tipo_vinculo: 'Tipo de vínculo', data_admissao: 'Data de admissão',
-    data_desligamento: 'Data de desligamento', cargo: 'Cargo', funcao: 'Função', cbo: 'CBO', departamento: 'Setor/Departamento',
-    gestor_responsavel: 'Gestor responsável', situacao: 'Situação profissional', tipo_remuneracao: 'Tipo de remuneração',
-    remuneracao_valor: 'Remuneração', modelo_jornada: 'Modelo de jornada', carga_horaria_semanal: 'Carga horária semanal',
-    horario_entrada: 'Entrada', horario_saida: 'Saída', intervalo_inicio: 'Início do intervalo', intervalo_fim: 'Fim do intervalo',
-    dias_trabalho: 'Dias de trabalho', tipo_conta: 'Tipo de conta', banco_codigo: 'Código do banco', banco_nome: 'Banco',
-    agencia: 'Agência', conta: 'Conta', conta_digito: 'Dígito da conta', operacao: 'Operação', pix_tipo: 'Tipo de chave PIX',
-    pix_chave: 'Chave PIX', titular_nome: 'Titular da conta', titular_cpf: 'CPF do titular', nome: 'Nome',
-    data_nascimento: 'Data de nascimento', parentesco: 'Parentesco', ativo: 'Ativo', tipo: 'Tipo', operadora_fornecedor: 'Operadora/Fornecedor',
-    valor_empresa: 'Valor empresa', valor_colaborador: 'Valor colaborador', inicio_em: 'Início', fim_em: 'Fim',
-    data_efetivacao: 'Data de efetivação', titulo: 'Título', descricao: 'Descrição', dados_anteriores: 'Dados anteriores',
-    dados_novos: 'Dados novos', referencia_externa: 'Referência externa', item_chave: 'Item', concluido_em: 'Concluído em',
-    periodo_aquisitivo_inicio: 'Início do período aquisitivo', periodo_aquisitivo_fim: 'Fim do período aquisitivo',
-    inicio_gozo: 'Início das férias', fim_gozo: 'Fim das férias', dias_gozo: 'Dias de gozo', abono_pecuniario: 'Abono pecuniário',
-    retorno_em: 'Retorno em', retorno_resumo: 'Resumo do retorno', divergencia_descricao: 'Descrição da divergência',
-    previsao_retorno_em: 'Previsão de retorno', cid_referencia: 'Referência CID', comunicacao_emitida: 'Comunicação emitida',
-    data_ocorrencia: 'Data da ocorrência', categoria: 'Categoria', providencias: 'Providências',
-    requer_acompanhamento: 'Requer acompanhamento', encerrada_em: 'Encerrada em', motivo_resumo: 'Resumo do motivo',
-    comunicado_em: 'Comunicado em', ultimo_dia_trabalho: 'Último dia de trabalho', competencia: 'Competência', aviso_previo: 'Aviso prévio',
-    enviado_em: 'Enviado em', retorno_contabilidade: 'Retorno da contabilidade', criado_em: 'Criado em',
-    created_at: 'Criado em', updated_at: 'Atualizado em', created_by: 'Criado por (ID)', updated_by: 'Atualizado por (ID)',
-    nome_arquivo: 'Arquivo', tipo_documento: 'Tipo de documento', mime_type: 'Tipo do arquivo', tamanho_bytes: 'Tamanho (bytes)',
-    data_referencia: 'Data de referência', data_validade: 'Data de validade', retencao_ate: 'Retenção até',
-    versao_atual: 'Versão', origem: 'Origem', status: 'Status', descartado_motivo: 'Motivo do descarte',
-    descartado_drive_at: 'Descarte no Drive em', rh_checklist_desligamento: 'Checklist de desligamento',
-    rh_arquivos_colaboradores_versoes: 'Histórico de versões'
-  };
-
-  function valorFichaPdf(valor) {
-    if (valor === null || valor === undefined || valor === '') return '';
-    if (typeof valor === 'boolean') return valor ? 'Sim' : 'Não';
-    if (typeof valor === 'object') return JSON.stringify(valor, null, 2);
-    const texto = String(valor);
-    const data = texto.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/);
-    if (data) return `${data[3]}/${data[2]}/${data[1]}${data[4] ? ` ${data[4]}` : ''}`;
-    return texto;
-  }
-
-  function rotuloFichaPdf(chave) {
-    if (ROTULOS_FICHA_PDF[chave]) return ROTULOS_FICHA_PDF[chave];
-    return String(chave).replaceAll('_', ' ').replace(/\b\p{L}/gu, letra => letra.toLocaleUpperCase('pt-BR'));
-  }
-
-  function renderCamposFichaPdf(registro, camposOcultos = []) {
+  function renderCamposFichaPdf(registro) {
     if (!registro || typeof registro !== 'object') return '';
     return Object.entries(registro)
-      .filter(([chave, valor]) => chave !== 'rh_colaboradores' && !camposOcultos.includes(chave) && valor !== null && valor !== undefined && valor !== '')
+      .filter(([chave, valor]) => chave !== 'rh_colaboradores' && valor !== null && valor !== undefined && valor !== '')
       .map(([chave, valor]) => `<div class="field"><b>${escapeHtml(rotuloFichaPdf(chave))}</b><span>${escapeHtml(valorFichaPdf(valor))}</span></div>`)
       .join('');
   }
 
-  function renderGrupoFichaPdf(titulo, registros, camposOcultos = [], classe = '') {
+  function renderGrupoFichaPdf(titulo, registros) {
     const itens = (Array.isArray(registros) ? registros : registros ? [registros] : [])
-      .map(registro => renderCamposFichaPdf(registro, camposOcultos)).filter(Boolean);
-    return `<section${classe ? ` class="${escapeAttr(classe)}"` : ''}><h2>${escapeHtml(titulo)}</h2>${itens.length ? itens.map(campos => `<div class="record"><div class="fields">${campos}</div></div>`).join('') : '<p class="empty">Nenhum registro informado.</p>'}</section>`;
+      .map(registro => renderCamposFichaPdf(registro)).filter(Boolean);
+    return `<section><h2>${escapeHtml(titulo)}</h2>${itens.length ? itens.map(campos => `<div class="record"><div class="fields">${campos}</div></div>`).join('') : '<p class="empty">Nenhum registro informado.</p>'}</section>`;
   }
 
   function criarDocumentoFichaPdf(ficha, versao) {
-    const completa = versao === 'completa';
+    if (versao === 'completa') {
+      const base = window.location.pathname === '/hub' || window.location.pathname.startsWith('/hub/') ? '/hub' : '';
+      const logoUrl = new URL(`${base}/assets/logo-transmares.png`, window.location.origin).href;
+      return renderFichaCompletaHtml(ficha, { logoUrl, hoje: new Date(), escapeHtml });
+    }
+
     const colaborador = ficha.colaborador || {};
     const vinculo = ficha.vinculo || {};
-    const camposTecnicosCadastro = ['id', 'colaborador_id', 'codigo', 'created_by', 'updated_by', 'created_at', 'updated_at', 'criado_em'];
-    const grupos = completa ? [
-      ['Identificação e dados pessoais', colaborador, camposTecnicosCadastro],
-      ['Documentos cadastrais', ficha.documentos, camposTecnicosCadastro],
-      ['Vínculo profissional', vinculo, camposTecnicosCadastro],
-      ['Dependentes', ficha.dependentes, camposTecnicosCadastro],
-      ['Benefícios', ficha.beneficios, camposTecnicosCadastro],
-      ['Dados bancários', ficha.bancarios, camposTecnicosCadastro],
-      ['Movimentações e alterações', ficha.movimentacoes, camposTecnicosCadastro],
-      ['Férias', ficha.ferias, camposTecnicosCadastro, 'section-ferias-pdf'],
-      ['Afastamentos', ficha.afastamentos, camposTecnicosCadastro],
-      ['Ocorrências', ficha.ocorrencias, camposTecnicosCadastro],
-      ['Desligamentos', ficha.desligamentos, camposTecnicosCadastro]
-    ] : [
+    const grupos = [
       ['Identificação funcional', {
         codigo: colaborador.codigo,
         nome_completo: colaborador.nome_completo,
@@ -2018,22 +1955,18 @@ export function criarRhDpController({
         data_desligamento: vinculo.data_desligamento
       }]
     ];
-    const titulo = completa ? 'FICHA CADASTRAL COMPLETA DO COLABORADOR' : 'FICHA FUNCIONAL SIMPLIFICADA';
+    const titulo = 'FICHA FUNCIONAL SIMPLIFICADA';
     const dataEmissao = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date());
-    const conteudo = grupos.map(([nome, registros, camposOcultos, classe]) => renderGrupoFichaPdf(nome, registros, camposOcultos, classe)).join('');
-    const metadadosCabecalho = completa
-      ? `<div class="meta"><b>Status</b><span>${escapeHtml(valorFichaPdf(colaborador.status) || '—')}</span><small>Emitida em ${escapeHtml(dataEmissao)}</small></div>`
-      : `<div class="meta"><b>Matrícula / eSocial</b><span>${escapeHtml(valorFichaPdf(colaborador.codigo) || '—')}</span></div><div class="meta"><b>Status</b><span>${escapeHtml(valorFichaPdf(colaborador.status) || '—')}</span><small>Emitida em ${escapeHtml(dataEmissao)}</small></div>`;
-    const rodape = completa
-      ? '<footer class="footer" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="field"><span class="label">Responsável pelo cadastro</span><span> </span></div><div class="field"><span class="label">Assinatura do colaborador</span><div class="signature"></div></div></footer>'
-      : `<footer class="footer"><div class="field"><span class="label">Última atualização</span><span>${escapeHtml(valorFichaPdf(colaborador.updated_at) || '—')}</span></div><div class="field"><span class="label">Responsável pelo cadastro</span><span> </span></div><div class="field"><span class="label">Assinatura do colaborador</span><div class="signature"></div></div></footer>`;
+    const conteudo = grupos.map(([nome, registros]) => renderGrupoFichaPdf(nome, registros)).join('');
+    const metadadosCabecalho = `<div class="meta"><b>Matrícula / eSocial</b><span>${escapeHtml(valorFichaPdf(colaborador.codigo) || '—')}</span></div><div class="meta"><b>Status</b><span>${escapeHtml(valorFichaPdf(colaborador.status) || '—')}</span><small>Emitida em ${escapeHtml(dataEmissao)}</small></div>`;
+    const rodape = `<footer class="footer"><div class="field"><span class="label">Última atualização</span><span>${escapeHtml(valorFichaPdf(colaborador.updated_at) || '—')}</span></div><div class="field"><span class="label">Responsável pelo cadastro</span><span> </span></div><div class="field"><span class="label">Assinatura do colaborador</span><div class="signature"></div></div></footer>`;
 
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(titulo)} - ${escapeHtml(colaborador.nome_completo || 'Colaborador')}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><style>
       @page{size:A4 portrait;margin:8mm}
       *{box-sizing:border-box}
       body{margin:0;background:#F5F7FA;color:#0B172A;font:10px/1.4 "Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
       .sheet{width:210mm;min-height:297mm;margin:18px auto;background:#fff;border:1px solid rgba(15,23,42,.08);box-shadow:0 10px 30px rgba(15,23,42,.12)}
-      .topbar{display:grid;grid-template-columns:${completa ? 'minmax(0,1fr) 38mm' : 'minmax(0,1fr) 30mm 38mm'};align-items:stretch;border-bottom:1px solid #64748b}
+      .topbar{display:grid;grid-template-columns:minmax(0,1fr) 30mm 38mm;align-items:stretch;border-bottom:1px solid #64748b}
       .title{background:#294895;color:#fff;padding:9px 12px;display:flex;flex-direction:column;justify-content:center}
       .title h1{font-size:12px;line-height:1.25;letter-spacing:.35px;margin:0 0 4px}
       .title p{font-size:8.5px;margin:0;overflow-wrap:anywhere}
@@ -2049,10 +1982,6 @@ export function criarRhDpController({
       .field{min-width:0;min-height:8mm;padding:3px 6px;border-right:1px solid rgba(15,23,42,.12);border-bottom:1px solid rgba(15,23,42,.12);overflow-wrap:anywhere;break-inside:avoid}
       .field b{display:block;color:#64748B;font-size:6.5px;letter-spacing:.15px;text-transform:uppercase;margin-bottom:3px}
       .field span{display:block;font-size:8.5px;min-height:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-      .section-ferias-pdf .fields{grid-template-columns:repeat(12,minmax(0,1fr))}
-      .section-ferias-pdf .field{min-height:0;padding:2px 3px}
-      .section-ferias-pdf .field b{font-size:5px;letter-spacing:0;margin-bottom:2px}
-      .section-ferias-pdf .field span{font-size:6.5px;min-height:0}
       .empty{margin:5px 7px;padding:4px 0;color:#64748B;font-size:8px;font-style:italic}
       .footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid rgba(15,23,42,.12)}
       .footer .field{min-height:25px}
