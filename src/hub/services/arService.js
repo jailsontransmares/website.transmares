@@ -70,24 +70,6 @@ export async function atualizarStatusProdutosAR(produtoIds, status) {
   return data || { status, total: 0, produtos: [] };
 }
 
-export async function criarProdutoAR({ grupo, descricao_comercial, product_id, preco_com_desconto, preco_sem_desconto, ac }) {
-  const supabase = exigirSupabaseConfigurado();
-  const { data, error } = await supabase.rpc('ar_criar_produto', {
-    p_grupo: grupo,
-    p_descricao_comercial: descricao_comercial,
-    p_product_id: product_id,
-    p_preco_com_desconto: preco_com_desconto,
-    p_preco_sem_desconto: preco_sem_desconto,
-    p_ac: ac || null
-  });
-
-  if (error) {
-    throw new Error(error.message || 'Não foi possível adicionar o produto.');
-  }
-
-  return data || { produto: null };
-}
-
 export async function carregarParceirosAtivos() {
   const supabase = exigirSupabaseConfigurado();
   const { data, error } = await supabase
@@ -111,24 +93,6 @@ export async function carregarDadosAR() {
   ]);
 
   return { produtos, parceiros };
-}
-
-export async function atualizarProdutosGrupoAR({ grupo, produtos }) {
-  const supabase = exigirSupabaseConfigurado();
-  const { data, error } = await supabase.rpc('ar_atualizar_produtos_grupo', {
-    p_grupo: grupo,
-    p_produtos: produtos
-  });
-
-  if (error) {
-    throw new Error(error.message || 'Não foi possível atualizar os produtos do grupo.');
-  }
-
-  return data || {
-    grupo,
-    total: 0,
-    produtos: []
-  };
 }
 
 export async function salvarGrupoProdutosAR({ grupo, novo, atualizar = [], criar = [] }) {
