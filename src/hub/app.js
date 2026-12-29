@@ -9,6 +9,9 @@ import './homeVidro.css';
 import { ativarArrasteHome, juntarOrdem, ordenarPorChaves } from './homeOrdem.js';
 import './centralVidro.css';
 import './produtosVidro.css';
+import './arProdutosMatriz.css';
+import { renderCartaoEdicao, renderCartaoGrupo, textoAlteracoes, valorAlterado } from './arProdutosMatrizView.js';
+import { alterouSku, contarAlteracoes, criarRascunho, grupoDesatualizado, montarPayload, renomearValidade } from './arProdutosMatriz.js';
 import './validacoesVidro.css';
 import './configModulosVidro.css';
 import './hubNativeSelects.js';
@@ -325,20 +328,10 @@ const state = {
   produtosListaSelecionados: [],
   ordenacaoGruposProdutos: 'asc',
   ordenacaoGruposProdutosInicializada: false,
-  gruposProdutosExpandidos: {},
-  largurasColunasProdutos: null,
-  redimensionamentoColunaProdutos: null,
   modalVisualizacaoProdutos: false,
-  novoProdutoGrupo: null,
+  edicaoMatriz: null,
   mensagemProdutosLista: '',
   tipoMensagemProdutosLista: '',
-  edicaoProdutosGrupo: {
-    nome: '',
-    original: {},
-    rascunho: {},
-    alterado: false,
-    salvando: false
-  },
   validacoes: {
     aba: 'emitir',
     filtros: {
@@ -632,8 +625,6 @@ document.addEventListener('DOMContentLoaded', iniciarIconesLucideHub);
 document.addEventListener('DOMContentLoaded', iniciarTooltipsGlobais);
 document.addEventListener('click', fecharFiltrosListaAoClicarForaAr);
 document.addEventListener('click', fecharFiltrosSenhasAoClicarFora);
-document.addEventListener('pointerdown', iniciarRedimensionamentoColunaProdutosAr);
-document.addEventListener('keydown', ajustarColunaProdutosComTecladoAr);
 document.addEventListener('click', fecharDropdownCrmAr);
 document.addEventListener('click', fecharDropdownLogsAdmin);
 window.addEventListener('resize', reposicionarDropdownsCrmAr);
@@ -724,6 +715,7 @@ function limparDadosSessao() {
   state.favoritos = [];
   state.meta = null;
   state.permissions = normalizarPermissoes([]);
+  state.ar.edicaoMatriz = null;
   limparContextoAcessoHub();
 }
 
@@ -873,6 +865,8 @@ async function entrarNoHub(event) {
 }
 
 async function sair() {
+  if (edicaoMatrizAlteradaAr() && !window.confirm('Há alterações não salvas na lista de produtos. Deseja sair e descartá-las?')) return;
+
   try {
     await sairDoHub();
   } catch (erro) {
@@ -12284,7 +12278,6 @@ function renderResumoProdutoMvpAr(produto) {
 
 function renderListaProdutosAr() {
   carregarOrdenacaoGruposProdutosAr();
-  const larguraContainerLista = obterLargurasColunasProdutosAr().reduce((total, largura) => total + largura, 2);
   const totalFiltrosAtivos = contarFiltrosListaProdutosAr();
   const rotuloBotaoFiltros = totalFiltrosAtivos
     ? `Filtros: ${totalFiltrosAtivos} ativo${totalFiltrosAtivos === 1 ? '' : 's'}`
@@ -12292,7 +12285,7 @@ function renderListaProdutosAr() {
 
   return `
     <section>
-      <div class="ar-products-content-shell hub-ds-panel" style="--ar-products-content-width: ${larguraContainerLista}px">
+      <div class="ar-products-content-shell hub-ds-panel">
         <div class="ar-toolbar hub-ds-toolbar">
           <h1><i data-lucide="package" aria-hidden="true"></i>Lista de produtos</h1>
           <span class="hub-ds-count" role="status" aria-label="Total de produtos" id="produtos-total">${produtosFiltradosAr().length}</span>
@@ -12301,6 +12294,7 @@ function renderListaProdutosAr() {
             <input type="search" value="${escapeAttr(state.ar.busca)}" class="hub-ds-input" placeholder="Buscar produto, AC ou SKU" aria-label="Buscar por descrição, AC, modelo, validade ou SKU" oninput="alterarBuscaAr(this.value)">
           </label>
           <div class="ar-products-toolbar-actions">
+            ${state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update') ? '<button class="hub-ds-button ar-matriz-novo-grupo" type="button" onclick="iniciarNovoGrupoMatrizProdutosAr()">Novo grupo</button>' : ''}
             <div class="ar-products-filter-menu">
               <button
                 class="secondary-btn ar-products-filter-btn ${totalFiltrosAtivos ? 'has-active-filters' : ''}"
@@ -12322,9 +12316,6 @@ function renderListaProdutosAr() {
                 <button type="button" class="${state.ar.ordenacaoGruposProdutos === 'desc' ? 'is-selected' : ''}" aria-pressed="${state.ar.ordenacaoGruposProdutos === 'desc'}" onclick="definirOrdenacaoGruposProdutosAr('desc')">Z–A</button>
               </div>
             </details>
-            <button class="secondary-btn ar-products-toggle-btn" type="button" onclick="alternarTodosGruposProdutosAr()">
-              <i data-lucide="chevron-down" aria-hidden="true"></i><span>Expandir todos</span>
-            </button>
           </div>
         </div>
       <div id="ar_produtos_lista_resultado">
@@ -12387,242 +12378,412 @@ function renderTabelaProdutosAr() {
   }
 
   const produtos = produtosFiltradosAr();
+  const podeEditar = state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update');
+  // O cartão em edição fica fora da busca e dos filtros, para o rascunho não sumir.
+  const edicao = podeEditar ? state.ar.edicaoMatriz : null;
 
-  if (!produtos.length) {
+  if (!produtos.length && !edicao) {
     return `
       ${renderMensagemListaProdutosAr()}
+      ${renderChipsGruposProdutosAr()}
       <p class="quick-link-empty">Nenhum produto encontrado.</p>
     `;
   }
 
-  const grupos = agruparProdutosListaAr(produtos);
-  const podeEditarProdutos = state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update');
+  const selecionados = new Set(state.ar.produtosListaSelecionados);
+  const selecionaveis = produtosSelecionaveisAr();
 
   return `
     ${renderMensagemListaProdutosAr()}
-    <div class="ar-products-table-wrap hub-ds-compact-table" tabindex="0" role="region" aria-label="Lista de produtos">
-      <div class="ar-products-table produtos-colunas" role="table" aria-label="Colunas de produtos" style="${obterEstiloLargurasColunasProdutosAr()}">
-              <div class="ar-products-row ar-products-head hub-ds-compact-head" role="row">
-                ${renderCabecalhoColunaProdutosAr('', 0, produtos.every(p => state.ar.produtosListaSelecionados.includes(p.id)))}
-                ${renderCabecalhoColunaProdutosAr('Descrição do produto', 1)}
-                ${renderCabecalhoColunaProdutosAr('Com desconto', 2)}
-                ${renderCabecalhoColunaProdutosAr('Padrão', 3)}
-                ${renderCabecalhoColunaProdutosAr('SKU', 4)}
-              </div>
+    ${renderChipsGruposProdutosAr(selecionaveis.length ? selecionaveis.every(produto => selecionados.has(produto.id)) : undefined)}
+    <div class="ar-matriz-area">
+      <div class="ar-matriz-grade">
+        ${edicao ? renderCartaoEdicaoMatrizAr() : ''}
+        ${agruparProdutosListaAr(produtos).filter(grupo => !edicao || edicao.original.novo || grupo.nome !== edicao.original.nome).map(grupo => renderCartaoGrupo(
+          { nome: grupo.nome, produtos: grupo.produtos, selecionados, podeEditar, bloqueado: Boolean(edicao) },
+          { escapeHtml, escapeAttr, moeda: formatarMoedaProdutoAr }
+        )).join('')}
       </div>
-      ${grupos.map(grupo => {
-        const emEdicao = state.ar.edicaoProdutosGrupo?.nome === grupo.nome;
-
-        return `
-        <div class="ar-products-group-shell hub-ds-group">
-          <details
-            class="ar-products-group hub-ds-group-items ${obterClasseGrupoProdutosAr(grupo.nome)}"
-            data-group="${escapeAttr(grupo.nome)}"
-            ${(state.ar.gruposProdutosExpandidos?.[grupo.nome] ?? true) ? 'open' : ''}
-            ontoggle="registrarEstadoGrupoProdutosAr(this); atualizarBotaoToggleTodosProdutosAr()"
-          >
-            <summary><span>${escapeHtml(grupo.nome)}</span><small class="hub-ds-count">${grupo.produtos.length}</small></summary>
-            <div class="ar-products-table" role="table" aria-label="Produtos ${escapeAttr(grupo.nome)}" style="${obterEstiloLargurasColunasProdutosAr()}">
-      ${grupo.produtos.map(produto => {
-                const temPrecoComDesconto = parseMoedaAr(produto.preco_com_desconto) != null;
-                const selecionado = state.ar.produtosListaSelecionados.includes(produto.id);
-                const rascunho = state.ar.edicaoProdutosGrupo?.rascunho?.[produto.id];
-                return `
-                  <article class="ar-products-row hub-ds-compact-row ${emEdicao ? 'is-editing' : ''}" role="row">
-                    <span class="ar-products-select-cell">
-                      <input type="checkbox" data-produto-id="${escapeAttr(produto.id)}" aria-label="Selecionar ${escapeAttr(produto.descricao_comercial || produto.produto || 'Produto')}" ${selecionado ? 'checked' : ''} onchange="alternarProdutoListaSelecionadoAr('${escapeAttr(produto.id)}')">
-                    </span>
-                    ${emEdicao && rascunho ? `
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'descricao_comercial', rascunho.descricao_comercial, 'Descrição do produto')}
-                      </span>
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'preco_com_desconto', rascunho.preco_com_desconto, 'Valor com desconto', 'decimal')}
-                      </span>
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'preco_sem_desconto', rascunho.preco_sem_desconto, 'Valor padrão', 'decimal')}
-                      </span>
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'product_id', rascunho.product_id, 'SKU')}
-                      </span>
-                    ` : `
-                      <span>${escapeHtml(produto.descricao_comercial || produto.produto || 'Produto')}</span>
-                      <span>${escapeHtml(temPrecoComDesconto ? formatarMoedaProdutoAr(produto.preco_com_desconto) : '--')}</span>
-                      <span>${escapeHtml(formatarMoedaProdutoAr(produto.preco_sem_desconto))}</span>
-                      <span>${escapeHtml(produto.product_id || '-')}</span>
-                    `}
-                  </article>
-                `;
-              }).join('')}
-              ${state.ar.novoProdutoGrupo?.grupo === grupo.nome ? renderLinhaNovoProdutoGrupoAr(grupo) : ''}
-            </div>
-          </details>
-          <div class="ar-products-group-actions hub-ds-group-actions" data-group="${escapeAttr(grupo.nome)}">
-            ${state.ar.novoProdutoGrupo?.grupo === grupo.nome ? `
-              <button
-                class="ar-products-group-action-btn ar-products-group-cancel-btn"
-                type="button"
-                onclick="cancelarNovoProdutoGrupoAr()"
-                ${state.ar.novoProdutoGrupo.salvando ? 'disabled' : ''}
-              >Cancelar</button>
-              <button
-                class="ar-products-group-action-btn ar-products-group-save-btn"
-                type="button"
-                onclick="salvarNovoProdutoGrupoAr()"
-                ${state.ar.novoProdutoGrupo.salvando ? 'disabled' : ''}
-              >${state.ar.novoProdutoGrupo.salvando ? 'Salvando...' : 'Salvar'}</button>
-            ` : emEdicao ? `
-              <button
-                class="ar-products-group-action-btn ar-products-group-cancel-btn"
-                type="button"
-                onclick="cancelarEdicaoGrupoProdutosAr()"
-                ${state.ar.edicaoProdutosGrupo.salvando ? 'disabled' : ''}
-              >Cancelar</button>
-              <button
-                class="ar-products-group-action-btn ar-products-group-save-btn"
-                type="button"
-                onclick="salvarEdicaoGrupoProdutosAr()"
-                ${!state.ar.edicaoProdutosGrupo.alterado || state.ar.edicaoProdutosGrupo.salvando ? 'disabled' : ''}
-              >${state.ar.edicaoProdutosGrupo.salvando ? 'Salvando...' : 'Salvar'}</button>
-            ` : podeEditarProdutos ? `
-              <button
-                class="ar-products-group-action-btn ar-products-group-add-btn"
-                type="button"
-                data-group="${escapeAttr(grupo.nome)}"
-                aria-label="Adicionar produto ao grupo ${escapeAttr(grupo.nome)}"
-                onclick="iniciarNovoProdutoGrupoAr(this.dataset.group)"
-                ${state.ar.novoProdutoGrupo || state.ar.edicaoProdutosGrupo?.nome ? 'disabled' : ''}
-              ><i data-lucide="plus" aria-hidden="true"></i><span>Adicionar</span></button>
-              <button
-                class="ar-products-group-action-btn ar-products-group-edit-btn"
-                type="button"
-                data-group="${escapeAttr(grupo.nome)}"
-                aria-label="Editar produtos do grupo ${escapeAttr(grupo.nome)}"
-                onclick="iniciarEdicaoGrupoProdutosAr(this.dataset.group)"
-                ${state.ar.novoProdutoGrupo ? 'disabled' : ''}
-              >Editar</button>
-            ` : ''}
-          </div>
-        </div>
-      `;
-      }).join('')}
     </div>
   `;
 }
 
-const LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR = [56, 300, 158, 154, 180];
-const LARGURA_MINIMA_COLUNAS_PRODUTOS_AR = [56, 300, 120, 120, 180];
-const LARGURA_MAXIMA_COLUNA_PRODUTOS_AR = 900;
-const CHAVE_LARGURAS_COLUNAS_PRODUTOS_AR = 'hub-ar-produtos-larguras-colunas-v2';
+// todosMarcados ausente: não há produtos para selecionar.
+function renderChipsGruposProdutosAr(todosMarcados) {
+  const selecionados = state.ar.listaGrupos || [];
+  // Grupo filtrado sem produtos no status atual continua visível para ser desmarcado.
+  const grupos = [...new Set([...obterOpcoesFiltroListaProdutosAr('grupo'), ...selecionados])]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const chip = (rotulo, grupo, ativo) => `<button class="hub-ds-button hub-ds-button--sm ${ativo ? 'hub-ds-button--primary' : ''}" type="button" data-group="${escapeAttr(grupo)}" aria-pressed="${ativo}" onclick="alternarChipGrupoProdutosAr(this.dataset.group)">${escapeHtml(rotulo)}</button>`;
 
-function obterLargurasColunasProdutosAr() {
-  if (Array.isArray(state.ar.largurasColunasProdutos)) return state.ar.largurasColunasProdutos;
-
-  try {
-    const salvas = JSON.parse(window.localStorage.getItem(CHAVE_LARGURAS_COLUNAS_PRODUTOS_AR) || 'null');
-    if (Array.isArray(salvas) && salvas.length === LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR.length) {
-      state.ar.largurasColunasProdutos = salvas.map((largura, indice) => Math.min(
-        LARGURA_MAXIMA_COLUNA_PRODUTOS_AR,
-        Math.max(LARGURA_MINIMA_COLUNAS_PRODUTOS_AR[indice], Number(largura) || LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR[indice])
-      ));
-      return state.ar.largurasColunasProdutos;
-    }
-  } catch { /* preferências locais podem estar indisponíveis */ }
-
-  state.ar.largurasColunasProdutos = [...LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR];
-  return state.ar.largurasColunasProdutos;
+  return `
+    <div class="ar-matriz-chips" role="group" aria-label="Filtrar por grupo">
+      ${chip('Todos', '', !selecionados.length)}
+      ${grupos.map(grupo => chip(grupo, grupo, selecionados.includes(grupo))).join('')}
+      ${todosMarcados === undefined ? '' : `<label class="ar-matriz-todos"><input type="checkbox" data-selecionar-produtos${todosMarcados ? ' checked' : ''}>Selecionar todos</label>`}
+    </div>
+  `;
 }
 
-function obterEstiloLargurasColunasProdutosAr() {
-  const [selecao, descricao, desconto, padrao, sku] = obterLargurasColunasProdutosAr();
-  return `--ar-products-columns: ${selecao}px minmax(${descricao}px, 1fr) ${sku}px ${padrao}px ${desconto}px;`;
+// Chip vazio é o "Todos".
+function alternarChipGrupoProdutosAr(grupo) {
+  if (grupo) {
+    alternarFiltroGrupoListaProdutosAr(grupo, !(state.ar.listaGrupos || []).includes(grupo));
+  } else {
+    state.ar.listaGrupos = [];
+    atualizarListaProdutosDomAr();
+    atualizarIndicadorFiltrosListaProdutosAr();
+  }
+
+  Array.from(document.querySelectorAll('.ar-matriz-chips button'))
+    .find(botao => botao.dataset.group === grupo)?.focus();
+}
+
+// Com a edição aberta, os produtos do cartão em edição não têm caixa de seleção.
+function produtosSelecionaveisAr() {
+  const edicao = state.ar.listaStatusProdutos === 'ativo' ? state.ar.edicaoMatriz : null;
+  const produtos = produtosFiltradosAr();
+
+  if (!edicao || edicao.original.novo) return produtos;
+
+  return produtos.filter(produto => obterGrupoProdutoListaAr(produto) !== edicao.original.nome);
+}
+
+function definirMensagemListaProdutosAr(mensagem, tipo = 'erro') {
+  state.ar.mensagemProdutosLista = mensagem;
+  state.ar.tipoMensagemProdutosLista = mensagem ? tipo : '';
+}
+
+const valoresUnicosProdutosAr = (produtos, campo) => [...new Set(produtos.map(produto => String(produto[campo] || '').trim()).filter(Boolean))]
+  .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+
+function obterOpcoesEdicaoMatrizAr(edicao) {
+  const todos = state.ar.produtos;
+  const doGrupo = edicao.original.novo
+    ? todos
+    : todos.filter(produto => obterGrupoProdutoListaAr(produto) === edicao.original.nome);
+
+  return {
+    modelos: valoresUnicosProdutosAr(todos, 'modelo'),
+    midias: valoresUnicosProdutosAr(todos, 'midia'),
+    validades: valoresUnicosProdutosAr(todos, 'validade'),
+    acs: valoresUnicosProdutosAr(doGrupo, 'ac')
+  };
+}
+
+function renderCartaoEdicaoMatrizAr() {
+  const edicao = state.ar.edicaoMatriz;
+
+  return renderCartaoEdicao(edicao.rascunho, {
+    original: edicao.original,
+    alteracoes: contarAlteracoes(edicao.original, edicao.rascunho),
+    salvando: edicao.salvando,
+    opcoes: obterOpcoesEdicaoMatrizAr(edicao),
+    erro: edicao.erro
+  }, { escapeHtml, escapeAttr });
+}
+
+// Inclui o que não conta como alteração, como o nome de um grupo ainda sem produtos.
+function edicaoMatrizAlteradaAr() {
+  const edicao = state.ar.edicaoMatriz;
+
+  return Boolean(edicao) && JSON.stringify(edicao.original) !== JSON.stringify(edicao.rascunho);
+}
+
+// Devolve false quando há gravação em curso ou o usuário prefere continuar editando.
+function descartarEdicaoMatrizAr(pergunta) {
+  if (state.ar.edicaoMatriz?.salvando) return false;
+  if (edicaoMatrizAlteradaAr() && !window.confirm(pergunta)) return false;
+
+  state.ar.edicaoMatriz = null;
+  return true;
+}
+
+function focarEdicaoMatrizAr(seletor = '') {
+  const cartao = document.querySelector('.ar-matriz-card-edicao');
+  const campo = cartao?.querySelector(seletor || '.ar-matriz-campo');
+
+  if (!seletor) cartao?.scrollIntoView({ block: 'start' });
+  campo?.focus({ preventScroll: !seletor });
+}
+
+function abrirEdicaoMatrizAr(dados) {
+  if (!pode('painel_ar.produtos', 'update') || state.ar.listaStatusProdutos !== 'ativo') {
+    definirMensagemListaProdutosAr('Seu usuário não possui permissão para editar produtos.');
+    atualizarListaProdutosDomAr();
+    return;
+  }
+
+  if (!descartarEdicaoMatrizAr('Existem alterações não salvas. Deseja descartá-las?')) return;
+
+  // O cartão em edição não tem caixas de seleção: os produtos dele saem da seleção.
+  const idsEmEdicao = new Set((dados.produtos || []).map(produto => produto.id));
+  state.ar.produtosListaSelecionados = state.ar.produtosListaSelecionados.filter(id => !idsEmEdicao.has(id));
+
+  const original = criarRascunho(dados);
+  const rascunho = criarRascunho(dados);
+  state.ar.edicaoMatriz = { original, rascunho, salvando: false, erro: '' };
+  definirMensagemListaProdutosAr('');
+  atualizarListaProdutosDomAr();
+  focarEdicaoMatrizAr();
+}
+
+function iniciarEdicaoMatrizProdutosAr(nomeGrupo) {
+  const edicao = state.ar.edicaoMatriz;
+
+  if (edicao && !edicao.original.novo && edicao.original.nome === nomeGrupo) return;
+
+  // O rascunho traz o grupo inteiro, mesmo com busca ou filtro ativos.
+  abrirEdicaoMatrizAr({
+    nome: nomeGrupo,
+    produtos: state.ar.produtos.filter(produto => obterGrupoProdutoListaAr(produto) === nomeGrupo)
+  });
+}
+
+function iniciarNovoGrupoMatrizProdutosAr() {
+  if (state.ar.edicaoMatriz?.original.novo) {
+    focarEdicaoMatrizAr();
+    return;
+  }
+
+  abrirEdicaoMatrizAr({ nome: '', novo: true });
+}
+
+function cancelarEdicaoMatrizProdutosAr() {
+  if (!descartarEdicaoMatrizAr('Deseja cancelar e descartar as alterações deste grupo?')) return;
+
+  definirMensagemListaProdutosAr('');
+  atualizarListaProdutosDomAr();
+}
+
+// Digitar atualiza o rascunho e o contador sem redesenhar o cartão, para não perder o foco.
+function atualizarContadorEdicaoMatrizAr() {
+  const edicao = state.ar.edicaoMatriz;
+  const total = contarAlteracoes(edicao.original, edicao.rascunho);
+  const contador = document.querySelector('.ar-matriz-card-edicao [data-alteracoes]');
+  const salvar = document.querySelector('.ar-matriz-card-edicao [data-salvar]');
+
+  if (contador) {
+    contador.textContent = textoAlteracoes(total);
+    contador.hidden = !total;
+  }
+  if (salvar) salvar.disabled = !total || edicao.salvando;
+}
+
+function alterarCampoMatrizProdutosAr(elemento) {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando) return;
+
+  const { tipo, linha, coluna, item, solto, campo, original } = elemento.dataset;
+  const { rascunho } = edicao;
+  const alvo = {
+    grupo: () => rascunho,
+    linha: () => rascunho.linhas[linha],
+    solto: () => rascunho.semClassificacao[solto],
+    item: () => rascunho.linhas[linha]?.celulas[rascunho.validades[coluna]]?.[item]
+  }[tipo]?.();
+
+  if (!alvo) return;
+
+  alvo[campo] = elemento.value;
+  if (original !== undefined) elemento.classList.toggle('ar-matriz-alterado', valorAlterado(campo, original, elemento.value));
+  atualizarContadorEdicaoMatrizAr();
+}
+
+function renomearValidadeMatrizProdutosAr(elemento) {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando) return;
+
+  const indice = Number(elemento.dataset.coluna);
+  const erro = renomearValidade(edicao.rascunho, indice, elemento.value, obterOpcoesEdicaoMatrizAr(edicao).validades);
+
+  elemento.value = edicao.rascunho.validades[indice];
+  if (erro) window.alert(erro);
+  atualizarContadorEdicaoMatrizAr();
+}
+
+function alterarEstruturaEdicaoMatrizAr(alterar) {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando) return;
+
+  const seletor = alterar(edicao.rascunho);
+  atualizarListaProdutosDomAr();
+  if (seletor) focarEdicaoMatrizAr(seletor);
+}
+
+function adicionarProdutoMatrizAr(linha, coluna) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const { celulas } = rascunho.linhas[linha];
+    (celulas[rascunho.validades[coluna]] ||= []).push({
+      id: null, descricao_comercial: '', product_id: '', preco_com_desconto: '', preco_sem_desconto: ''
+    });
+
+    return `[data-tipo="item"][data-linha="${linha}"][data-coluna="${coluna}"]`;
+  });
+}
+
+function removerProdutoMatrizAr(linha, coluna, item) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const { celulas } = rascunho.linhas[linha];
+    const validade = rascunho.validades[coluna];
+    celulas[validade].splice(item, 1);
+    if (!celulas[validade].length) delete celulas[validade];
+
+    return `[data-adicionar="${linha}-${coluna}"]`;
+  });
+}
+
+function adicionarModeloMatrizAr() {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    rascunho.linhas.push({ chave: '', modelo: '', midia: '', celulas: {} });
+
+    return `[data-tipo="linha"][data-linha="${rascunho.linhas.length - 1}"]`;
+  });
+}
+
+function adicionarValidadeMatrizAr() {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    // Só cabe uma coluna sem nome, porque os produtos são guardados pelo nome da validade.
+    if (!rascunho.validades.includes('')) rascunho.validades.push('');
+
+    return `input[data-coluna="${rascunho.validades.indexOf('')}"]:not([data-tipo])`;
+  });
+}
+
+window.addEventListener('beforeunload', event => {
+  if (!edicaoMatrizAlteradaAr()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+
+function removerLinhaMatrizAr(linha) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const itens = Object.values(rascunho.linhas[linha].celulas).flat();
+    if (itens.length && !window.confirm('Remover a linha e os produtos novos dela?')) return '';
+
+    rascunho.linhas.splice(linha, 1);
+    return '';
+  });
+}
+
+function removerValidadeMatrizAr(coluna) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const validade = rascunho.validades[coluna];
+    const temItens = rascunho.linhas.some(linha => linha.celulas[validade]?.length);
+    if (temItens && !window.confirm('Remover a coluna e os produtos novos dela?')) return '';
+
+    rascunho.linhas.forEach(linha => delete linha.celulas[validade]);
+    rascunho.validades.splice(coluna, 1);
+    return '';
+  });
+}
+
+async function salvarEdicaoMatrizProdutosAr() {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando || !contarAlteracoes(edicao.original, edicao.rascunho)) return;
+
+  const redesenhar = () => {
+    // Não traz o usuário de volta caso ele já tenha saído da tela.
+    if (document.getElementById('ar_produtos_lista_resultado')) atualizarListaProdutosDomAr();
+  };
+  const falhar = mensagem => {
+    edicao.salvando = false;
+    edicao.erro = mensagem;
+    redesenhar();
+  };
+
+  if (!pode('painel_ar.produtos', 'update')) {
+    falhar('Seu usuário não possui permissão para editar produtos.');
+    return;
+  }
+
+  // Perguntado antes da conferência, para nada se interpor entre ela e a gravação.
+  if (
+    alterouSku(edicao.original, edicao.rascunho)
+    && !window.confirm('A alteração de SKU será usada nos próximos links gerados. Deseja continuar?')
+  ) return;
+
+  // A sessão pode ter sido encerrada enquanto a resposta não chegava.
+  const abandonada = () => state.ar.edicaoMatriz !== edicao;
+
+  edicao.salvando = true;
+  edicao.erro = '';
+  definirMensagemListaProdutosAr('');
+  redesenhar();
+
+  // A gravação vai para produção: só segue se o rascunho partiu dos dados atuais.
+  const falhaConferencia = 'Não foi possível conferir os dados atuais. Tente salvar novamente.';
+
+  try {
+    const atual = await chamarApi('getArData', { estrito: true });
+
+    if (!atual.ok || !Array.isArray(atual.data?.produtos)) {
+      falhar(falhaConferencia);
+      return;
+    }
+    if (abandonada()) return;
+    state.ar.produtos = atual.data.produtos;
+  } catch {
+    falhar(falhaConferencia);
+    return;
+  }
+
+  const { original } = edicao;
+  const produtosGrupo = state.ar.produtos.filter(produto => obterGrupoProdutoListaAr(produto) === original.nome);
+
+  if (!original.novo && grupoDesatualizado(original, produtosGrupo)) {
+    falhar('Este grupo mudou desde que a edição foi aberta. Cancele e edite novamente.');
+    return;
+  }
+
+  const { erro, ...payload } = montarPayload(edicao.original, edicao.rascunho, {
+    produtos: state.ar.produtos,
+    grupos: [...state.ar.produtos, ...state.ar.produtosInativos].map(obterGrupoProdutoListaAr)
+  });
+
+  if (erro) {
+    falhar(erro);
+    return;
+  }
+
+  try {
+    const response = await chamarApi('saveArProductGroup', payload);
+
+    if (!response.ok) {
+      throw new Error(obterMensagemApi(response, 'Não foi possível salvar o grupo de produtos.'));
+    }
+
+    if (abandonada()) return;
+
+    const salvos = Array.isArray(response.data?.produtos) ? response.data.produtos : [];
+    const porId = new Map(state.ar.produtos.map(produto => [produto.id, produto]));
+    salvos.forEach(produto => porId.set(produto.id, { ...porId.get(produto.id), ...produto }));
+    state.ar.produtos = [...porId.values()]
+      .sort((a, b) => String(a.descricao_comercial || '').localeCompare(String(b.descricao_comercial || ''), 'pt-BR'));
+    state.ar.edicaoMatriz = null;
+
+    // Grupo novo não fica escondido por um filtro de grupo ativo.
+    if (payload.novo && state.ar.listaGrupos?.length) {
+      state.ar.listaGrupos = [...state.ar.listaGrupos, payload.grupo];
+    }
+
+    definirMensagemListaProdutosAr('Grupo salvo com sucesso.', 'sucesso');
+    redesenhar();
+  } catch (erroGravacao) {
+    falhar(erroGravacao.message || 'Não foi possível salvar o grupo de produtos.');
+  }
 }
 
 document.getElementById('app').addEventListener('change', event => {
   if (!event.target.matches('[data-selecionar-produtos]') || state.ar.aba !== 'produtos') return;
   const ids = new Set(state.ar.produtosListaSelecionados);
-  for (const produto of produtosFiltradosAr()) {
+  for (const produto of produtosSelecionaveisAr()) {
     if (event.target.checked) ids.add(produto.id);
     else ids.delete(produto.id);
   }
   state.ar.produtosListaSelecionados = [...ids];
   atualizarSelecaoProdutosAr();
 });
-
-function renderCabecalhoColunaProdutosAr(rotulo, indice, marcado = false) {
-  return `<span role="columnheader">${rotulo || `<input type="checkbox" data-selecionar-produtos aria-label="Selecionar todos os produtos filtrados" ${marcado ? 'checked' : ''}>`}<button class="ar-products-column-resizer" type="button" data-column-index="${indice}" aria-label="Redimensionar coluna${rotulo ? ` ${escapeAttr(rotulo)}` : ''}" title="Arraste para redimensionar a coluna"></button></span>`;
-}
-
-function salvarLargurasColunasProdutosAr() {
-  try {
-    window.localStorage.setItem(CHAVE_LARGURAS_COLUNAS_PRODUTOS_AR, JSON.stringify(obterLargurasColunasProdutosAr()));
-  } catch { /* preferências locais podem estar indisponíveis */ }
-}
-
-function aplicarLargurasColunasProdutosAr() {
-  const estilo = obterEstiloLargurasColunasProdutosAr();
-  document.querySelectorAll('.ar-products-table').forEach(tabela => tabela.setAttribute('style', estilo));
-}
-
-function ajustarLarguraColunaProdutosAr(indice, largura) {
-  const larguras = obterLargurasColunasProdutosAr();
-  larguras[indice] = Math.min(
-    LARGURA_MAXIMA_COLUNA_PRODUTOS_AR,
-    Math.max(LARGURA_MINIMA_COLUNAS_PRODUTOS_AR[indice], largura)
-  );
-  aplicarLargurasColunasProdutosAr();
-  const containerLista = document.querySelector('.ar-products-content-shell');
-  if (containerLista) {
-    containerLista.style.setProperty('--ar-products-content-width', `${larguras.reduce((total, valor) => total + valor, 2)}px`);
-  }
-}
-
-function iniciarRedimensionamentoColunaProdutosAr(event) {
-  const alca = event.target.closest?.('.ar-products-column-resizer');
-  if (!alca || !alca.closest('.ar-products-table')) return;
-
-  const indice = Number(alca.dataset.columnIndex);
-  const celula = alca.closest('.ar-products-head > span');
-  if (!Number.isInteger(indice) || !celula) return;
-
-  event.preventDefault();
-  state.ar.redimensionamentoColunaProdutos = {
-    indice,
-    inicioX: event.clientX,
-    inicioLargura: celula.getBoundingClientRect().width
-  };
-  document.body.classList.add('is-resizing-ar-products-column');
-  alca.setPointerCapture?.(event.pointerId);
-}
-
-function moverRedimensionamentoColunaProdutosAr(event) {
-  const redimensionamento = state.ar.redimensionamentoColunaProdutos;
-  if (!redimensionamento) return;
-  ajustarLarguraColunaProdutosAr(
-    redimensionamento.indice,
-    redimensionamento.inicioLargura + event.clientX - redimensionamento.inicioX
-  );
-}
-
-function finalizarRedimensionamentoColunaProdutosAr() {
-  if (!state.ar.redimensionamentoColunaProdutos) return;
-  salvarLargurasColunasProdutosAr();
-  state.ar.redimensionamentoColunaProdutos = null;
-  document.body.classList.remove('is-resizing-ar-products-column');
-}
-
-function ajustarColunaProdutosComTecladoAr(event) {
-  const alca = event.target.closest?.('.ar-products-column-resizer');
-  if (!alca || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  const indice = Number(alca.dataset.columnIndex);
-  ajustarLarguraColunaProdutosAr(indice, obterLargurasColunasProdutosAr()[indice] + (event.key === 'ArrowRight' ? 12 : -12));
-  salvarLargurasColunasProdutosAr();
-}
-
-document.addEventListener('pointermove', moverRedimensionamentoColunaProdutosAr);
-document.addEventListener('pointerup', finalizarRedimensionamentoColunaProdutosAr);
-document.addEventListener('pointercancel', finalizarRedimensionamentoColunaProdutosAr);
 
 function renderMensagemListaProdutosAr() {
   if (!state.ar.mensagemProdutosLista) return '';
@@ -12634,339 +12795,6 @@ function renderMensagemListaProdutosAr() {
       ${escapeHtml(state.ar.mensagemProdutosLista)}
     </p>
   `;
-}
-
-function renderCampoEdicaoProdutoGrupoAr(produtoId, campo, valor, rotulo, inputMode = 'text') {
-  return `
-    <input
-      class="ar-products-edit-input"
-      type="text"
-      inputmode="${escapeAttr(inputMode)}"
-      value="${escapeAttr(valor)}"
-      aria-label="${escapeAttr(rotulo)}"
-      data-product-id="${escapeAttr(produtoId)}"
-      data-field="${escapeAttr(campo)}"
-      oninput="alterarRascunhoProdutoGrupoAr(this.dataset.productId, this.dataset.field, this.value)"
-      ${state.ar.edicaoProdutosGrupo?.salvando ? 'disabled' : ''}
-      autocomplete="off"
-    >
-  `;
-}
-
-function criarRascunhoProdutoGrupoAr(produto) {
-  const formatarValor = valor => {
-    const numero = parseMoedaAr(valor);
-
-    if (numero == null) return '';
-
-    return numero.toLocaleString('pt-BR', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-  };
-
-  return {
-    descricao_comercial: String(produto.descricao_comercial || ''),
-    preco_com_desconto: formatarValor(produto.preco_com_desconto),
-    preco_sem_desconto: formatarValor(produto.preco_sem_desconto),
-    product_id: String(produto.product_id || '')
-  };
-}
-
-function criarEstadoVazioEdicaoGrupoProdutosAr() {
-  return {
-    nome: '',
-    original: {},
-    rascunho: {},
-    alterado: false,
-    salvando: false
-  };
-}
-
-function iniciarEdicaoGrupoProdutosAr(nomeGrupo) {
-  if (!pode('painel_ar.produtos', 'update')) {
-    state.ar.mensagemProdutosLista = 'Seu usuário não possui permissão para editar produtos.';
-    state.ar.tipoMensagemProdutosLista = 'erro';
-    atualizarListaProdutosDomAr();
-    return;
-  }
-
-  const edicaoAtual = state.ar.edicaoProdutosGrupo || criarEstadoVazioEdicaoGrupoProdutosAr();
-
-  if (edicaoAtual.nome === nomeGrupo) return;
-
-  if (edicaoAtual.nome && edicaoAtual.alterado) {
-    const descartar = window.confirm('Existem alterações não salvas. Deseja descartá-las e editar outro grupo?');
-
-    if (!descartar) return;
-  }
-
-  const produtosGrupo = state.ar.produtos.filter(produto => obterGrupoProdutoListaAr(produto) === nomeGrupo);
-  const rascunho = {};
-
-  produtosGrupo.forEach(produto => {
-    rascunho[produto.id] = criarRascunhoProdutoGrupoAr(produto);
-  });
-
-  state.ar.edicaoProdutosGrupo = {
-    nome: nomeGrupo,
-    original: Object.fromEntries(
-      Object.entries(rascunho).map(([id, valores]) => [id, { ...valores }])
-    ),
-    rascunho,
-    alterado: false,
-    salvando: false
-  };
-  state.ar.mensagemProdutosLista = '';
-  state.ar.tipoMensagemProdutosLista = '';
-
-  atualizarListaProdutosDomAr();
-
-  window.requestAnimationFrame(() => {
-    const acoesGrupo = Array.from(document.querySelectorAll('.ar-products-group-actions'))
-      .find(elemento => elemento.dataset.group === nomeGrupo);
-    const primeiroCampo = acoesGrupo
-      ?.closest('.ar-products-group-shell')
-      ?.querySelector('.ar-products-edit-input');
-
-    primeiroCampo?.focus();
-  });
-}
-
-function alterarRascunhoProdutoGrupoAr(produtoId, campo, valor) {
-  const edicao = state.ar.edicaoProdutosGrupo;
-  const camposPermitidos = ['descricao_comercial', 'preco_com_desconto', 'preco_sem_desconto', 'product_id'];
-
-  if (
-    !edicao?.nome
-    || edicao.salvando
-    || !edicao.rascunho?.[produtoId]
-    || !camposPermitidos.includes(campo)
-  ) return;
-
-  edicao.rascunho[produtoId][campo] = valor;
-  state.ar.mensagemProdutosLista = '';
-  state.ar.tipoMensagemProdutosLista = '';
-  edicao.alterado = Object.keys(edicao.rascunho).some(id => {
-    return camposPermitidos.some(chave => {
-      return edicao.rascunho[id]?.[chave] !== edicao.original[id]?.[chave];
-    });
-  });
-
-  const acoes = Array.from(document.querySelectorAll('.ar-products-group-actions'))
-    .find(elemento => elemento.dataset.group === edicao.nome);
-  const botaoSalvar = acoes?.querySelector('.ar-products-group-save-btn');
-
-  acoes?.classList.toggle('has-changes', edicao.alterado);
-
-  if (botaoSalvar) {
-    botaoSalvar.disabled = !edicao.alterado;
-  }
-}
-
-function cancelarEdicaoGrupoProdutosAr() {
-  const edicao = state.ar.edicaoProdutosGrupo;
-
-  if (edicao?.alterado) {
-    const descartar = window.confirm('Deseja cancelar e descartar as alterações deste grupo?');
-
-    if (!descartar) return;
-  }
-
-  state.ar.edicaoProdutosGrupo = criarEstadoVazioEdicaoGrupoProdutosAr();
-  state.ar.mensagemProdutosLista = '';
-  state.ar.tipoMensagemProdutosLista = '';
-  atualizarListaProdutosDomAr();
-}
-
-function parseValorEdicaoProdutoGrupoAr(valor) {
-  const original = String(valor ?? '').trim();
-
-  if (!original) return null;
-
-  let texto = original
-    .replace(/\s/g, '')
-    .replace(/R\$/gi, '')
-    .replace(/[^\d,.-]/g, '');
-
-  if (!texto || !/\d/.test(texto)) return Number.NaN;
-
-  const negativo = texto.startsWith('-');
-  texto = texto.replace(/-/g, '');
-
-  const ultimaVirgula = texto.lastIndexOf(',');
-  const ultimoPonto = texto.lastIndexOf('.');
-
-  if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
-    texto = ultimaVirgula > ultimoPonto
-      ? texto.replace(/\./g, '').replace(',', '.')
-      : texto.replace(/,/g, '');
-  } else if (ultimaVirgula >= 0) {
-    texto = texto.replace(/\./g, '').replace(',', '.');
-  } else if (ultimoPonto >= 0) {
-    const partes = texto.split('.');
-    const casasFinais = partes.at(-1)?.length || 0;
-
-    if (partes.length > 2) {
-      texto = casasFinais <= 2
-        ? `${partes.slice(0, -1).join('')}.${partes.at(-1)}`
-        : partes.join('');
-    } else if (casasFinais === 3 && partes[0].length <= 3) {
-      texto = partes.join('');
-    }
-  }
-
-  const numero = Number(texto);
-
-  if (!Number.isFinite(numero)) return Number.NaN;
-
-  return negativo ? -numero : numero;
-}
-
-function validarEdicaoGrupoProdutosAr() {
-  const edicao = state.ar.edicaoProdutosGrupo;
-  const payload = [];
-  const erros = [];
-  const skus = new Map();
-
-  Object.entries(edicao?.rascunho || {}).forEach(([id, produto]) => {
-    const descricao = String(produto.descricao_comercial || '').trim();
-    const sku = String(produto.product_id || '').trim();
-    const precoComDesconto = parseValorEdicaoProdutoGrupoAr(produto.preco_com_desconto);
-    const precoSemDesconto = parseValorEdicaoProdutoGrupoAr(produto.preco_sem_desconto);
-
-    if (!descricao) {
-      erros.push('Todos os produtos precisam ter uma descrição.');
-    } else if (descricao.length > 300) {
-      erros.push(`A descrição do SKU ${sku || '-'} ultrapassa 300 caracteres.`);
-    }
-
-    if (!sku) {
-      erros.push('Todos os produtos precisam ter um SKU.');
-    } else if (sku.length > 100) {
-      erros.push(`O SKU ${sku} ultrapassa 100 caracteres.`);
-    }
-
-    if (Number.isNaN(precoComDesconto) || Number.isNaN(precoSemDesconto)) {
-      erros.push(`Há valor inválido no produto ${sku || descricao || '-'}.`);
-    } else {
-      if (precoComDesconto !== null && precoComDesconto < 0) {
-        erros.push(`O valor com desconto de ${sku || descricao} não pode ser negativo.`);
-      }
-
-      if (precoSemDesconto !== null && precoSemDesconto < 0) {
-        erros.push(`O valor padrão de ${sku || descricao} não pode ser negativo.`);
-      }
-
-      if (
-        precoComDesconto !== null
-        && precoSemDesconto !== null
-        && precoComDesconto > precoSemDesconto
-      ) {
-        erros.push(`O valor com desconto de ${sku || descricao} não pode superar o valor padrão.`);
-      }
-    }
-
-    const skuNormalizado = sku.toLocaleLowerCase('pt-BR');
-
-    if (skuNormalizado && skus.has(skuNormalizado)) {
-      erros.push(`O SKU ${sku} está repetido no grupo.`);
-    } else if (skuNormalizado) {
-      skus.set(skuNormalizado, id);
-    }
-
-    payload.push({
-      id,
-      descricao_comercial: descricao,
-      preco_com_desconto: Number.isNaN(precoComDesconto) ? null : precoComDesconto,
-      preco_sem_desconto: Number.isNaN(precoSemDesconto) ? null : precoSemDesconto,
-      product_id: sku
-    });
-  });
-
-  const idsGrupo = new Set(payload.map(produto => produto.id));
-
-  state.ar.produtos.forEach(produto => {
-    if (idsGrupo.has(produto.id)) return;
-
-    const skuExistente = String(produto.product_id || '').trim().toLocaleLowerCase('pt-BR');
-
-    if (skuExistente && skus.has(skuExistente)) {
-      erros.push(`O SKU ${produto.product_id} já está vinculado a outro produto.`);
-    }
-  });
-
-  return {
-    payload,
-    erros: Array.from(new Set(erros))
-  };
-}
-
-async function salvarEdicaoGrupoProdutosAr() {
-  const edicao = state.ar.edicaoProdutosGrupo;
-
-  if (!edicao?.nome || !edicao.alterado || edicao.salvando) return;
-
-  if (!pode('painel_ar.produtos', 'update')) {
-    state.ar.mensagemProdutosLista = 'Seu usuário não possui permissão para editar produtos.';
-    state.ar.tipoMensagemProdutosLista = 'erro';
-    atualizarListaProdutosDomAr();
-    return;
-  }
-
-  const { payload, erros } = validarEdicaoGrupoProdutosAr();
-
-  if (erros.length) {
-    state.ar.mensagemProdutosLista = erros[0];
-    state.ar.tipoMensagemProdutosLista = 'erro';
-    atualizarListaProdutosDomAr();
-    return;
-  }
-
-  const alterouSku = payload.some(produto => {
-    return produto.product_id !== edicao.original?.[produto.id]?.product_id;
-  });
-
-  if (
-    alterouSku
-    && !window.confirm('A alteração de SKU será usada nos próximos links gerados. Deseja continuar?')
-  ) {
-    return;
-  }
-
-  edicao.salvando = true;
-  state.ar.mensagemProdutosLista = '';
-  state.ar.tipoMensagemProdutosLista = '';
-  atualizarListaProdutosDomAr();
-
-  try {
-    const response = await chamarApi('updateArProductsGroup', {
-      grupo: edicao.nome,
-      produtos: payload
-    });
-
-    if (!response.ok) {
-      throw new Error(obterMensagemApi(response, 'Não foi possível atualizar os produtos.'));
-    }
-
-    const atualizados = Array.isArray(response.data?.produtos) ? response.data.produtos : [];
-    const atualizadosPorId = new Map(atualizados.map(produto => [produto.id, produto]));
-
-    state.ar.produtos = state.ar.produtos.map(produto => {
-      return atualizadosPorId.has(produto.id)
-        ? { ...produto, ...atualizadosPorId.get(produto.id) }
-        : produto;
-    });
-    state.ar.edicaoProdutosGrupo = criarEstadoVazioEdicaoGrupoProdutosAr();
-    state.ar.mensagemProdutosLista = 'Produto(s) atualizado(s) com sucesso.';
-    state.ar.tipoMensagemProdutosLista = 'sucesso';
-    atualizarListaProdutosDomAr();
-  } catch (erro) {
-    state.ar.edicaoProdutosGrupo.salvando = false;
-    state.ar.mensagemProdutosLista = erro.message || 'Erro ao atualizar os produtos.';
-    state.ar.tipoMensagemProdutosLista = 'erro';
-    atualizarListaProdutosDomAr();
-  }
 }
 
 function renderDropdownFiltrosListaProdutosAr() {
@@ -13041,155 +12869,6 @@ function renderBarraProdutosSelecionadosAr() {
       `}
     </div>
   `;
-}
-
-function obterOpcoesAcProdutoGrupoAr(nomeGrupo) {
-  return [...new Set(
-    state.ar.produtos
-      .filter(produto => obterGrupoProdutoListaAr(produto) === nomeGrupo)
-      .map(produto => String(produto.ac || '').trim())
-      .filter(Boolean)
-  )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-}
-
-function renderLinhaNovoProdutoGrupoAr(grupo) {
-  const draft = state.ar.novoProdutoGrupo;
-  if (!draft || draft.grupo !== grupo.nome) return '';
-
-  const acs = obterOpcoesAcProdutoGrupoAr(grupo.nome);
-  const opcoesAc = acs.length
-    ? acs.map(ac => `<option value="${escapeAttr(ac)}" ${draft.ac === ac ? 'selected' : ''}>${escapeHtml(ac)}</option>`).join('')
-    : '<option value="">Sem AC definida neste grupo</option>';
-
-  return `
-    <article class="ar-products-row hub-ds-compact-row ar-products-new-row" role="row" aria-label="Novo produto">
-      <span class="ar-products-select-cell" aria-hidden="true"></span>
-      <span class="ar-products-edit-cell ar-products-new-description-cell">
-        <input class="ar-products-edit-input ar-products-new-input" type="text" maxlength="300" placeholder="Descrição do produto *" aria-label="Descrição do produto" value="${escapeAttr(draft.descricao)}" oninput="alterarRascunhoNovoProdutoGrupoAr('descricao', this.value)" ${draft.salvando ? 'disabled' : ''} autocomplete="off">
-        <select class="ar-products-edit-input ar-products-new-ac-select" aria-label="Autoridade certificadora" onchange="alterarRascunhoNovoProdutoGrupoAr('ac', this.value)" ${draft.salvando || acs.length < 2 ? 'disabled' : ''}>
-          ${acs.length > 1 ? '<option value="">Selecione a AC</option>' : ''}
-          ${opcoesAc}
-        </select>
-      </span>
-      <span class="ar-products-edit-cell"><input class="ar-products-edit-input ar-products-new-input" type="text" inputmode="decimal" placeholder="Com desconto" aria-label="Valor com desconto" value="${escapeAttr(draft.precoComDesconto)}" oninput="alterarRascunhoNovoProdutoGrupoAr('precoComDesconto', this.value)" ${draft.salvando ? 'disabled' : ''} autocomplete="off"></span>
-      <span class="ar-products-edit-cell"><input class="ar-products-edit-input ar-products-new-input" type="text" inputmode="decimal" placeholder="Valor padrão" aria-label="Valor padrão" value="${escapeAttr(draft.precoSemDesconto)}" oninput="alterarRascunhoNovoProdutoGrupoAr('precoSemDesconto', this.value)" ${draft.salvando ? 'disabled' : ''} autocomplete="off"></span>
-      <span class="ar-products-edit-cell"><input class="ar-products-edit-input ar-products-new-input" type="text" maxlength="100" placeholder="SKU *" aria-label="SKU" value="${escapeAttr(draft.sku)}" oninput="alterarRascunhoNovoProdutoGrupoAr('sku', this.value)" ${draft.salvando ? 'disabled' : ''} autocomplete="off"></span>
-    </article>
-  `;
-}
-
-function iniciarNovoProdutoGrupoAr(grupo) {
-  if (!pode('painel_ar.produtos', 'update') || state.ar.listaStatusProdutos !== 'ativo') return;
-  if (state.ar.edicaoProdutosGrupo?.nome || state.ar.novoProdutoGrupo) return;
-
-  const acs = obterOpcoesAcProdutoGrupoAr(grupo);
-  state.ar.novoProdutoGrupo = {
-    grupo,
-    descricao: '',
-    sku: '',
-    precoComDesconto: '',
-    precoSemDesconto: '',
-    ac: acs.length === 1 ? acs[0] : '',
-    acs,
-    salvando: false,
-    erro: ''
-  };
-  state.ar.gruposProdutosExpandidos[grupo] = true;
-  state.ar.mensagemProdutosLista = '';
-  state.ar.tipoMensagemProdutosLista = '';
-  atualizarListaProdutosDomAr();
-
-  const details = Array.from(document.querySelectorAll('.ar-products-group[data-group]'))
-    .find(elemento => elemento.dataset.group === grupo);
-  if (details) details.open = true;
-  window.requestAnimationFrame(() => {
-    const campo = details?.closest('.ar-products-group-shell')?.querySelector('.ar-products-new-input');
-    campo?.focus();
-  });
-}
-
-function alterarRascunhoNovoProdutoGrupoAr(campo, valor) {
-  const draft = state.ar.novoProdutoGrupo;
-  if (!draft || draft.salvando || !['descricao', 'sku', 'precoComDesconto', 'precoSemDesconto', 'ac'].includes(campo)) return;
-  draft[campo] = valor;
-  draft.erro = '';
-  state.ar.mensagemProdutosLista = '';
-  state.ar.tipoMensagemProdutosLista = '';
-}
-
-function cancelarNovoProdutoGrupoAr() {
-  if (state.ar.novoProdutoGrupo?.salvando) return;
-  state.ar.novoProdutoGrupo = null;
-  state.ar.mensagemProdutosLista = '';
-  state.ar.tipoMensagemProdutosLista = '';
-  atualizarListaProdutosDomAr();
-}
-
-async function salvarNovoProdutoGrupoAr() {
-  const draft = state.ar.novoProdutoGrupo;
-  if (!draft || draft.salvando) return;
-
-  const descricao = String(draft.descricao || '').trim();
-  const sku = String(draft.sku || '').trim();
-  const precoComDesconto = parseValorEdicaoProdutoGrupoAr(draft.precoComDesconto);
-  const precoSemDesconto = parseValorEdicaoProdutoGrupoAr(draft.precoSemDesconto);
-
-  if (!descricao || descricao.length > 300) state.ar.mensagemProdutosLista = 'Informe uma descrição com até 300 caracteres.';
-  else if (!sku || sku.length > 100) state.ar.mensagemProdutosLista = 'Informe um SKU com até 100 caracteres.';
-  else if (Number.isNaN(precoComDesconto) || Number.isNaN(precoSemDesconto)) state.ar.mensagemProdutosLista = 'Informe valores válidos para os preços.';
-  else if ((precoComDesconto != null && precoComDesconto < 0) || (precoSemDesconto != null && precoSemDesconto < 0)) state.ar.mensagemProdutosLista = 'Os preços não podem ser negativos.';
-  else if (precoComDesconto != null && precoSemDesconto != null && precoComDesconto > precoSemDesconto) state.ar.mensagemProdutosLista = 'O valor com desconto não pode superar o valor padrão.';
-  else if (draft.acs.length > 0 && !draft.acs.includes(draft.ac)) state.ar.mensagemProdutosLista = 'Selecione uma AC já definida para este grupo.';
-
-  if (state.ar.mensagemProdutosLista) {
-    state.ar.tipoMensagemProdutosLista = 'erro';
-    atualizarListaProdutosDomAr();
-    const details = Array.from(document.querySelectorAll('.ar-products-group[data-group]'))
-      .find(elemento => elemento.dataset.group === draft.grupo);
-    if (details) details.open = true;
-    return;
-  }
-
-  if (!pode('painel_ar.produtos', 'update')) {
-    state.ar.mensagemProdutosLista = 'Seu usuário não possui permissão para adicionar produtos.';
-    state.ar.tipoMensagemProdutosLista = 'erro';
-    atualizarListaProdutosDomAr();
-    return;
-  }
-
-  draft.salvando = true;
-  draft.erro = '';
-  atualizarListaProdutosDomAr();
-
-  try {
-    const response = await chamarApi('createArProduct', {
-      grupo: draft.grupo,
-      descricao_comercial: descricao,
-      product_id: sku,
-      preco_com_desconto: precoComDesconto,
-      preco_sem_desconto: precoSemDesconto,
-      ac: String(draft.ac || '').trim() || null
-    });
-    if (!response.ok) throw new Error(obterMensagemApi(response, 'Não foi possível adicionar o produto.'));
-
-    const produto = response.data?.produto;
-    if (!produto?.id) throw new Error('O produto foi salvo, mas não foi possível atualizar a lista. Recarregue a tela.');
-    state.ar.produtos = [...state.ar.produtos, produto]
-      .sort((a, b) => String(a.descricao_comercial || '').localeCompare(String(b.descricao_comercial || ''), 'pt-BR'));
-    state.ar.gruposProdutosExpandidos[draft.grupo] = true;
-    state.ar.novoProdutoGrupo = null;
-    state.ar.mensagemProdutosLista = 'Produto adicionado com sucesso.';
-    state.ar.tipoMensagemProdutosLista = 'sucesso';
-  } catch (erro) {
-    if (state.ar.novoProdutoGrupo) {
-      state.ar.novoProdutoGrupo.salvando = false;
-      state.ar.novoProdutoGrupo.erro = erro.message || 'Não foi possível adicionar o produto.';
-      state.ar.mensagemProdutosLista = state.ar.novoProdutoGrupo.erro;
-      state.ar.tipoMensagemProdutosLista = 'erro';
-    }
-  }
-
-  atualizarListaProdutosDomAr();
 }
 
 function renderModalVisualizacaoProdutosAr() {
@@ -13271,11 +12950,10 @@ function atualizarIndicadorFiltrosListaProdutosAr() {
 }
 
 function obterGrupoProdutoListaAr(produto) {
-  return produto.tipo_certificado || produto.grupo || produto.ac || 'Produtos';
-}
-
-function obterClasseGrupoProdutosAr(nome) {
-  return normalizarBuscaAr(nome) === 'oab' ? 'ar-products-group-oab' : '';
+  // Sem espaços nas pontas, como o banco e o rascunho comparam o nome do grupo.
+  return [produto.tipo_certificado, produto.grupo, produto.ac]
+    .map(valor => String(valor || '').trim())
+    .find(Boolean) || 'Produtos';
 }
 
 function agruparProdutosListaAr(produtos) {
@@ -13765,24 +13443,11 @@ function atualizarListaProdutosDomAr() {
     return;
   }
 
-  const expansaoGrupos = new Map(
-    Array.from(resultado.querySelectorAll('.ar-products-group[data-group]'))
-      .map(grupo => [grupo.dataset.group, grupo.open])
-  );
-
   resultado.innerHTML = renderTabelaProdutosAr();
   atualizarSelecaoProdutosAr();
   document.getElementById('produtos-total').textContent = produtosFiltradosAr().length;
   document.querySelector('[data-produtos-ordem]').textContent = state.ar.ordenacaoGruposProdutos === 'desc' ? 'Z–A' : 'A–Z';
 
-  resultado.querySelectorAll('.ar-products-group[data-group]').forEach(grupo => {
-    if (state.ar.novoProdutoGrupo?.grupo === grupo.dataset.group || state.ar.edicaoProdutosGrupo?.nome === grupo.dataset.group) {
-      grupo.open = true;
-    } else if (expansaoGrupos.has(grupo.dataset.group)) {
-      grupo.open = expansaoGrupos.get(grupo.dataset.group);
-    }
-  });
-  atualizarBotaoToggleTodosProdutosAr();
   aplicarIconesLucideHub(resultado);
 }
 
@@ -13814,6 +13479,11 @@ function alterarFiltroListaProdutosAr(tipo, valor) {
 
 async function alterarStatusListaProdutosAr(status) {
   if (!['ativo', 'inativo'].includes(status) || state.ar.listaStatusProdutos === status) return;
+
+  if (!descartarEdicaoMatrizAr('Existem alterações não salvas. Deseja descartá-las e trocar o status?')) {
+    renderPainelAr();
+    return;
+  }
 
   state.ar.listaStatusProdutos = status;
   state.ar.produtosListaSelecionados = [];
@@ -13870,6 +13540,17 @@ async function alterarStatusProdutosSelecionadosAr(status) {
   if (!pode('painel_ar.produtos', 'update')) {
     state.ar.mensagemProdutosLista = 'Seu usuário não possui permissão para alterar o status dos produtos.';
     state.ar.tipoMensagemProdutosLista = 'erro';
+    renderPainelAr();
+    return;
+  }
+
+  const rascunho = state.ar.edicaoMatriz?.original;
+  const emEdicao = rascunho && !rascunho.novo && state.ar.produtos.some(produto => (
+    produtoIds.includes(produto.id) && obterGrupoProdutoListaAr(produto) === rascunho.nome
+  ));
+
+  if (emEdicao) {
+    definirMensagemListaProdutosAr('Salve ou cancele a edição antes de inativar produtos do grupo em edição.');
     renderPainelAr();
     return;
   }
@@ -14011,36 +13692,6 @@ async function copiarVisualizacaoProdutosClienteAr() {
       }, 1600);
     }
   }
-}
-
-function atualizarBotaoToggleTodosProdutosAr() {
-  const grupos = Array.from(document.querySelectorAll('#ar_produtos_lista_resultado .ar-products-group'));
-  const todosRecolhidos = grupos.length > 0 && grupos.every(grupo => !grupo.open);
-  const botao = document.querySelector('.ar-products-toggle-btn');
-  if (!botao) return;
-
-  const rotulo = todosRecolhidos ? 'Expandir todos' : 'Recolher todos';
-  botao.querySelector('span').textContent = rotulo;
-  const icone = botao.querySelector('[data-lucide]');
-  if (icone) {
-    icone.setAttribute('data-lucide', todosRecolhidos ? 'chevron-down' : 'chevron-up');
-    aplicarIconesLucideHub(icone.parentElement);
-  }
-}
-
-function registrarEstadoGrupoProdutosAr(grupo) {
-  const nome = grupo?.dataset?.group;
-  if (!nome) return;
-  state.ar.gruposProdutosExpandidos ||= {};
-  state.ar.gruposProdutosExpandidos[nome] = grupo.open;
-}
-
-function alternarTodosGruposProdutosAr() {
-  const grupos = Array.from(document.querySelectorAll('#ar_produtos_lista_resultado .ar-products-group'));
-  const deveExpandir = grupos.length > 0 && grupos.every(grupo => !grupo.open);
-
-  grupos.forEach(grupo => { grupo.open = deveExpandir; });
-  atualizarBotaoToggleTodosProdutosAr();
 }
 
 function definirOrdenacaoGruposProdutosAr(ordem) {
@@ -16994,9 +16645,6 @@ const renderCentralSenhasHubPhase1 = function() {
 };
 
 const renderPainelArHubPhase1 = function() {
-  if (state.ar.aba === 'produtos') {
-    document.querySelectorAll('#ar_produtos_lista_resultado .ar-products-group[data-group]').forEach(registrarEstadoGrupoProdutosAr);
-  }
   const crm2CadastroRoute = obterContextoRotaHub().principal;
   window.crm2PfArActive = state.ar.aba === 'crm2-pf' || (state.ar.aba === 'crm2-cadastro' && crm2CadastroRoute === '201');
   window.hubRemoveFormFooterPortals?.();
@@ -17028,6 +16676,8 @@ const renderPainelArHubPhase1 = function() {
         ${state.ar.loading ? renderHubLoading('Carregando produtos e parceiros...') : renderGeradorLinksAr()}
       `
     });
+    // O estado parcial de "Selecionar todos" só pode ser aplicado depois do HTML montado.
+    if (produtos && document.getElementById('produtos-selecao')) atualizarSelecaoProdutosAr();
     return;
   }
 
@@ -17586,11 +17236,6 @@ Object.assign(window, {
   alternarFiltroGrupoListaProdutosAr,
   alterarStatusListaProdutosAr,
   alterarStatusProdutosSelecionadosAr,
-  alterarRascunhoProdutoGrupoAr,
-  iniciarNovoProdutoGrupoAr,
-  alterarRascunhoNovoProdutoGrupoAr,
-  cancelarNovoProdutoGrupoAr,
-  salvarNovoProdutoGrupoAr,
   executarAcaoParceirosIndicacaoAdmin,
   alterarBuscaParceiroAr,
   alterarBuscaProdutoAr,
@@ -17634,10 +17279,20 @@ Object.assign(window, {
   ordenarPendentesValidacoesAr,
   alternarValidacaoSelecionadaAr,
   alternarProdutoListaSelecionadoAr,
+  alternarChipGrupoProdutosAr,
+  iniciarEdicaoMatrizProdutosAr,
+  iniciarNovoGrupoMatrizProdutosAr,
+  cancelarEdicaoMatrizProdutosAr,
+  salvarEdicaoMatrizProdutosAr,
+  alterarCampoMatrizProdutosAr,
+  renomearValidadeMatrizProdutosAr,
+  adicionarProdutoMatrizAr,
+  removerProdutoMatrizAr,
+  adicionarModeloMatrizAr,
+  adicionarValidadeMatrizAr,
+  removerLinhaMatrizAr,
+  removerValidadeMatrizAr,
   alternarTema,
-  alternarTodosGruposProdutosAr,
-  atualizarBotaoToggleTodosProdutosAr,
-  registrarEstadoGrupoProdutosAr,
   definirOrdenacaoGruposProdutosAr,
   abrirVisualizacaoProdutosClienteAr,
   alternarCheckboxPermissaoUsuarioGrupo,
@@ -17689,7 +17344,6 @@ Object.assign(window, {
   filtrarAdmin,
   entrarNoHub,
   concluirTrocaSenhaObrigatoria,
-  iniciarEdicaoGrupoProdutosAr,
   gerarSenhaTemporariaUsuarioAdmin,
   gerarLinksAr,
   importarRepasseValidacoesAr,
@@ -17697,7 +17351,6 @@ Object.assign(window, {
   limparFiltrosListaProdutosAr,
   limparSelecaoValidacoesAr,
   limparProdutosListaSelecionadosAr,
-  cancelarEdicaoGrupoProdutosAr,
   executarLoteArquivarParceirosIndicacaoAdmin,
   executarLoteStatusParceirosIndicacaoAdmin,
   navegarHome,
@@ -17721,7 +17374,6 @@ Object.assign(window, {
   salvarRascunhoColunasParceirosIndicacaoAdmin,
   salvarPermissoesUsuarioAdmin,
   salvarPerfilAdmin,
-  salvarEdicaoGrupoProdutosAr,
   salvarNovoPerfilComPermissoesAdmin,
   salvarRegistroAdmin,
   salvarSenhaItem,
