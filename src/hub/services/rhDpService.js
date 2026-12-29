@@ -836,57 +836,6 @@ function normalizarControle(payload = {}) {
   }));
 }
 
-export async function listarDemandasContabilidadeRhDp() {
-  const supabase = exigirSupabaseConfigurado();
-  const { data, error } = await supabase
-    .from('rh_demandas_contabilidade')
-    .select('id, colaborador_id, competencia, tipo, titulo, descricao, prioridade, prazo, status, enviado_em, retorno_em, retorno_resumo, divergencia_descricao, google_drive_web_url, google_drive_file_id, concluido_em, created_at, updated_at, rh_colaboradores(nome_completo)')
-    .order('prazo', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: false });
-  if (error) throw new Error(mensagemErroRh(error, 'Não foi possível carregar as demandas à contabilidade.'));
-  return data || [];
-}
-
-export async function listarCompetenciasRhDp() {
-  const supabase = exigirSupabaseConfigurado();
-  const { data, error } = await supabase
-    .from('rh_competencias')
-    .select('id, competencia, status, prazo_envio, enviado_em, retorno_em, retorno_resumo, divergencia_descricao, google_drive_web_url, google_drive_file_id, fechado_em, created_at, updated_at, rh_eventos_competencia(id, colaborador_id, tipo, descricao, data_referencia, status, retorno_resumo, divergencia_descricao, rh_colaboradores(nome_completo))')
-    .order('competencia', { ascending: false });
-  if (error) throw new Error(mensagemErroRh(error, 'Não foi possível carregar os fechamentos mensais.'));
-  return data || [];
-}
-
-export async function salvarDemandaContabilidadeRhDp({ id = null, demanda = {} } = {}) {
-  const supabase = exigirSupabaseConfigurado();
-  const payload = normalizarControle(demanda);
-  const { data, error } = id
-    ? await supabase.from('rh_demandas_contabilidade').update(payload).eq('id', id).select('id').single()
-    : await supabase.from('rh_demandas_contabilidade').insert(payload).select('id').single();
-  if (error) throw new Error(mensagemErroRh(error, 'Não foi possível salvar a demanda.'));
-  return { id: data?.id || id };
-}
-
-export async function salvarCompetenciaRhDp({ id = null, competencia = {} } = {}) {
-  const supabase = exigirSupabaseConfigurado();
-  const payload = normalizarControle(competencia);
-  const { data, error } = id
-    ? await supabase.from('rh_competencias').update(payload).eq('id', id).select('id').single()
-    : await supabase.from('rh_competencias').insert(payload).select('id').single();
-  if (error) throw new Error(mensagemErroRh(error, 'Não foi possível salvar o fechamento mensal.'));
-  return { id: data?.id || id };
-}
-
-export async function salvarEventoCompetenciaRhDp({ id = null, evento = {} } = {}) {
-  const supabase = exigirSupabaseConfigurado();
-  const payload = normalizarControle(evento);
-  const { data, error } = id
-    ? await supabase.from('rh_eventos_competencia').update(payload).eq('id', id).select('id').single()
-    : await supabase.from('rh_eventos_competencia').insert(payload).select('id').single();
-  if (error) throw new Error(mensagemErroRh(error, 'Não foi possível salvar o evento da competência.'));
-  return { id: data?.id || id };
-}
-
 export async function listarDesligamentosRhDp() {
   const supabase = exigirSupabaseConfigurado();
   const { data, error } = await supabase

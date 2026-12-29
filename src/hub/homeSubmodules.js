@@ -53,10 +53,7 @@ export const HOME_SUBMODULES = [
   { key: 'home.financeiro.configuracoes.auditoria', parent: 'financeiro', group: 'financeiro.configuracoes', label: 'Auditoria', route: '/financeiro/configuracoes/auditoria', permission: 'financeiro.auditoria' },
   { key: 'home.financeiro.configuracoes.homologacao', parent: 'financeiro', group: 'financeiro.configuracoes', label: 'Homologação', route: '/financeiro/configuracoes/homologacao', permission: 'financeiro.configuracoes' },
 
-  { key: 'rh_dp.dashboard', parent: 'rh-dp', label: 'Dashboard', route: '/rh-dp/dashboard', permission: 'rh_dp.dashboard' },
   { key: 'rh_dp.colaboradores', parent: 'rh-dp', label: 'Colaboradores', route: '/rh-dp/colaboradores', permission: 'rh_dp.colaboradores' },
-  { key: 'rh_dp.demandas_contabilidade', parent: 'rh-dp', label: 'Demandas à Contabilidade', route: '/rh-dp/demandas', permission: 'rh_dp.demandas_contabilidade' },
-  { key: 'rh_dp.fechamentos', parent: 'rh-dp', label: 'Fechamento Mensal', route: '/rh-dp/fechamentos', permission: 'rh_dp.fechamentos' },
 
   { key: 'admin.sistema.corretora', parent: 'administracao', group: 'admin.sistema', label: 'Configurações da Corretora', route: '/configuracoes/corretora', permission: 'configuracoes.corretora' },
   { key: 'admin.logs_integracoes', parent: 'administracao', group: 'admin.sistema', label: 'Logs de Integrações', route: '/admin/sistema/logs-integracoes', permission: 'admin.logs_integracoes' },

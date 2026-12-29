@@ -5,9 +5,7 @@ import {
   descartarArquivoColaboradorRhDp,
   enviarArquivoColaboradorRhDp,
   listarArquivosColaboradorRhDp,
-  listarCompetenciasRhDp,
   listarDesligamentosRhDp,
-  listarDemandasContabilidadeRhDp,
   listarFeriasRhDp,
   listarAfastamentosRhDp,
   listarOcorrenciasRhDp,
@@ -19,11 +17,8 @@ import {
   salvarDadosBancariosRhDp,
   salvarMovimentacaoRhDp,
   salvarArquivoColaboradorRhDp,
-  salvarCompetenciaRhDp,
   salvarDesligamentoRhDp,
-  salvarEventoCompetenciaRhDp,
   salvarChecklistDesligamentoRhDp,
-  salvarDemandaContabilidadeRhDp,
   salvarFeriasRhDp,
   salvarAfastamentoRhDp,
   salvarOcorrenciaRhDp,
@@ -271,9 +266,6 @@ export function criarRhDpController({
     loading: false,
     message: '',
     messageType: '',
-    secao: 'colaboradores',
-    demandas: [],
-    competencias: [],
     desligamentos: [],
     ferias: [],
     afastamentos: [],
@@ -294,19 +286,6 @@ export function criarRhDpController({
     ocorrenciaModal: {
       aberto: false,
       saving: false
-    },
-    demandaModal: {
-      aberto: false,
-      saving: false
-    },
-    competenciaModal: {
-      aberto: false,
-      saving: false
-    },
-    eventoModal: {
-      aberto: false,
-      saving: false,
-      competenciaId: ''
     },
     desligamentoModal: {
       aberto: false,
@@ -420,40 +399,15 @@ export function criarRhDpController({
     return pode('rh_dp.documentos', 'download');
   }
 
-  function podeVerDemandas() { return pode('rh_dp.demandas_contabilidade', 'view'); }
-  function podeCriarDemandas() { return pode('rh_dp.demandas_contabilidade', 'create'); }
-  function podeVerFechamentos() { return pode('rh_dp.fechamentos', 'view'); }
-  function podeCriarFechamentos() { return pode('rh_dp.fechamentos', 'create'); }
-  function podeEditarFechamentos() { return pode('rh_dp.fechamentos', 'update') || pode('rh_dp.fechamentos', 'close'); }
   function podeVerDesligamentos() { return pode('rh_dp.desligamentos', 'view'); }
   function podeCriarDesligamentos() { return pode('rh_dp.desligamentos', 'create'); }
   function podeEditarDesligamentos() { return pode('rh_dp.desligamentos', 'update'); }
-  function podeVerDashboard() { return pode('rh_dp.dashboard', 'view'); }
   function podeVerFerias() { return pode('rh_dp.ferias', 'view'); }
   function podeCriarFerias() { return pode('rh_dp.ferias', 'create'); }
   function podeEditarFerias() { return pode('rh_dp.ferias', 'update'); }
   function podeCancelarFerias() { return pode('rh_dp.ferias', 'cancel') || podeEditarFerias(); }
   function podeVerOcorrencias() { return pode('rh_dp.ocorrencias', 'view'); }
   function podeCriarOcorrencias() { return pode('rh_dp.ocorrencias', 'create'); }
-
-  const RH_SECOES = [
-    { id: 'dashboard', pode: podeVerDashboard },
-    { id: 'colaboradores', pode: podeVer },
-    { id: 'demandas', pode: podeVerDemandas },
-    { id: 'fechamentos', pode: podeVerFechamentos }
-  ];
-
-  function obterSecaoRota() {
-    const partes = obterPartesRota?.() || [];
-    const informada = String(partes[1] || 'colaboradores').trim().toLowerCase();
-    return RH_SECOES.some(secao => secao.id === informada) ? informada : 'colaboradores';
-  }
-
-  function obterSecaoPermitida(secao) {
-    const candidata = RH_SECOES.find(item => item.id === secao);
-    if (candidata?.pode() && submoduleEnabled(`rh_dp.${candidata.id === 'demandas' ? 'demandas_contabilidade' : candidata.id}`)) return candidata.id;
-    return RH_SECOES.find(item => item.pode() && submoduleEnabled(`rh_dp.${item.id === 'demandas' ? 'demandas_contabilidade' : item.id}`))?.id || '';
-  }
 
   function obterCadastroRota() {
     const partes = obterPartesRota?.() || [];
@@ -681,160 +635,6 @@ export function criarRhDpController({
     `;
   }
 
-  function renderDemandas() {
-    if (!podeVerDemandas()) return '<div class="rh-empty-state"><strong>Acesso não liberado</strong><p>Seu perfil não possui acesso às demandas à contabilidade.</p></div>';
-    const abertas = state.demandas.filter(item => !['concluido', 'cancelado'].includes(item.status));
-    return `
-      <section class="admin-panel rh-panel">
-        <div class="admin-panel-header rh-panel-header">
-          <div>
-            <h2>Demandas à contabilidade</h2>
-            <p>Controle de solicitações, prazos, retornos e divergências.</p>
-          </div>
-          
-        </div>
-        ${state.message ? `<p class="admin-message ${state.messageType === 'error' ? 'error' : 'success'}">${escapeHtml(state.message)}</p>` : ''}
-        ${renderMetricasRhDp([
-          { label: 'Em aberto', shortLabel: 'A', value: abertas.length },
-          { label: 'Prazo vencido', shortLabel: 'P', value: abertas.filter(item => item.prazo && item.prazo < new Date().toISOString().slice(0, 10)).length, tone: 'danger' },
-          { label: 'Divergentes', shortLabel: 'D', value: state.demandas.filter(item => item.divergencia_descricao).length, tone: 'danger' }
-        ], podeCriarDemandas() ? '<button class="save-btn" type="button" data-rh-action="open-demanda-modal">+ Nova demanda</button>' : '')}
-        ${state.controleLoading
-          ? (window.hubRenderLoading?.('Carregando demandas...') || '<p class="quick-link-empty" role="status">Carregando demandas...</p>')
-          : `<div class="rh-control-list">${state.demandas.length ? state.demandas.map(item => `<article><div><strong>${escapeHtml(item.titulo)}</strong><span>${escapeHtml(item.rh_colaboradores?.nome_completo || formatarCategoriaArquivo(item.tipo))}${item.prazo ? ` · prazo ${formatarData(item.prazo)}` : ''}</span></div><span class="status-badge">${escapeHtml(obterRotuloStatusHub(item.status))}</span></article>`).join('') : '<p class="quick-link-empty">Nenhuma demanda registrada.</p>'}</div>`}
-      </section>
-      ${renderModalDemanda()}
-    `;
-  }
-
-  function renderFormularioDemanda() {
-    return `
-      <div class="rh-form-grid">
-        <label><span>Tipo *</span><select id="rh_demanda_tipo" class="config-input"><option value="alteracao_cadastral">Alteração cadastral</option><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="beneficio">Benefício</option><option value="remuneracao">Remuneração</option><option value="outro">Outro</option></select></label>
-        <label><span>Prioridade</span><select id="rh_demanda_prioridade" class="config-input"><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Urgente</option><option value="baixa">Baixa</option></select></label>
-        <label class="rh-span-2"><span>Título *</span><input id="rh_demanda_titulo" class="config-input" type="text" placeholder="Ex.: Alteração de jornada"></label>
-        <label><span>Competência</span><input id="rh_demanda_competencia" class="config-input" type="month"></label>
-        <label><span>Prazo</span><input id="rh_demanda_prazo" class="config-input" type="date"></label>
-        <label class="rh-span-2"><span>Descrição</span><textarea id="rh_demanda_descricao" class="config-input rh-textarea" rows="2"></textarea></label>
-      </div>
-    `;
-  }
-
-  function renderModalDemanda() {
-    if (!state.demandaModal.aberto) return '';
-
-    return `
-      <div class="modal-backdrop rh-modal-backdrop" role="dialog" aria-modal="true" aria-label="Nova demanda">
-        <section class="small-modal rh-modal">
-          <div class="small-modal-header">
-            <div><h3>Nova demanda</h3><p>Solicitação interna para organização e conferência com a contabilidade.</p></div>
-            <button class="secondary-btn" type="button" data-rh-action="close-demanda-modal" ${state.demandaModal.saving ? 'disabled' : ''}>Fechar</button>
-          </div>
-          <div class="rh-modal-content">
-            ${state.message && state.messageType === 'error' ? `<p class="admin-message error">${escapeHtml(state.message)}</p>` : ''}
-            ${renderFormularioDemanda()}
-          </div>
-          <div class="small-modal-actions rh-modal-actions">
-            <button class="secondary-btn" type="button" data-rh-action="close-demanda-modal" ${state.demandaModal.saving ? 'disabled' : ''}>Cancelar</button>
-            <button class="save-btn" type="button" data-rh-action="save-demanda-modal" ${state.demandaModal.saving ? 'disabled' : ''}>${state.demandaModal.saving ? 'Salvando...' : 'Registrar demanda'}</button>
-          </div>
-        </section>
-      </div>
-    `;
-  }
-
-  function renderFechamentos() {
-    if (!podeVerFechamentos()) return '<div class="rh-empty-state"><strong>Acesso não liberado</strong><p>Seu perfil não possui acesso ao fechamento mensal.</p></div>';
-    const emAberto = state.competencias.filter(item => item.status !== 'concluido').length;
-    const eventosPendentes = state.competencias.flatMap(item => item.rh_eventos_competencia || []).filter(item => ['pendente', 'enviado', 'divergencia'].includes(item.status)).length;
-    return `
-      <section class="admin-panel rh-panel">
-        <div class="admin-panel-header rh-panel-header">
-          <div>
-            <h2>Fechamento mensal</h2>
-            <p>Competências, eventos enviados, retorno e conferência com a contabilidade.</p>
-          </div>
-          
-        </div>
-        ${state.message ? `<p class="admin-message ${state.messageType === 'error' ? 'error' : 'success'}">${escapeHtml(state.message)}</p>` : ''}
-        ${renderMetricasRhDp([
-          { label: 'Competências abertas', shortLabel: 'C', value: emAberto },
-          { label: 'Eventos pendentes', shortLabel: 'E', value: eventosPendentes },
-          { label: 'Divergentes', shortLabel: 'D', value: state.competencias.filter(item => item.status === 'com_divergencia').length, tone: 'danger' }
-        ], podeCriarFechamentos() ? '<button class="save-btn" type="button" data-rh-action="open-competencia-modal">+ Nova competência</button>' : '')}
-        ${state.controleLoading
-          ? (window.hubRenderLoading?.('Carregando competências...') || '<p class="quick-link-empty" role="status">Carregando competências...</p>')
-          : `<div class="rh-control-list">${state.competencias.length ? state.competencias.map(item => { const eventos = item.rh_eventos_competencia || []; return `<article><div><strong>${formatarData(item.competencia).slice(3)}</strong><span>${eventos.length} evento(s) · ${item.prazo_envio ? `prazo ${formatarData(item.prazo_envio)}` : 'sem prazo informado'}</span>${eventos.length ? `<small>${eventos.map(evento => `${escapeHtml(evento.tipo.replaceAll('_',' '))}: ${escapeHtml(evento.rh_colaboradores?.nome_completo || evento.descricao)} (${escapeHtml(obterRotuloStatusHub(evento.status))})${podeEditarFechamentos() && !['confirmado','dispensado'].includes(evento.status) ? ` <button type="button" class="icon-action-btn" onclick="hubRhDpAtualizarEvento('${evento.id}')">Atualizar</button>` : ''}`).join(' · ')}</small>` : ''}</div><div class="rh-row-actions"><span class="status-badge">${escapeHtml(obterRotuloStatusHub(item.status))}</span>${podeEditarFechamentos() ? `<button type="button" class="icon-action-btn" data-rh-action="open-evento-modal" data-competencia-id="${escapeAttr(item.id)}">Evento</button><button type="button" class="icon-action-btn" ${eventos.some(evento => ['pendente','enviado','divergencia'].includes(evento.status)) ? 'disabled' : ''} onclick="hubRhDpConcluirCompetencia('${item.id}')">Concluir</button>` : ''}</div></article>`; }).join('') : '<p class="quick-link-empty">Nenhuma competência aberta.</p>'}</div>`}
-      </section>
-      ${renderModalCompetencia()}
-      ${renderModalEvento()}
-    `;
-  }
-
-  function renderFormularioCompetencia() {
-    return `
-      <div class="rh-form-grid">
-        <label><span>Competência *</span><input id="rh_competencia_mes" class="config-input" type="month" required></label>
-        <label><span>Prazo de envio</span><input id="rh_competencia_prazo" class="config-input" type="date"></label>
-      </div>
-    `;
-  }
-
-  function renderFormularioEvento() {
-    return `
-      <div class="rh-form-grid">
-        <label><span>Tipo *</span><select id="rh_evento_tipo" class="config-input"><option value="admissao">Admissão</option><option value="alteracao_cadastral">Alteração cadastral</option><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="desligamento">Desligamento</option><option value="beneficio">Benefício</option><option value="remuneracao">Remuneração</option><option value="variavel">Variável</option><option value="outro">Outro</option></select></label>
-        <label class="rh-span-2"><span>Descrição *</span><textarea id="rh_evento_descricao" class="config-input rh-textarea" rows="3"></textarea></label>
-      </div>
-    `;
-  }
-
-  function renderModalCompetencia() {
-    if (!state.competenciaModal.aberto) return '';
-
-    return `
-      <div class="modal-backdrop rh-modal-backdrop" role="dialog" aria-modal="true" aria-label="Nova competência">
-        <section class="small-modal rh-modal">
-          <div class="small-modal-header">
-            <div><h3>Nova competência</h3><p>Abertura do ciclo mensal para preparação e conferência.</p></div>
-            <button class="secondary-btn" type="button" data-rh-action="close-competencia-modal" ${state.competenciaModal.saving ? 'disabled' : ''}>Fechar</button>
-          </div>
-          <div class="rh-modal-content">
-            ${state.message && state.messageType === 'error' ? `<p class="admin-message error">${escapeHtml(state.message)}</p>` : ''}
-            ${renderFormularioCompetencia()}
-          </div>
-          <div class="small-modal-actions rh-modal-actions">
-            <button class="secondary-btn" type="button" data-rh-action="close-competencia-modal" ${state.competenciaModal.saving ? 'disabled' : ''}>Cancelar</button>
-            <button class="save-btn" type="button" data-rh-action="save-competencia-modal" ${state.competenciaModal.saving ? 'disabled' : ''}>${state.competenciaModal.saving ? 'Salvando...' : 'Abrir competência'}</button>
-          </div>
-        </section>
-      </div>
-    `;
-  }
-
-  function renderModalEvento() {
-    if (!state.eventoModal.aberto) return '';
-
-    return `
-      <div class="modal-backdrop rh-modal-backdrop" role="dialog" aria-modal="true" aria-label="Novo evento">
-        <section class="small-modal rh-modal">
-          <div class="small-modal-header">
-            <div><h3>Novo evento</h3><p>Evento para conferência com a contabilidade dentro da competência.</p></div>
-            <button class="secondary-btn" type="button" data-rh-action="close-evento-modal" ${state.eventoModal.saving ? 'disabled' : ''}>Fechar</button>
-          </div>
-          <div class="rh-modal-content">
-            ${state.message && state.messageType === 'error' ? `<p class="admin-message error">${escapeHtml(state.message)}</p>` : ''}
-            ${renderFormularioEvento()}
-          </div>
-          <div class="small-modal-actions rh-modal-actions">
-            <button class="secondary-btn" type="button" data-rh-action="close-evento-modal" ${state.eventoModal.saving ? 'disabled' : ''}>Cancelar</button>
-            <button class="save-btn" type="button" data-rh-action="save-evento-modal" ${state.eventoModal.saving ? 'disabled' : ''}>${state.eventoModal.saving ? 'Salvando...' : 'Incluir evento'}</button>
-          </div>
-        </section>
-      </div>
-    `;
-  }
-
   function renderDesligamentos() {
     if (!podeVerDesligamentos()) return '<div class="rh-empty-state"><strong>Acesso não liberado</strong><p>Seu perfil não possui acesso aos desligamentos.</p></div>';
     const abertos = state.desligamentos.filter(item => !['concluido', 'cancelado'].includes(item.status));
@@ -898,15 +698,6 @@ export function criarRhDpController({
         </section>
       </div>
     `;
-  }
-
-  function renderDashboard() {
-    const ativos = state.colaboradores.filter(item => item.status === 'ativo').length;
-    const pendencias = state.demandas.filter(item => !['concluido','cancelado'].includes(item.status)).length + state.competencias.flatMap(item => item.rh_eventos_competencia || []).filter(item => ['pendente','enviado','divergencia'].includes(item.status)).length;
-    return `<section class="admin-panel rh-panel"><div class="admin-panel-header rh-panel-header"><div><h2>Dashboard RH & DP</h2><p>Indicadores operacionais obtidos apenas dos registros aos quais seu perfil possui acesso.</p></div></div>${renderMetricasRhDp([
-      { label: 'Colaboradores ativos', shortLabel: 'C', value: ativos, tone: 'success' },
-      { label: 'Pendências', shortLabel: 'P', value: pendencias, tone: pendencias ? 'danger' : 'success' }
-    ])}</section>`;
   }
 
   function colaboradoresFiltrados() {
@@ -1018,7 +809,7 @@ export function criarRhDpController({
         </section>
       `
       : `
-        ${state.secao === 'dashboard' ? renderDashboard() : state.secao === 'demandas' ? renderDemandas() : state.secao === 'fechamentos' ? renderFechamentos() : state.modal.aberto ? `${renderModal()}${renderModalFerias()}${renderModalAfastamento()}${renderModalDesligamento()}` : `
+        ${state.modal.aberto ? `${renderModal()}${renderModalFerias()}${renderModalAfastamento()}${renderModalDesligamento()}` : `
         <section class="admin-panel hub-ds-panel rhv-panel">
           <div class="rhv-top">
             <h2><i data-lucide="users-round" aria-hidden="true"></i>Colaboradores</h2>
@@ -1038,7 +829,7 @@ export function criarRhDpController({
     document.getElementById('app').innerHTML = renderShell({
       tituloPagina: 'RH & DP',
       descricaoPagina: 'Cadastro e gestão interna de colaboradores.',
-      classeConteudo: state.secao === 'colaboradores' ? 'rh-dp-page rhv' : 'rh-dp-page',
+      classeConteudo: 'rh-dp-page rhv',
       conteudo
     });
     conectarEventos();
@@ -1088,41 +879,6 @@ export function criarRhDpController({
     });
     document.querySelector('[data-rh-action="save-ocorrencia-modal"]')?.addEventListener('click', () => {
       salvarOcorrencia();
-    });
-    document.querySelector('[data-rh-action="open-demanda-modal"]')?.addEventListener('click', () => {
-      abrirModalDemanda();
-    });
-    document.querySelectorAll('[data-rh-action="close-demanda-modal"]').forEach(botao => {
-      botao.addEventListener('click', () => {
-        fecharModalDemanda();
-      });
-    });
-    document.querySelector('[data-rh-action="save-demanda-modal"]')?.addEventListener('click', () => {
-      salvarDemanda();
-    });
-    document.querySelector('[data-rh-action="open-competencia-modal"]')?.addEventListener('click', () => {
-      abrirModalCompetencia();
-    });
-    document.querySelectorAll('[data-rh-action="close-competencia-modal"]').forEach(botao => {
-      botao.addEventListener('click', () => {
-        fecharModalCompetencia();
-      });
-    });
-    document.querySelector('[data-rh-action="save-competencia-modal"]')?.addEventListener('click', () => {
-      salvarCompetencia();
-    });
-    document.querySelectorAll('[data-rh-action="open-evento-modal"]').forEach(botao => {
-      botao.addEventListener('click', () => {
-        abrirModalEvento(botao.dataset.competenciaId || '');
-      });
-    });
-    document.querySelectorAll('[data-rh-action="close-evento-modal"]').forEach(botao => {
-      botao.addEventListener('click', () => {
-        fecharModalEvento();
-      });
-    });
-    document.querySelector('[data-rh-action="save-evento-modal"]')?.addEventListener('click', () => {
-      salvarEvento();
     });
     document.querySelector('[data-rh-action="open-desligamento-modal"]')?.addEventListener('click', () => {
       abrirModalDesligamento();
@@ -2068,44 +1824,22 @@ export function criarRhDpController({
   }
 
   async function abrir() {
-    const secaoRota = obterSecaoRota();
-    const secaoPermitida = obterSecaoPermitida(secaoRota);
-    if (!secaoPermitida) {
+    if (!podeVer() || !submoduleEnabled('rh_dp.colaboradores')) {
       renderUnavailable('rh-dp');
       return;
     }
-    const partesRota = obterPartesRota?.() || [];
-    const secaoInformada = String(partesRota[1] || '').trim().toLowerCase();
-
-    if (
-      secaoPermitida
-      && (!secaoInformada || secaoPermitida !== secaoRota || secaoInformada !== secaoPermitida)
-    ) {
-      await navegar(secaoPermitida);
+    const secaoInformada = String(obterPartesRota?.()?.[1] || '').trim().toLowerCase();
+    if (secaoInformada !== 'colaboradores' && navegarParaRota && montarCaminhoModulo) {
+      await navegarParaRota(obterRotaColaboradores());
       return;
     }
 
-    state.secao = secaoPermitida || secaoRota;
     state.loading = true;
     state.message = '';
     render();
 
-    if (!podeVer()) {
-      state.loading = false;
-      render();
-      return;
-    }
-
     try {
       state.colaboradores = await listarColaboradoresRhDp({ incluirSensiveis: podeVerSensiveis() });
-      if (state.secao === 'demandas') state.demandas = await listarDemandasContabilidadeRhDp();
-      if (state.secao === 'fechamentos') state.competencias = await listarCompetenciasRhDp();
-      if (state.secao === 'dashboard') {
-        const tarefas = [];
-        if (podeVerDemandas()) tarefas.push(listarDemandasContabilidadeRhDp().then(valor => { state.demandas = valor; }));
-        if (podeVerFechamentos()) tarefas.push(listarCompetenciasRhDp().then(valor => { state.competencias = valor; }));
-        await Promise.all(tarefas);
-      }
       state.loading = false;
       const cadastroRota = obterCadastroRota();
       if (cadastroRota) {
@@ -2119,18 +1853,6 @@ export function criarRhDpController({
       state.messageType = 'error';
       render();
     }
-  }
-
-  async function abrirSecao(secao) {
-    const destino = obterSecaoPermitida(secao);
-    if (!destino || !navegarParaRota || !montarCaminhoModulo) return;
-    await navegar(destino);
-  }
-
-  function navegar(secao) {
-    const destino = obterSecaoPermitida(secao);
-    if (!destino || !navegarParaRota || !montarCaminhoModulo) return Promise.resolve();
-    return navegarParaRota(`${montarCaminhoModulo('rh-dp').replace(/\/+$/g, '')}/${destino}`);
   }
 
   function abrirModalFerias(colaboradorId = '') {
@@ -2348,161 +2070,6 @@ export function criarRhDpController({
       state.messageType = 'error';
       render();
     }
-  }
-
-  function abrirModalDemanda() {
-    if (!podeCriarDemandas()) return;
-    state.demandaModal = { aberto: true, saving: false };
-    state.message = '';
-    render();
-  }
-
-  function fecharModalDemanda() {
-    if (state.demandaModal.saving) return;
-    state.demandaModal = { aberto: false, saving: false };
-    render();
-  }
-
-  async function salvarDemanda() {
-    const titulo = document.getElementById('rh_demanda_titulo')?.value.trim();
-    const tipo = document.getElementById('rh_demanda_tipo')?.value;
-    const prioridade = document.getElementById('rh_demanda_prioridade')?.value;
-    const competencia = document.getElementById('rh_demanda_competencia')?.value;
-    const prazo = document.getElementById('rh_demanda_prazo')?.value;
-    const descricao = document.getElementById('rh_demanda_descricao')?.value;
-
-    if (!titulo) {
-      state.message = 'Informe o título da demanda.';
-      state.messageType = 'error';
-      render();
-      return;
-    }
-
-    state.demandaModal.saving = true;
-    render();
-
-    try {
-      await salvarDemandaContabilidadeRhDp({
-        demanda: {
-          titulo,
-          tipo,
-          prioridade,
-          competencia,
-          prazo,
-          descricao,
-          status: 'rascunho'
-        }
-      });
-      state.demandaModal = { aberto: false, saving: false };
-      state.message = 'Demanda registrada como rascunho.';
-      state.messageType = 'success';
-      await abrirSecao('demandas');
-    } catch (error) {
-      state.demandaModal.saving = false;
-      state.message = error.message || 'Não foi possível registrar a demanda.';
-      state.messageType = 'error';
-      render();
-    }
-  }
-
-  function abrirModalCompetencia() {
-    if (!podeCriarFechamentos()) return;
-    state.competenciaModal = { aberto: true, saving: false };
-    state.message = '';
-    render();
-  }
-
-  function fecharModalCompetencia() {
-    if (state.competenciaModal.saving) return;
-    state.competenciaModal = { aberto: false, saving: false };
-    render();
-  }
-
-  function abrirModalEvento(competenciaId) {
-    if (!podeEditarFechamentos() || !competenciaId) return;
-    state.eventoModal = { aberto: true, saving: false, competenciaId };
-    state.message = '';
-    render();
-  }
-
-  function fecharModalEvento() {
-    if (state.eventoModal.saving) return;
-    state.eventoModal = { aberto: false, saving: false, competenciaId: '' };
-    render();
-  }
-
-  async function salvarCompetencia() {
-    const competencia = document.getElementById('rh_competencia_mes')?.value;
-    const prazo_envio = document.getElementById('rh_competencia_prazo')?.value;
-
-    if (!competencia) {
-      state.message = 'Informe a competência.';
-      state.messageType = 'error';
-      render();
-      return;
-    }
-
-    state.competenciaModal.saving = true;
-    render();
-
-    try {
-      await salvarCompetenciaRhDp({ competencia: { competencia, prazo_envio, status: 'em_preparacao' }});
-      state.competenciaModal = { aberto: false, saving: false };
-      state.message = 'Competência aberta para preparação.';
-      state.messageType = 'success';
-      await abrirSecao('fechamentos');
-    } catch (error) {
-      state.competenciaModal.saving = false;
-      state.message = error.message || 'Não foi possível abrir a competência.';
-      state.messageType = 'error';
-      render();
-    }
-  }
-
-  async function salvarEvento() {
-    const competencia_id = state.eventoModal.competenciaId;
-    const tipo = document.getElementById('rh_evento_tipo')?.value;
-    const descricao = document.getElementById('rh_evento_descricao')?.value;
-
-    if (!competencia_id || !tipo || !descricao?.trim()) {
-      state.message = 'Informe tipo e descrição do evento.';
-      state.messageType = 'error';
-      render();
-      return;
-    }
-
-    state.eventoModal.saving = true;
-    render();
-
-    try {
-      await salvarEventoCompetenciaRhDp({ evento: { competencia_id, tipo, descricao, status: 'pendente' } });
-      state.eventoModal = { aberto: false, saving: false, competenciaId: '' };
-      state.message = 'Evento incluído na competência.';
-      state.messageType = 'success';
-      await abrirSecao('fechamentos');
-    } catch (error) {
-      state.eventoModal.saving = false;
-      state.message = error.message || 'Não foi possível incluir o evento.';
-      state.messageType = 'error';
-      render();
-    }
-  }
-
-  async function concluirCompetencia(id) {
-    if (!window.confirm('Concluir esta competência? A conclusão exige que todos os eventos estejam confirmados ou dispensados.')) return;
-    try {
-      await salvarCompetenciaRhDp({ id, competencia: { status: 'concluido' } });
-      state.message = 'Competência concluída.'; state.messageType = 'success'; await abrirSecao('fechamentos');
-    } catch (error) { state.message = error.message || 'Não foi possível concluir a competência.'; state.messageType = 'error'; render(); }
-  }
-
-  async function atualizarEvento(id) {
-    const status = window.prompt('Status do evento (enviado, confirmado, divergencia ou dispensado):', 'confirmado');
-    if (!status) return;
-    try {
-      await salvarEventoCompetenciaRhDp({ id, evento: { status } });
-      state.message = 'Evento atualizado.'; state.messageType = 'success'; await abrirSecao('fechamentos');
-    } catch (error) { state.message = error.message || 'Não foi possível atualizar o evento.'; state.messageType = 'error'; render(); }
   }
 
   function abrirModalDesligamento(colaboradorId = '') {
@@ -3314,12 +2881,6 @@ export function criarRhDpController({
     hubRhDpAplicarMascara: aplicarMascara,
     hubRhDpBuscarEnderecoCep: buscarEnderecoCep
     ,hubRhDpSalvarMovimentacao: salvarMovimentacao
-    ,hubRhDpAbrirSecao: abrirSecao
-    ,hubRhDpSalvarDemanda: salvarDemanda
-    ,hubRhDpSalvarCompetencia: salvarCompetencia
-    ,hubRhDpAdicionarEvento: abrirModalEvento
-    ,hubRhDpAtualizarEvento: atualizarEvento
-    ,hubRhDpConcluirCompetencia: concluirCompetencia
     ,hubRhDpSalvarDesligamento: salvarDesligamento
     ,hubRhDpConcluirChecklistDesligamento: concluirChecklistDesligamento
     ,hubRhDpSalvarFerias: salvarFerias
