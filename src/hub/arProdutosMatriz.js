@@ -115,7 +115,7 @@ export function criarRascunho({ nome, produtos = [], novo = false }) {
   return {
     nome: limpar(nome),
     novo,
-    ac: valoresDistintos(produtos, 'ac')[0] || '',
+    ac: valoresDistintos(produtos, 'ac').sort(comparar)[0] || '',
     grupoComDesconto: valorUnico(valoresDistintos(produtos, 'grupo_com_desconto')),
     grupoSemDesconto: valorUnico(valoresDistintos(produtos, 'grupo_sem_desconto')),
     validades,
@@ -226,6 +226,24 @@ export function contarAlteracoes(original, atual) {
   return total + linhasRenomeadas.size;
 }
 
+// Conteúdo de um rascunho sem depender da ordem dos produtos nem da grafia que nomeia linha e coluna.
+function retratar(rascunho) {
+  const itens = listarItens(rascunho)
+    .map(({ linha, modelo, midia, validade, ...item }) => ({
+      ...item, modelo: normalizar(modelo), midia: normalizar(midia), validade: normalizar(validade)
+    }))
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+
+  return JSON.stringify([rascunho.ac, rascunho.grupoComDesconto, rascunho.grupoSemDesconto, itens]);
+}
+
+// Indica se o grupo mudou no cadastro desde que o rascunho `original` foi criado.
+export function grupoDesatualizado(original, produtos) {
+  return retratar(original) !== retratar(criarRascunho({ nome: original.nome, produtos }));
+}
+
+const temProduto = celula => Boolean(celula?.some(item => !itemEmBranco(item)));
+
 function validarCampos(item, precoComDesconto, precoSemDesconto) {
   const { descricao_comercial: descricao, product_id: sku } = item;
   const erros = [];
@@ -292,6 +310,14 @@ export function montarPayload(original, atual, { produtos = [], grupos = [] } = 
     const erro = validarGrupoNovo(atual, grupos, itens);
 
     if (erro) erros.push(erro);
+  }
+
+  if (atual.linhas.some(linha => !Object.values(linha.celulas).some(temProduto))) {
+    erros.push('Há um modelo sem produto. Preencha a linha ou remova-a.');
+  }
+
+  if (atual.validades.some(validade => !atual.linhas.some(linha => temProduto(linha.celulas[validade])))) {
+    erros.push('Há uma validade sem produto. Preencha a coluna ou remova-a.');
   }
 
   itens.forEach(item => {

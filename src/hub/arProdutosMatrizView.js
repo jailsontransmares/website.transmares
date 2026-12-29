@@ -130,7 +130,7 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
 
   const cabecalhoValidade = (validade, j) => (original.validades.includes(validade)
     ? `<th scope="col">${escapeHtml(validade)}</th>`
-    : `<th scope="col"><input class="hub-ds-input ar-matriz-campo" type="text" autocomplete="off" list="ar-matriz-lista-validades" placeholder="Validade, ex.: 1 ano" aria-label="Nome da nova validade" value="${escapeAttr(validade)}" data-coluna="${j}" onchange="renomearValidadeMatrizProdutosAr(this)"></th>`);
+    : `<th scope="col"><input class="hub-ds-input ar-matriz-campo" type="text" autocomplete="off" list="ar-matriz-lista-validades" placeholder="Validade, ex.: 1 ano" aria-label="Nome da nova validade" value="${escapeAttr(validade)}" data-coluna="${j}" onchange="renomearValidadeMatrizProdutosAr(this)"><button class="ar-matriz-remover" type="button" onclick="removerValidadeMatrizAr(${j})">Remover coluna</button></th>`);
 
   const linhaTabela = (linha, i) => {
     const antes = linhasOriginais.get(linha.chave);
@@ -144,7 +144,7 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
 
     return `
       <tr>
-        <th scope="row"><div class="ar-matriz-modelo">${campo('modelo', 'Modelo', 'modelos')}${campo('midia', 'Mídia', 'midias')}</div></th>
+        <th scope="row"><div class="ar-matriz-modelo">${campo('modelo', 'Modelo', 'modelos')}${campo('midia', 'Mídia', 'midias')}${linha.chave ? '' : `<button class="ar-matriz-remover" type="button" onclick="removerLinhaMatrizAr(${i})">Remover linha</button>`}</div></th>
         ${validades.map((validade, j) => celula(linha, i, validade, j)).join('')}
       </tr>
     `;

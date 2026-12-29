@@ -211,3 +211,18 @@ test('a edição escapa o texto e mostra o erro', () => {
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /role="alert">&quot;&gt;&lt;img/);
 });
+
+test('só linha e coluna novas podem ser removidas', () => {
+  assert.doesNotMatch(renderEdicao(), /removerLinhaMatrizAr|removerValidadeMatrizAr/);
+
+  const html = renderEdicao({
+    ajustar: rascunho => {
+      rascunho.validades.push('2 anos');
+      rascunho.linhas.push({ chave: '', modelo: '', midia: '', celulas: {} });
+    }
+  });
+
+  assert.match(html, /removerLinhaMatrizAr\(1\)/);
+  assert.match(html, /removerValidadeMatrizAr\(1\)/);
+  assert.doesNotMatch(html, /removerLinhaMatrizAr\(0\)|removerValidadeMatrizAr\(0\)/);
+});

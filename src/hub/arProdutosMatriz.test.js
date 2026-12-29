@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload, renomearValidade } from './arProdutosMatriz.js';
+import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload, renomearValidade, grupoDesatualizado } from './arProdutosMatriz.js';
 
 const p = (id, midia, validade, extra = {}) => ({
   id, modelo: 'A3', midia, validade, ac: 'AC X', tipo_certificado: 'e-CPF',
@@ -169,14 +169,14 @@ test('produto novo em célula vazia vai para criar', () => {
   assert.equal(contarAlteracoes(original, atual), 1);
 });
 
-test('célula, linha e validade sem produto preenchido são ignoradas', () => {
+test('célula, linha e validade sem produto preenchido não entram no envio nem na contagem', () => {
   const produtos = [p('1', 'Token', '1 ano')];
   const { original, atual } = editar(produtos);
   const vazio = novoItem({ descricao_comercial: '', product_id: '', preco_com_desconto: '', preco_sem_desconto: '' });
   atual.validades.push('2 anos');
   atual.linhas.push({ chave: 'nova', modelo: '', midia: '', celulas: { '2 anos': [vazio] } });
   const r = montarPayload(original, atual, ctx(produtos));
-  assert.equal(r.erro, '');
+  assert.match(r.erro, /sem produto/);
   assert.deepEqual(r.criar, []);
   assert.equal(contarAlteracoes(original, atual), 0);
 });
@@ -229,4 +229,32 @@ test('renomearValidade recusa nome de outra coluna sem mexer no rascunho', () =>
 
   assert.match(renomearValidade(atual, 1, '1 ANO'), /já existe/);
   assert.deepEqual(atual.validades, ['1 ano', '']);
+});
+
+test('grupoDesatualizado ignora a ordem e acusa mudança, inclusão e saída de produto', () => {
+  const produtos = [p('a', 'Token', '1 ano'), p('b', 'Token', '2 anos', { ac: 'AC A' }), p('c', '', '')];
+  const original = criarRascunho({ nome: 'e-CPF', produtos });
+
+  assert.equal(grupoDesatualizado(original, [...produtos].reverse()), false);
+  assert.equal(grupoDesatualizado(original, produtos.map(x => ({ ...x, preco_com_desconto: '100.00' }))), false);
+  assert.equal(grupoDesatualizado(original, [{ ...produtos[0], preco_com_desconto: 99 }, produtos[1], produtos[2]]), true);
+  assert.equal(grupoDesatualizado(original, [{ ...produtos[0], midia: 'Cartão' }, produtos[1], produtos[2]]), true);
+  assert.equal(grupoDesatualizado(original, produtos.slice(1)), true);
+  assert.equal(grupoDesatualizado(original, [...produtos, p('d', 'Cartão', '1 ano')]), true);
+});
+
+test('linha ou coluna nova sem produto impede a gravação', () => {
+  const produtos = [p('a', 'Token', '1 ano')];
+  const { original, atual } = editar(produtos);
+  item(atual).preco_com_desconto = '90,00';
+
+  atual.linhas.push({ chave: '', modelo: 'A1', midia: 'Arquivo', celulas: {} });
+  assert.match(montarPayload(original, atual, ctx(produtos)).erro, /modelo sem produto/);
+
+  atual.linhas.pop();
+  atual.validades.push('2 anos');
+  assert.match(montarPayload(original, atual, ctx(produtos)).erro, /validade sem produto/);
+
+  atual.validades.pop();
+  assert.equal(montarPayload(original, atual, ctx(produtos)).erro, '');
 });

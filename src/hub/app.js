@@ -10,7 +10,7 @@ import './centralVidro.css';
 import './produtosVidro.css';
 import './arProdutosMatriz.css';
 import { renderCartaoEdicao, renderCartaoGrupo, textoAlteracoes, valorAlterado } from './arProdutosMatrizView.js';
-import { contarAlteracoes, criarRascunho, montarPayload, renomearValidade } from './arProdutosMatriz.js';
+import { contarAlteracoes, criarRascunho, grupoDesatualizado, montarPayload, renomearValidade } from './arProdutosMatriz.js';
 import './validacoesVidro.css';
 import './configModulosVidro.css';
 import './hubNativeSelects.js';
@@ -727,6 +727,7 @@ function limparDadosSessao() {
   state.favoritos = [];
   state.meta = null;
   state.permissions = normalizarPermissoes([]);
+  state.ar.edicaoMatriz = null;
   limparContextoAcessoHub();
 }
 
@@ -876,6 +877,8 @@ async function entrarNoHub(event) {
 }
 
 async function sair() {
+  if (edicaoMatrizAlteradaAr() && !window.confirm('Há alterações não salvas na lista de produtos. Deseja sair e descartá-las?')) return;
+
   try {
     await sairDoHub();
   } catch (erro) {
@@ -12526,6 +12529,10 @@ function abrirEdicaoMatrizAr(dados) {
 
   if (!descartarEdicaoMatrizAr('Existem alterações não salvas. Deseja descartá-las?')) return;
 
+  // O cartão em edição não tem caixas de seleção: os produtos dele saem da seleção.
+  const idsEmEdicao = new Set((dados.produtos || []).map(produto => produto.id));
+  state.ar.produtosListaSelecionados = state.ar.produtosListaSelecionados.filter(id => !idsEmEdicao.has(id));
+
   const original = criarRascunho(dados);
   const rascunho = criarRascunho(dados);
   state.ar.edicaoMatriz = { original, rascunho, salvando: false, erro: '' };
@@ -12656,6 +12663,34 @@ function adicionarValidadeMatrizAr() {
   });
 }
 
+window.addEventListener('beforeunload', event => {
+  if (!edicaoMatrizAlteradaAr()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+
+function removerLinhaMatrizAr(linha) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const itens = Object.values(rascunho.linhas[linha].celulas).flat();
+    if (itens.length && !window.confirm('Remover a linha e os produtos novos dela?')) return '';
+
+    rascunho.linhas.splice(linha, 1);
+    return '';
+  });
+}
+
+function removerValidadeMatrizAr(coluna) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const validade = rascunho.validades[coluna];
+    const temItens = rascunho.linhas.some(linha => linha.celulas[validade]?.length);
+    if (temItens && !window.confirm('Remover a coluna e os produtos novos dela?')) return '';
+
+    rascunho.linhas.forEach(linha => delete linha.celulas[validade]);
+    rascunho.validades.splice(coluna, 1);
+    return '';
+  });
+}
+
 async function salvarEdicaoMatrizProdutosAr() {
   const edicao = state.ar.edicaoMatriz;
   if (!edicao || edicao.salvando || !contarAlteracoes(edicao.original, edicao.rascunho)) return;
@@ -12675,6 +12710,36 @@ async function salvarEdicaoMatrizProdutosAr() {
     return;
   }
 
+  // A sessão pode ter sido encerrada enquanto a resposta não chegava.
+  const abandonada = () => state.ar.edicaoMatriz !== edicao;
+
+  edicao.salvando = true;
+  edicao.erro = '';
+  definirMensagemListaProdutosAr('');
+  redesenhar();
+
+  // A gravação vai para produção: só segue se o rascunho partiu dos dados atuais.
+  try {
+    const atual = await chamarApi('getArData');
+
+    if (!atual.ok || !Array.isArray(atual.data?.produtos)) {
+      throw new Error(obterMensagemApi(atual, 'Não foi possível conferir os dados atuais. Tente salvar novamente.'));
+    }
+    if (abandonada()) return;
+    state.ar.produtos = atual.data.produtos;
+  } catch (erroConferencia) {
+    falhar(erroConferencia.message || 'Não foi possível conferir os dados atuais. Tente salvar novamente.');
+    return;
+  }
+
+  const { original } = edicao;
+  const produtosGrupo = state.ar.produtos.filter(produto => obterGrupoProdutoListaAr(produto) === original.nome);
+
+  if (!original.novo && grupoDesatualizado(original, produtosGrupo)) {
+    falhar('Este grupo mudou desde que a edição foi aberta. Cancele e edite novamente.');
+    return;
+  }
+
   const { erro, ...payload } = montarPayload(edicao.original, edicao.rascunho, {
     produtos: state.ar.produtos,
     grupos: [...state.ar.produtos, ...state.ar.produtosInativos].map(obterGrupoProdutoListaAr)
@@ -12691,13 +12756,10 @@ async function salvarEdicaoMatrizProdutosAr() {
     payload.atualizar.some(produto => produto.product_id !== skuAtual.get(produto.id))
     && !window.confirm('A alteração de SKU será usada nos próximos links gerados. Deseja continuar?')
   ) {
+    edicao.salvando = false;
+    redesenhar();
     return;
   }
-
-  edicao.salvando = true;
-  edicao.erro = '';
-  definirMensagemListaProdutosAr('');
-  redesenhar();
 
   try {
     const response = await chamarApi('saveArProductGroup', payload);
@@ -12705,6 +12767,8 @@ async function salvarEdicaoMatrizProdutosAr() {
     if (!response.ok) {
       throw new Error(obterMensagemApi(response, 'Não foi possível salvar o grupo de produtos.'));
     }
+
+    if (abandonada()) return;
 
     const salvos = Array.isArray(response.data?.produtos) ? response.data.produtos : [];
     const porId = new Map(state.ar.produtos.map(produto => [produto.id, produto]));
@@ -13486,7 +13550,10 @@ function atualizarIndicadorFiltrosListaProdutosAr() {
 }
 
 function obterGrupoProdutoListaAr(produto) {
-  return produto.tipo_certificado || produto.grupo || produto.ac || 'Produtos';
+  // Sem espaços nas pontas, como o banco e o rascunho comparam o nome do grupo.
+  return [produto.tipo_certificado, produto.grupo, produto.ac]
+    .map(valor => String(valor || '').trim())
+    .find(Boolean) || 'Produtos';
 }
 
 function obterClasseGrupoProdutosAr(nome) {
@@ -17912,6 +17979,8 @@ Object.assign(window, {
   removerProdutoMatrizAr,
   adicionarModeloMatrizAr,
   adicionarValidadeMatrizAr,
+  removerLinhaMatrizAr,
+  removerValidadeMatrizAr,
   alternarTema,
   alternarTodosGruposProdutosAr,
   atualizarBotaoToggleTodosProdutosAr,
