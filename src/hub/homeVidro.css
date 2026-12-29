@@ -53,7 +53,6 @@ body.dark .tm-home {
   --tm-accent: var(--hub-ds-on-selected);
 }
 body.dark .tm-home::before { background-color: #152946; background-blend-mode: soft-light; }
-body.dark .tm-home .brand-logo-slot { background: #ffffffed; border-radius: var(--hub-ds-radius-sm); }
 
 @media (prefers-reduced-motion: reduce) {
   .tm-home .tm-panel button { transition: none; transform: none; }
@@ -102,6 +101,12 @@ body.dark .tm-home .brand-logo-slot { background: #ffffffed; border-radius: var(
 /* Cartões por módulo. */
 .tm-hub-home .tm-grid { align-items: stretch; text-align: start; }
 .tm-hub-home .tm-modulo { min-width: 0; padding: var(--hub-ds-space-4); border: 1px solid var(--hub-ds-border); border-radius: var(--hub-ds-card-radius); background: var(--hub-ds-surface); box-shadow: var(--hub-ds-panel-shadow); overflow-wrap: anywhere; }
+@supports (backdrop-filter: blur(1px)) {
+  .tm-hub-home .tm-modulo { background: var(--hub-ds-glass); backdrop-filter: var(--hub-ds-card-blur); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tm-hub-home .tm-modulo { background: var(--hub-ds-glass-strong); backdrop-filter: none; }
+}
 .tm-hub-home .tm-modulo h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
 .tm-hub-home .tm-modulo :is(h2 > a, .tm-modulo-titulo) { display: flex; align-items: center; gap: var(--hub-ds-space-2); min-height: 40px; padding: 0 var(--hub-ds-space-2); }
 .tm-hub-home .tm-modulo h2 svg { width: 20px; height: 20px; flex: none; color: var(--tm-accent); }

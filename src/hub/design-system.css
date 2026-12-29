@@ -172,7 +172,6 @@ body.dark {
   border-bottom: 1px solid var(--hub-ds-border);
 }
 .hub-ds-header:not(.tm-bar) img { display: block; width: 120px; height: auto; }
-body.dark .hub-ds-header img { background: #fff; border-radius: var(--hub-ds-control-radius); }
 .hub-ds-crumb { color: var(--hub-ds-muted); font-size: var(--hub-ds-text-label); overflow-wrap: anywhere; }
 .hub-ds-header-actions { margin-inline-start: auto; }
 .topbar.tm-bar.hub-ds-header {
@@ -597,3 +596,6 @@ html body :is(.hub-ds-button, .save-btn, .secondary-btn, .primary-btn, .add-smal
 html body .ar-recibos-search-button { box-sizing: border-box; width: var(--hub-ds-button-height); min-width: var(--hub-ds-button-height); height: var(--hub-ds-button-height); min-height: var(--hub-ds-button-height); padding: 0; border-radius: var(--hub-ds-control-radius); }
 /* .icon-btn com texto (Filtros, Ações) é um botão comum. */
 html body .icon-btn.hub-ds-button:not(.hub-ds-icon-button) { width: auto; height: var(--hub-ds-button-height); min-height: var(--hub-ds-button-height); padding: 0 var(--hub-ds-space-4); }
+
+/* No escuro, a logo vira uma silhueta branca, sem fundo. */
+body.dark .brand-logo-slot img { filter: brightness(0) invert(1); }

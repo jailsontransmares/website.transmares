@@ -1242,6 +1242,9 @@ function renderCabecalhoVidro(breadcrumb, classes = 'hub-ds-header', acoes = '')
           <i data-lucide="layout-grid" aria-hidden="true"></i>
         </button>` : ''}
         ${renderHubNotificationBell({ usarIconeLucide: true })}
+        <button type="button" onclick="alternarTema()" title="${state.temaAtual === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro'}" aria-label="${state.temaAtual === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro'}">
+          <i data-lucide="${state.temaAtual === 'escuro' ? 'sun' : 'moon'}" aria-hidden="true"></i>
+        </button>
       </div>
       ${renderHubUserBox()}
     </header>

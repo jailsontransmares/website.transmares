@@ -499,6 +499,11 @@ function aplicarEstilosMenuUsuario() {
       color: #dc2626;
     }
 
+    /* Onde o cabeçalho já tem o botão de tema, o item do menu some. */
+    .topbar.tm-bar [data-user-menu-action="tema"] {
+      display: none;
+    }
+
     .hub-user-menu-separator {
       height: 1px;
       margin: 8px 6px;
