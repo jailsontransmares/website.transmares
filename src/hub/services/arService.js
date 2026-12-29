@@ -1,18 +1,8 @@
 import { exigirSupabaseConfigurado } from '../supabaseClient.js';
+import { resumirPrecos } from '../arPrecos.js';
 
 function normalizarStatus(status) {
   return String(status || '').trim().toLowerCase();
-}
-
-function parseNumero(valor) {
-  if (valor === null || valor === undefined || valor === '') return null;
-  const numero = Number(String(valor).replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.'));
-  return Number.isFinite(numero) ? numero : null;
-}
-
-function formatarValor(valor) {
-  const numero = parseNumero(valor);
-  return numero === null ? '' : numero.toFixed(2);
 }
 
 function montarLinkProduto({ produto, parceiro, grupo }) {
@@ -159,10 +149,6 @@ export async function gerarLinksAR({ produto_id, parceiro_id }) {
   const linkComDesconto = montarLinkProduto({ produto, parceiro, grupo: grupoComDesconto });
   const linkSemDesconto = montarLinkProduto({ produto, parceiro, grupo: grupoSemDesconto });
 
-  const precoCom = parseNumero(produto.preco_com_desconto);
-  const precoSem = parseNumero(produto.preco_sem_desconto);
-  const economia = precoCom !== null && precoSem !== null ? Math.max(precoSem - precoCom, 0) : null;
-
   const resultado = {
     produto_id: produto.id,
     parceiro_id: parceiro.id,
@@ -172,9 +158,7 @@ export async function gerarLinksAR({ produto_id, parceiro_id }) {
     codigo_revendedor: parceiro.codigo_revendedor,
     link_com_desconto: linkComDesconto,
     link_sem_desconto: linkSemDesconto,
-    preco_com_desconto: formatarValor(produto.preco_com_desconto),
-    preco_sem_desconto: formatarValor(produto.preco_sem_desconto),
-    economia: economia === null ? '' : economia.toFixed(2),
+    ...resumirPrecos(produto),
     alertas: []
   };
 
