@@ -9,17 +9,16 @@ export function renderCartaoGrupo({ nome, produtos, selecionados, podeEditar, bl
 
   const opcao = (produto, comDescricao = false) => {
     const descricao = produto.descricao_comercial || produto.produto || 'Produto';
-    const sku = produto.product_id || '-';
     const padrao = preco(produto.preco_sem_desconto);
     const comDesconto = preco(produto.preco_com_desconto);
 
     return `
-      <label class="ar-matriz-opcao" title="${escapeAttr(`${descricao} · SKU ${sku}`)}">
-        <input type="checkbox" data-produto-id="${escapeAttr(produto.id)}" aria-label="${escapeAttr(`Selecionar ${descricao}, SKU ${sku}, padrão ${padrao}, com desconto ${comDesconto}`)}" onchange="alternarProdutoListaSelecionadoAr(this.dataset.produtoId)"${selecionados.has(produto.id) ? ' checked' : ''}>
+      <label class="ar-matriz-opcao" title="${escapeAttr(descricao)}">
+        <input type="checkbox" data-produto-id="${escapeAttr(produto.id)}" aria-label="${escapeAttr(`Selecionar ${descricao}, padrão ${padrao}, com desconto ${comDesconto}`)}" onchange="alternarProdutoListaSelecionadoAr(this.dataset.produtoId)"${selecionados.has(produto.id) ? ' checked' : ''}>
         ${comDescricao ? `<span class="ar-matriz-descricao">${escapeHtml(descricao)}</span>` : ''}
         <span class="ar-matriz-precos">
-          <span class="ar-matriz-preco"><small>Padrão</small><span>${escapeHtml(padrao)}</span></span>
           <span class="ar-matriz-preco ar-matriz-preco-desconto"><small>Com desconto</small><strong>${escapeHtml(comDesconto)}</strong></span>
+          <span class="ar-matriz-preco"><small>Padrão</small><span>${escapeHtml(padrao)}</span></span>
         </span>
       </label>
     `;
@@ -27,13 +26,13 @@ export function renderCartaoGrupo({ nome, produtos, selecionados, podeEditar, bl
 
   const celula = itens => (itens
     ? `<td>${itens.map(produto => opcao(produto)).join('')}</td>`
-    : '<td><span class="ar-matriz-vazia" aria-label="Sem produto">—</span></td>');
+    : '<td><span class="ar-matriz-vazia" aria-hidden="true">—</span><span class="ar-matriz-sr">Sem produto</span></td>');
 
   const tabela = linhas.length ? `
     <div class="ar-matriz-rolagem">
       <table class="ar-matriz-tabela" aria-label="${escapeAttr(`Produtos ${nome}`)}">
         <thead>
-          <tr><th scope="col">Modelo</th>${validades.map(validade => `<th scope="col">${escapeHtml(validade)}</th>`).join('')}</tr>
+          <tr><th scope="col">Modelo</th>${validades.map(validade => `<th scope="col" class="ar-matriz-validade"><span class="ar-matriz-faixa">${escapeHtml(validade)}</span></th>`).join('')}</tr>
         </thead>
         <tbody>
           ${linhas.map(linha => `
@@ -75,7 +74,7 @@ export function valorAlterado(campo, antes, depois) {
 export const textoAlteracoes = total => (total === 1 ? '1 alteração não salva' : `${total} alterações não salvas`);
 
 // HTML do cartão de um grupo em edição. Os campos apontam para o rascunho por índice.
-export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, opcoes, erro = '' }, { escapeHtml, escapeAttr }) {
+export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, opcoes, erro = '', alvo = null }, { escapeHtml, escapeAttr }) {
   const { validades, linhas, semClassificacao, novo } = rascunho;
   const originais = new Map([
     ...original.linhas.flatMap(linha => Object.values(linha.celulas).flat()),
@@ -86,16 +85,26 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
   const atributos = dados => Object.entries(dados)
     .map(([nome, valor]) => `data-${nome}="${escapeAttr(String(valor))}"`).join(' ');
 
+  // O erro que aponta um campo aparece junto dele.
+  const noAlvo = dados => Boolean(erro && alvo) && Object.entries(alvo).every(([chave, valor]) => String(dados[chave]) === String(valor));
+  const marcaErro = ' aria-invalid="true" aria-describedby="ar-matriz-erro-campo"';
+  const mensagemErro = `<p class="ar-matriz-erro-campo" id="ar-matriz-erro-campo" role="alert">${escapeHtml(erro)}</p>`;
+
   const entrada = ({ campo, valor, antes, dados, extra = '' }) => {
+    const invalido = noAlvo({ ...dados, campo });
     const alterado = antes !== undefined && valorAlterado(campo, antes, valor);
     const anterior = antes === undefined ? '' : ` data-original="${escapeAttr(antes)}"`;
 
-    return `<input class="hub-ds-input ar-matriz-campo${alterado ? ' ar-matriz-alterado' : ''}" type="text" autocomplete="off" ${extra} value="${escapeAttr(valor || '')}" ${atributos({ ...dados, campo })}${anterior} oninput="alterarCampoMatrizProdutosAr(this)">`;
+    return `<input class="hub-ds-input ar-matriz-campo${alterado ? ' ar-matriz-alterado' : ''}" type="text" autocomplete="off" ${extra} value="${escapeAttr(valor || '')}" ${atributos({ ...dados, campo })}${anterior}${invalido ? marcaErro : ''} oninput="alterarCampoMatrizProdutosAr(this)">${invalido ? mensagemErro : ''}`;
   };
 
-  const rotulado = (rotulo, opcoesEntrada, classe = '') => `
-    <label class="ar-matriz-rotulo${classe}"><span>${rotulo}</span>${entrada(opcoesEntrada)}</label>
-  `;
+  const rotulado = (rotulo, opcoesEntrada, classe = '') => {
+    // A mensagem sai do rótulo para não entrar no nome acessível do campo.
+    const [campo, mensagem] = entrada(opcoesEntrada).split(/(?=<p class="ar-matriz-erro-campo")/);
+    const rotuloCampo = `<label class="ar-matriz-rotulo${mensagem ? '' : classe}"><span>${rotulo}</span>${campo}</label>`;
+
+    return mensagem ? `<div class="ar-matriz-com-erro${classe}">${rotuloCampo}${mensagem}</div>` : rotuloCampo;
+  };
 
   const lista = (id, valores) => `<datalist id="ar-matriz-lista-${id}">${valores.map(valor => `<option value="${escapeAttr(valor)}">`).join('')}</datalist>`;
 
@@ -115,12 +124,14 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
 
   const celula = (linha, i, validade, j) => {
     const itens = linha.celulas[validade] || [];
+    // Visível só no layout empilhado, onde o cabeçalho da coluna fica longe.
+    const titulo = `<span class="ar-matriz-celula-validade" data-celula-coluna="${j}">${escapeHtml(validade)}</span>`;
 
     if (!itens.length) {
-      return `<td><button class="ar-matriz-adicionar" type="button" data-adicionar="${i}-${j}" onclick="adicionarProdutoMatrizAr(${i}, ${j})">+ Adicionar produto</button></td>`;
+      return `<td>${titulo}<button class="ar-matriz-adicionar" type="button" data-adicionar="${i}-${j}" onclick="adicionarProdutoMatrizAr(${i}, ${j})">+ Adicionar produto</button></td>`;
     }
 
-    return `<td>${itens.map((item, k) => `
+    return `<td>${titulo}${itens.map((item, k) => `
       <div class="ar-matriz-item">
         ${camposItem(item, { tipo: 'item', linha: i, coluna: j, item: k })}
         ${item.id ? '' : `<button class="ar-matriz-remover" type="button" onclick="removerProdutoMatrizAr(${i}, ${j}, ${k})">Remover</button>`}
@@ -130,11 +141,12 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
 
   // Coluna com produto já cadastrado pode ser renomeada, mas não removida.
   const cabecalhoValidade = (validade, j) => {
+    const invalido = noAlvo({ tipo: 'validade', coluna: j });
     const temSalvo = linhas.some(linha => linha.celulas[validade]?.some(item => item.id));
     const alterada = temSalvo && !original.validades.includes(validade);
-    const remover = temSalvo ? '' : `<button class="ar-matriz-remover" type="button" onclick="removerValidadeMatrizAr(${j})">Remover coluna</button>`;
+    const remover = temSalvo ? '' : `<button class="ar-matriz-remover" type="button" data-remover-validade="${j}" onclick="removerValidadeMatrizAr(${j})">Remover coluna</button>`;
 
-    return `<th scope="col"><input class="hub-ds-input ar-matriz-campo${alterada ? ' ar-matriz-alterado' : ''}" type="text" autocomplete="off" list="ar-matriz-lista-validades" placeholder="Validade, ex.: 1 ano" aria-label="Nome da validade" value="${escapeAttr(validade)}" data-coluna="${j}" onchange="renomearValidadeMatrizProdutosAr(this)">${remover}</th>`;
+    return `<th scope="col"><input class="hub-ds-input ar-matriz-campo${alterada ? ' ar-matriz-alterado' : ''}" type="text" autocomplete="off" list="ar-matriz-lista-validades" placeholder="Validade, ex.: 1 ano" aria-label="Nome da validade" value="${escapeAttr(validade)}" data-coluna="${j}"${invalido ? marcaErro : ''} onchange="renomearValidadeMatrizProdutosAr(this)">${invalido ? mensagemErro : ''}${remover}</th>`;
   };
 
   const linhaTabela = (linha, i) => {
@@ -149,7 +161,7 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
 
     return `
       <tr>
-        <th scope="row"><div class="ar-matriz-modelo">${campo('modelo', 'Modelo', 'modelos')}${campo('midia', 'Mídia', 'midias')}${linha.chave ? '' : `<button class="ar-matriz-remover" type="button" onclick="removerLinhaMatrizAr(${i})">Remover linha</button>`}</div></th>
+        <th scope="row"><div class="ar-matriz-modelo">${campo('modelo', 'Modelo', 'modelos')}${campo('midia', 'Mídia', 'midias')}${linha.chave ? '' : `<button class="ar-matriz-remover" type="button" data-remover-linha="${i}" onclick="removerLinhaMatrizAr(${i})">Remover linha</button>`}</div></th>
         ${validades.map((validade, j) => celula(linha, i, validade, j)).join('')}
       </tr>
     `;
@@ -211,10 +223,10 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
           <span class="ar-matriz-contador" role="status" data-alteracoes${alteracoes ? '' : ' hidden'}>${textoAlteracoes(alteracoes)}</span>
           <span class="ar-matriz-acoes">
             <button class="hub-ds-button" type="button" onclick="cancelarEdicaoMatrizProdutosAr()">Cancelar</button>
-            <button class="hub-ds-button hub-ds-button--primary" type="button" data-salvar onclick="salvarEdicaoMatrizProdutosAr()"${!alteracoes || salvando ? ' disabled' : ''}>${salvando ? 'Salvando...' : 'Salvar alterações'}</button>
+            <button class="hub-ds-button hub-ds-button--primary" type="button" data-salvar${salvando ? ' aria-busy="true"' : ''} onclick="salvarEdicaoMatrizProdutosAr()"${!alteracoes || salvando ? ' disabled' : ''}>${salvando ? 'Salvando...' : 'Salvar alterações'}</button>
           </span>
         </header>
-        ${erro ? `<p class="ar-matriz-erro" role="alert">${escapeHtml(erro)}</p>` : ''}
+        ${erro && !alvo ? `<p class="ar-matriz-erro" role="alert">${escapeHtml(erro)}</p>` : ''}
         ${dadosGrupo}
         <div class="ar-matriz-rolagem">
           <table class="ar-matriz-tabela ar-matriz-tabela-edicao" aria-label="${escapeAttr(titulo)}">
@@ -223,8 +235,8 @@ export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, o
           </table>
         </div>
         <div class="ar-matriz-incluir">
-          <button class="hub-ds-button hub-ds-button--sm" type="button" onclick="adicionarModeloMatrizAr()">+ Adicionar modelo</button>
-          <button class="hub-ds-button hub-ds-button--sm" type="button" onclick="adicionarValidadeMatrizAr()">+ Adicionar validade</button>
+          <button class="hub-ds-button hub-ds-button--sm" type="button" data-incluir="modelo" onclick="adicionarModeloMatrizAr()">+ Adicionar modelo</button>
+          <button class="hub-ds-button hub-ds-button--sm" type="button" data-incluir="validade" onclick="adicionarValidadeMatrizAr()">+ Adicionar validade</button>
         </div>
         ${soltos}
       </fieldset>

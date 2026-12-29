@@ -163,7 +163,7 @@ const itemEmBranco = item => !item.id && [
 // Cada produto do rascunho com o modelo, a mídia e a validade da posição que ocupa.
 function listarItens(rascunho) {
   const itens = [];
-  const incluir = (item, posicao, linha) => {
+  const incluir = (item, posicao, linha, alvo) => {
     if (itemEmBranco(item)) return;
 
     itens.push({
@@ -175,16 +175,18 @@ function listarItens(rascunho) {
       modelo: limpar(posicao.modelo),
       midia: limpar(posicao.midia),
       validade: limpar(posicao.validade),
-      linha
+      linha,
+      alvo
     });
   };
 
-  rascunho.linhas.forEach(linha => {
+  rascunho.linhas.forEach((linha, i) => {
     Object.entries(linha.celulas).forEach(([validade, celula]) => {
-      celula.forEach(item => incluir(item, { ...linha, validade }, linha));
+      const coluna = rascunho.validades.indexOf(validade);
+      celula.forEach((item, k) => incluir(item, { ...linha, validade }, linha, { tipo: 'item', linha: i, coluna, item: k }));
     });
   });
-  rascunho.semClassificacao.forEach(item => incluir(item, item, null));
+  rascunho.semClassificacao.forEach((item, k) => incluir(item, item, null, { tipo: 'solto', solto: k }));
 
   return itens;
 }
@@ -236,7 +238,7 @@ export function contarAlteracoes(original, atual) {
 // Conteúdo de um rascunho sem depender da ordem dos produtos nem da grafia que nomeia linha e coluna.
 function retratar(rascunho) {
   const itens = listarItens(rascunho)
-    .map(({ linha, modelo, midia, validade, ...item }) => ({
+    .map(({ linha, alvo, modelo, midia, validade, ...item }) => ({
       ...item, modelo: normalizar(modelo), midia: normalizar(midia), validade: normalizar(validade)
     }))
     .sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -256,32 +258,32 @@ function validarCampos(item, precoComDesconto, precoSemDesconto) {
   const erros = [];
 
   if (!descricao) {
-    erros.push('Todos os produtos precisam ter uma descrição.');
+    erros.push(['Todos os produtos precisam ter uma descrição.', 'descricao_comercial']);
   } else if (descricao.length > LIMITE_DESCRICAO) {
-    erros.push(`A descrição do SKU ${sku || '-'} ultrapassa 300 caracteres.`);
+    erros.push([`A descrição do SKU ${sku || '-'} ultrapassa 300 caracteres.`, 'descricao_comercial']);
   }
 
   if (!sku) {
-    erros.push('Todos os produtos precisam ter um SKU.');
+    erros.push(['Todos os produtos precisam ter um SKU.', 'product_id']);
   } else if (sku.length > LIMITE_SKU) {
-    erros.push(`O SKU ${sku} ultrapassa 100 caracteres.`);
+    erros.push([`O SKU ${sku} ultrapassa 100 caracteres.`, 'product_id']);
   }
 
   if (Number.isNaN(precoComDesconto) || Number.isNaN(precoSemDesconto)) {
-    erros.push(`Há valor inválido no produto ${sku || descricao || '-'}.`);
+    erros.push([`Há valor inválido no produto ${sku || descricao || '-'}.`, Number.isNaN(precoComDesconto) ? 'preco_com_desconto' : 'preco_sem_desconto']);
     return erros;
   }
 
   if (precoComDesconto !== null && precoComDesconto < 0) {
-    erros.push(`O valor com desconto de ${sku || descricao} não pode ser negativo.`);
+    erros.push([`O valor com desconto de ${sku || descricao} não pode ser negativo.`, 'preco_com_desconto']);
   }
 
   if (precoSemDesconto !== null && precoSemDesconto < 0) {
-    erros.push(`O valor padrão de ${sku || descricao} não pode ser negativo.`);
+    erros.push([`O valor padrão de ${sku || descricao} não pode ser negativo.`, 'preco_sem_desconto']);
   }
 
   if (precoComDesconto !== null && precoSemDesconto !== null && precoComDesconto > precoSemDesconto) {
-    erros.push(`O valor com desconto de ${sku || descricao} não pode superar o valor padrão.`);
+    erros.push([`O valor com desconto de ${sku || descricao} não pode superar o valor padrão.`, 'preco_com_desconto']);
   }
 
   return erros;
@@ -290,12 +292,14 @@ function validarCampos(item, precoComDesconto, precoSemDesconto) {
 function validarGrupoNovo(atual, grupos, itens) {
   const nome = normalizar(atual.nome);
 
-  if (!nome) return 'Informe o nome do grupo.';
-  if (grupos.some(grupo => normalizar(grupo) === nome)) return `O grupo ${limpar(atual.nome)} já existe.`;
-  if (!limpar(atual.ac)) return 'Informe a AC do grupo.';
-  if (!itens.length) return 'Inclua ao menos um produto no grupo.';
+  const campo = nomeCampo => ({ tipo: 'grupo', campo: nomeCampo });
 
-  return '';
+  if (!nome) return ['Informe o nome do grupo.', campo('nome')];
+  if (grupos.some(grupo => normalizar(grupo) === nome)) return [`O grupo ${limpar(atual.nome)} já existe.`, campo('nome')];
+  if (!limpar(atual.ac)) return ['Informe a AC do grupo.', campo('ac')];
+  if (!itens.length) return ['Inclua ao menos um produto no grupo.', null];
+
+  return null;
 }
 
 export function montarPayload(original, atual, { produtos = [], grupos = [] } = {}) {
@@ -319,37 +323,45 @@ export function montarPayload(original, atual, { produtos = [], grupos = [] } = 
     if (erro) erros.push(erro);
   }
 
-  if (atual.linhas.some(linha => !Object.values(linha.celulas).some(temProduto))) {
-    erros.push('Há um modelo sem produto. Preencha a linha ou remova-a.');
+  const linhaVazia = atual.linhas.findIndex(linha => !Object.values(linha.celulas).some(temProduto));
+  if (linhaVazia >= 0) {
+    erros.push(['Há um modelo sem produto. Preencha a linha ou remova-a.', { tipo: 'linha', linha: linhaVazia, campo: 'modelo' }]);
   }
 
-  if (atual.validades.some(validade => !atual.linhas.some(linha => temProduto(linha.celulas[validade])))) {
-    erros.push('Há uma validade sem produto. Preencha a coluna ou remova-a.');
+  const colunaVazia = atual.validades.findIndex(validade => !atual.linhas.some(linha => temProduto(linha.celulas[validade])));
+  if (colunaVazia >= 0) {
+    erros.push(['Há uma validade sem produto. Preencha a coluna ou remova-a.', { tipo: 'validade', coluna: colunaVazia }]);
   }
 
   itens.forEach(item => {
-    const { id, descricao_comercial, product_id, modelo, midia, validade, linha } = item;
+    const { id, descricao_comercial, product_id, modelo, midia, validade, linha, alvo } = item;
+    const noCampo = campo => ({ ...alvo, campo });
+    // Modelo e mídia ficam no rótulo da linha; a validade, no cabeçalho da coluna.
+    const naPosicao = campo => {
+      if (alvo.tipo === 'solto') return noCampo(campo);
+      return campo === 'validade' ? { tipo: 'validade', coluna: alvo.coluna } : { tipo: 'linha', linha: alvo.linha, campo };
+    };
     const anterior = antes.get(id);
     const preco_com_desconto = parseValor(item.preco_com_desconto);
     const preco_sem_desconto = parseValor(item.preco_sem_desconto);
     const ac = limpar(id ? cadastrados.get(id)?.ac : atual.ac);
     const nomeProduto = product_id || descricao_comercial || '-';
 
-    erros.push(...validarCampos(item, preco_com_desconto, preco_sem_desconto));
+    erros.push(...validarCampos(item, preco_com_desconto, preco_sem_desconto).map(([mensagem, campo]) => [mensagem, noCampo(campo)]));
 
     // Produto novo precisa da posição completa; o já cadastrado não pode perdê-la.
     [['o modelo', 'modelo'], ['a mídia', 'midia'], ['a validade', 'validade']].forEach(([rotulo, campo]) => {
       if (!item[campo] && (!anterior || anterior[campo])) {
-        erros.push(`Informe ${rotulo} do produto ${nomeProduto}.`);
+        erros.push([`Informe ${rotulo} do produto ${nomeProduto}.`, naPosicao(campo)]);
       }
     });
 
     const sku = normalizar(product_id);
 
     if (sku && skus.has(sku)) {
-      erros.push(`O SKU ${product_id} está repetido no grupo.`);
+      erros.push([`O SKU ${product_id} está repetido no grupo.`, noCampo('product_id')]);
     } else if (sku && skusDeFora.has(sku)) {
-      erros.push(`O SKU ${product_id} já está vinculado a outro produto.`);
+      erros.push([`O SKU ${product_id} já está vinculado a outro produto.`, noCampo('product_id')]);
     }
     skus.add(sku);
 
@@ -357,7 +369,7 @@ export function montarPayload(original, atual, { produtos = [], grupos = [] } = 
       const chave = `${normalizar(modelo)}|${normalizar(midia)}`;
 
       if (linhas.has(chave) && linhas.get(chave) !== linha) {
-        erros.push(`Há duas linhas com o mesmo modelo e mídia: ${modelo} ${midia}.`);
+        erros.push([`Há duas linhas com o mesmo modelo e mídia: ${modelo} ${midia}.`, naPosicao('modelo')]);
       }
       linhas.set(chave, linha);
     }
@@ -366,7 +378,7 @@ export function montarPayload(original, atual, { produtos = [], grupos = [] } = 
       const combinacao = [modelo, midia, validade, ac].map(normalizar).join('|');
 
       if (combinacoes.has(combinacao)) {
-        erros.push(`Há dois produtos com a mesma combinação: ${modelo} ${midia}, ${validade}.`);
+        erros.push([`Há dois produtos com a mesma combinação: ${modelo} ${midia}, ${validade}.`, noCampo(alvo.tipo === 'solto' ? 'validade' : 'descricao_comercial')]);
       }
       combinacoes.add(combinacao);
     }
@@ -395,8 +407,21 @@ export function montarPayload(original, atual, { produtos = [], grupos = [] } = 
   });
 
   if (atualizar.length + criar.length > LIMITE_PRODUTOS_POR_GRAVACAO) {
-    erros.push(`Grave no máximo ${LIMITE_PRODUTOS_POR_GRAVACAO} produtos por vez.`);
+    erros.push([`Grave no máximo ${LIMITE_PRODUTOS_POR_GRAVACAO} produtos por vez.`, null]);
   }
 
-  return { erro: erros[0] || '', grupo: limpar(atual.nome), novo: Boolean(atual.novo), atualizar, criar };
+  const [erro = '', alvo = null] = erros[0] || [];
+
+  return { erro, alvo, grupo: limpar(atual.nome), novo: Boolean(atual.novo), atualizar, criar };
+}
+
+// Para onde vai o foco depois de remover uma linha ou coluna: o vizinho ou o botão de incluir.
+export function focoAposRemover(rascunho, tipo, indice) {
+  const linha = tipo === 'linha';
+  const restantes = (linha ? rascunho.linhas : rascunho.validades).length;
+
+  if (!restantes) return `[data-incluir="${linha ? 'modelo' : 'validade'}"]`;
+
+  const vizinho = Math.min(indice, restantes - 1);
+  return linha ? `[data-tipo="linha"][data-linha="${vizinho}"]` : `input[data-coluna="${vizinho}"]:not([data-tipo])`;
 }

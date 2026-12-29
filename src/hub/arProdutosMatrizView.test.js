@@ -28,7 +28,7 @@ const render = (opcoes = {}) => renderCartaoGrupo(
 test('mostra os dois preços rotulados, sem risco', () => {
   const html = render();
 
-  assert.match(html, /Padrão[\s\S]*R\$ 169[\s\S]*Com desconto[\s\S]*R\$ 139/);
+  assert.match(html, /Com desconto[\s\S]*R\$ 139[\s\S]*Padrão[\s\S]*R\$ 169/);
   assert.doesNotMatch(html, /<(s|del|strike)[\s>]/);
 });
 
@@ -44,11 +44,12 @@ test('a célula traz a caixa de seleção com o id do produto e o estado marcado
   assert.match(render({ selecionados: new Set(['p1']) }), /data-produto-id="p1"[^>]*\schecked/);
 });
 
-test('título e rótulo acessível trazem descrição e SKU', () => {
+test('título e rótulo acessível trazem a descrição, sem SKU', () => {
   const html = render();
 
-  assert.match(html, /title="e-CPF A1 1 ano · SKU SKU-1"/);
-  assert.match(html, /aria-label="Selecionar e-CPF A1 1 ano, SKU SKU-1, padrão R\$ 169, com desconto R\$ 139"/);
+  assert.match(html, /title="e-CPF A1 1 ano"/);
+  assert.match(html, /aria-label="Selecionar e-CPF A1 1 ano, padrão R\$ 169, com desconto R\$ 139"/);
+  assert.doesNotMatch(html, /SKU/);
 });
 
 test('texto de produto sai escapado', () => {
@@ -72,7 +73,7 @@ test('monta linhas por modelo e mídia, colunas por validade e célula vazia', (
     produtos: [produto(), produto({ id: 'p2', modelo: 'A3', midia: 'Token', validade: '2 anos' })]
   });
 
-  assert.match(html, /<th scope="col">1 ano<\/th><th scope="col">2 anos<\/th>/);
+  assert.match(html, /<th scope="col" class="ar-matriz-validade"><span class="ar-matriz-faixa">1 ano<\/span><\/th><th scope="col" class="ar-matriz-validade"><span class="ar-matriz-faixa">2 anos<\/span><\/th>/);
   assert.match(html, /<th scope="row">A1 · Arquivo<\/th>/);
   assert.match(html, /<th scope="row">A3 · Token<\/th>/);
   assert.equal(html.match(/ar-matriz-vazia/g).length, 2);
@@ -234,4 +235,56 @@ test('só linha e coluna novas podem ser removidas', () => {
   assert.match(html, /removerLinhaMatrizAr\(1\)/);
   assert.match(html, /removerValidadeMatrizAr\(1\)/);
   assert.doesNotMatch(html, /removerLinhaMatrizAr\(0\)|removerValidadeMatrizAr\(0\)/);
+});
+
+test('o erro com alvo aparece junto ao campo, e não no topo', () => {
+  const html = renderEdicao({ erro: 'Falta o SKU.', alvo: { tipo: 'item', linha: 0, coluna: 0, item: 0, campo: 'product_id' } });
+
+  assert.equal(html.match(/aria-invalid="true"/g).length, 1);
+  assert.match(html, /<input[^>]*data-campo="product_id"[^>]*aria-invalid="true" aria-describedby="ar-matriz-erro-campo"/);
+  assert.match(html, /<p class="ar-matriz-erro-campo" id="ar-matriz-erro-campo" role="alert">Falta o SKU\.<\/p>/);
+  assert.doesNotMatch(html, /class="ar-matriz-erro"/);
+});
+
+test('o erro alcança o nome da validade e o rótulo da linha', () => {
+  const coluna = renderEdicao({ erro: 'x', alvo: { tipo: 'validade', coluna: 0 } });
+  assert.match(coluna, /<input[^>]*data-coluna="0"[^>]*aria-invalid="true"/);
+
+  const linha = renderEdicao({ erro: 'x', alvo: { tipo: 'linha', linha: 0, campo: 'midia' } });
+  assert.match(linha, /<input[^>]*data-campo="midia"[^>]*aria-invalid="true"/);
+  assert.equal(linha.match(/aria-invalid/g).length, 1);
+});
+
+test('cada célula em edição mostra a sua validade, para o layout empilhado', () => {
+  const html = renderEdicao({ produtos: [produto(), produto({ id: 'p2', modelo: 'A3', validade: '2 anos' })] });
+
+  assert.equal(html.match(/<span class="ar-matriz-celula-validade" data-celula-coluna="0">1 ano<\/span>/g).length, 2);
+  assert.equal(html.match(/data-celula-coluna="1">2 anos</g).length, 2);
+});
+
+test('os botões de remover e incluir podem receber o foco de volta', () => {
+  const html = renderEdicao({
+    ajustar: rascunho => {
+      rascunho.validades.push('2 anos');
+      rascunho.linhas.push({ chave: '', modelo: '', midia: '', celulas: {} });
+    }
+  });
+
+  assert.match(html, /data-remover-linha="1"/);
+  assert.match(html, /data-remover-validade="1"/);
+  assert.match(html, /data-incluir="modelo"/);
+  assert.match(html, /data-incluir="validade"/);
+});
+
+test('a mensagem de erro fica fora do rótulo, para não entrar no nome do campo', () => {
+  const html = renderEdicao({ erro: 'x', alvo: { tipo: 'item', linha: 0, coluna: 0, item: 0, campo: 'descricao_comercial' } });
+
+  assert.match(html, /<div class="ar-matriz-com-erro ar-matriz-rotulo-largo">\s*<label class="ar-matriz-rotulo"><span>Descrição<\/span><input[^>]*><\/label><p class="ar-matriz-erro-campo"/);
+});
+
+test('Salvar indica o carregamento durante a gravação', () => {
+  const salvar = html => html.match(/<button[^>]*data-salvar[^>]*>/)[0];
+
+  assert.match(salvar(renderEdicao({ alteracoes: 1, salvando: true })), /aria-busy="true"/);
+  assert.doesNotMatch(salvar(renderEdicao({ alteracoes: 1 })), /aria-busy/);
 });

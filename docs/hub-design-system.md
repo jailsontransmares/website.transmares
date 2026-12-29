@@ -47,7 +47,7 @@ No caminho da página, apenas HUB recebe destaque em caixa alta. Os links interm
 
 ## Listas compactas
 
-Use a Lista de produtos do Painel AR como referência. A classe .hub-ds-compact-table delimita a rolagem. Use .hub-ds-compact-head para o cabeçalho fixo e .hub-ds-compact-row para linhas de no mínimo 40 px. Configure --hub-ds-columns para alinhar o cabeçalho com as linhas. Mantenha valores monetários alinhados à direita e identifique os valores quando as colunas forem empilhadas.
+Use as Validações do Painel AR como referência. A classe .hub-ds-compact-table delimita a rolagem. Use .hub-ds-compact-head para o cabeçalho fixo e .hub-ds-compact-row para linhas de no mínimo 40 px. Configure --hub-ds-columns para alinhar o cabeçalho com as linhas. Mantenha valores monetários alinhados à direita e identifique os valores quando as colunas forem empilhadas.
 
 Use .hub-ds-group para agrupar um details.hub-ds-group-items e suas ações em .hub-ds-group-actions. Inclua a quantidade de resultados em .hub-ds-count. Exiba .hub-ds-selection apenas com itens selecionados, respeitando as permissões de cada ação. A seleção geral afeta os resultados filtrados, inclusive grupos recolhidos.
 
@@ -75,3 +75,47 @@ Os botões têm as variações `--primary`, `--danger`, `--ghost` e o modificado
 Botões só com ícone somam `.hub-ds-icon-button` e precisam de `aria-label`. Campos com `disabled` ficam esmaecidos automaticamente.
 
 Use a cor principal configurada pela empresa (`--cor-principal`) apenas onde o módulo já depende dela, como no RH. Nos demais casos, use `--hub-ds-accent`.
+
+## Matriz de produtos
+
+Consulta e edição da Lista de produtos do Painel AR: um cartão por grupo, com linhas por modelo e mídia e colunas por validade. O HTML vem de [arProdutosMatrizView.js](../src/hub/arProdutosMatrizView.js), o estilo de [arProdutosMatriz.css](../src/hub/arProdutosMatriz.css) e a barra da lista de [produtosVidro.css](../src/hub/produtosVidro.css).
+
+### Componentes
+
+| Componente | Classe | Variações | Estados | Acessibilidade |
+| --- | --- | --- | --- | --- |
+| Cartão de grupo | `.ar-matriz-card` | `-larga` com 4 validades ou mais; `-edicao` com borda de destaque | Botão Editar desabilitado enquanto outro grupo está em edição | Tabela nomeada pelo grupo, com `th scope` em colunas e linhas |
+| Célula de produto | `.ar-matriz-opcao` | Com descrição, na lista "Sem classificação" | Normal, hover, marcada, foco, desabilitada | A célula é o `label` de uma caixa oculta. O rótulo lê a descrição e os dois preços. O SKU aparece só na edição. Espaço marca e desmarca |
+| Célula vazia | `.ar-matriz-vazia` | Nenhuma | Não interativa | O traço é oculto e o leitor de tela lê "Sem produto" |
+| Campo de edição | `.ar-matriz-campo` sobre `.hub-ds-input` | Texto e seletor de AC | Normal, foco, alterado (fundo de atenção e negrito), desabilitado durante a gravação | Todo campo tem rótulo visível ou `aria-label` |
+| Adicionar produto | `.ar-matriz-adicionar` | Nenhuma | Normal, hover, foco, desabilitado | Botão com texto |
+| Contador de alterações | `.ar-matriz-contador` | Singular e plural | Oculto sem alterações | `role="status"` |
+| Erro da gravação | `.ar-matriz-erro` | Nenhuma | Aparece só com erro que não aponta um campo, como a falha do servidor | `role="alert"`. O foco volta para Salvar |
+| Erro no campo | `.ar-matriz-erro-campo` | Nenhuma | Aparece abaixo do campo, com borda de erro, e some quando o campo é corrigido | `aria-invalid`, `aria-describedby` e `role="alert"`. Ao salvar, o campo recebe o foco |
+| Menu de filtros | `.ar-products-filter-dropdown` | Status e AC, em `.hub-ds-field`. Os grupos ficam nos botões acima da matriz | Aberto, fechado; o botão do filtro muda de cor com filtro ativo | `role="dialog"` com rótulo. Abre com foco em Status, fecha com Esc, Concluir ou clique fora. Esc e Concluir devolvem o foco ao botão. Os filtros valem na hora |
+
+### Como usar
+
+| Faça | Evite |
+| --- | --- |
+| Deixe o tamanho dos botões com o Design System; botão só com ícone soma `.hub-ds-icon-button` e leva `aria-label` | Redefinir altura, raio ou fonte de botão no CSS do módulo |
+| Passe todo texto por `escapeHtml` ou `escapeAttr`, como a função de HTML já faz | Montar o cartão fora de `renderCartaoGrupo` e `renderCartaoEdicao` |
+| Destaque a alteração com `.ar-matriz-alterado` e texto no contador | Indicar estado só por cor |
+
+### Nomes e medidas
+
+- `ar-matriz-*` é o conteúdo da matriz. `ar-products-*` é o prefixo já usado na barra e nos modais da lista, e é mantido. `hub-vidro-produtos` é o escopo da tela, como nas demais telas Vidro.
+- Larguras mínimas das colunas e alturas das células são medidas de layout acima de 34 px e ficam em px.
+- A matriz passa a uma coluna quando a área tem menos de 1500 px. A barra quebra a busca em 1000 px e as ações em 900 px.
+- Na edição, com área menor que 700 px, a tabela empilha um bloco por modelo, com o nome de cada validade sobre a célula.
+- A edição não deixa o foco solto: remover linha ou coluna leva ao vizinho ou ao botão de incluir; salvar e cancelar voltam ao Editar do grupo.
+- Em edição, o cabeçalho do cartão fica fixo abaixo do cabeçalho do HUB. Acima de 700 px a tabela rola dentro do cartão, com os nomes das colunas fixos.
+- Campos e Remover seguem a altura dos botões (36 px, 44 px no toque). Os campos usam 15 px de fonte e 16 px no toque, para o iPhone não ampliar a tela.
+- Confirmações usam `confirmarHub` ([hubConfirmDialog.js](../src/hub/hubConfirmDialog.js)) sobre `.hub-ds-dialog`, no lugar de `window.confirm`; o aviso ao fechar a aba continua sendo o do navegador. Salvar usa `aria-busy="true"` durante a gravação.
+
+```js
+renderCartaoGrupo(
+  { nome: grupo.nome, produtos: grupo.produtos, selecionados, podeEditar, bloqueado },
+  { escapeHtml, escapeAttr, moeda: formatarMoedaProdutoAr }
+);
+```

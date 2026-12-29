@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload, renomearValidade, grupoDesatualizado, alterouSku } from './arProdutosMatriz.js';
+import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload, renomearValidade, grupoDesatualizado, alterouSku, focoAposRemover } from './arProdutosMatriz.js';
 
 const p = (id, midia, validade, extra = {}) => ({
   id, modelo: 'A3', midia, validade, ac: 'AC X', tipo_certificado: 'e-CPF',
@@ -308,4 +308,64 @@ test('linha ou coluna nova sem produto impede a gravação', () => {
 
   atual.validades.pop();
   assert.equal(montarPayload(original, atual, ctx(produtos)).erro, '');
+});
+
+test('o erro de um produto aponta a célula e o campo', () => {
+  const produtos = [p('1', 'Token', '1 ano'), p('2', 'Token', '2 anos')];
+  const alvo = alterar => {
+    const { original, atual } = editar(produtos);
+    alterar(item(atual, 0, '2 anos'));
+    return montarPayload(original, atual, ctx(produtos)).alvo;
+  };
+  const em = campo => ({ tipo: 'item', linha: 0, coluna: 1, item: 0, campo });
+
+  assert.deepEqual(alvo(x => { x.descricao_comercial = ''; }), em('descricao_comercial'));
+  assert.deepEqual(alvo(x => { x.product_id = ''; }), em('product_id'));
+  assert.deepEqual(alvo(x => { x.product_id = 'SKU-1'; }), em('product_id'));
+  assert.deepEqual(alvo(x => { x.preco_sem_desconto = 'abc'; }), em('preco_sem_desconto'));
+  assert.deepEqual(alvo(x => { x.preco_com_desconto = '-1'; }), em('preco_com_desconto'));
+  assert.deepEqual(alvo(x => { x.preco_com_desconto = '999'; }), em('preco_com_desconto'));
+});
+
+test('o erro de linha, coluna, grupo ou produto sem classificação aponta o campo certo', () => {
+  const produtos = [p('1', 'Token', '1 ano')];
+  const { original, atual } = editar(produtos);
+  atual.linhas.push({ chave: '', modelo: '', midia: '', celulas: {} });
+  assert.deepEqual(montarPayload(original, atual, ctx(produtos)).alvo, { tipo: 'linha', linha: 1, campo: 'modelo' });
+
+  const coluna = editar(produtos);
+  coluna.atual.validades.push('');
+  assert.deepEqual(montarPayload(coluna.original, coluna.atual, ctx(produtos)).alvo, { tipo: 'validade', coluna: 1 });
+
+  const semMidia = editar(produtos);
+  semMidia.atual.linhas[0].midia = '';
+  assert.deepEqual(montarPayload(semMidia.original, semMidia.atual, ctx(produtos)).alvo, { tipo: 'linha', linha: 0, campo: 'midia' });
+
+  const novo = criarRascunho({ nome: '', novo: true });
+  assert.deepEqual(montarPayload(novo, novo, ctx([])).alvo, { tipo: 'grupo', campo: 'nome' });
+
+  const soltos = [p('9', '', '', { modelo: null })];
+  const solto = editar(soltos);
+  solto.atual.semClassificacao[0].product_id = '';
+  assert.deepEqual(montarPayload(solto.original, solto.atual, ctx(soltos)).alvo, { tipo: 'solto', solto: 0, campo: 'product_id' });
+});
+
+test('sem erro não há alvo, e a posição do produto não conta como mudança do grupo', () => {
+  const produtos = [p('1', 'Token', '1 ano'), p('2', 'Token', '2 anos')];
+  const { original, atual } = editar(produtos);
+
+  assert.equal(montarPayload(original, atual, ctx(produtos)).alvo, null);
+  assert.equal(grupoDesatualizado(original, [...produtos].reverse()), false);
+});
+
+test('depois de remover, o foco vai para o vizinho ou para o botão de incluir', () => {
+  const { atual } = editar([p('1', 'Token', '1 ano'), p('2', 'Cartão', '2 anos')]);
+
+  assert.equal(focoAposRemover(atual, 'linha', 0), '[data-tipo="linha"][data-linha="0"]');
+  assert.equal(focoAposRemover(atual, 'linha', 2), '[data-tipo="linha"][data-linha="1"]');
+  assert.equal(focoAposRemover(atual, 'validade', 2), 'input[data-coluna="1"]:not([data-tipo])');
+  atual.linhas = [];
+  atual.validades = [];
+  assert.equal(focoAposRemover(atual, 'linha', 0), '[data-incluir="modelo"]');
+  assert.equal(focoAposRemover(atual, 'validade', 0), '[data-incluir="validade"]');
 });

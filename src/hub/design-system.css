@@ -599,3 +599,9 @@ html body .icon-btn.hub-ds-button:not(.hub-ds-icon-button) { width: auto; height
 
 /* No escuro, a logo vira uma silhueta branca, sem fundo. */
 body.dark .brand-logo-slot img { filter: brightness(0) invert(1); }
+
+/* Confirmação curta (hubConfirmDialog.js). */
+.hub-confirm-dialog { margin: auto; height: fit-content; min-height: 0; color: var(--hub-ds-text); font-family: var(--hub-ds-font); }
+.hub-confirm-dialog h2 { margin: 0 0 var(--hub-ds-space-2); font-size: var(--hub-ds-text-heading); }
+.hub-confirm-dialog p { margin: 0 0 var(--hub-ds-space-4); font-size: var(--hub-ds-text-body); }
+.hub-confirm-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--hub-ds-space-2); }

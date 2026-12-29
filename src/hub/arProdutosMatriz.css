@@ -18,36 +18,43 @@
 .ar-matriz-tabela thead th {background:var(--hub-ds-subtle);color:var(--hub-ds-muted);font-weight:650;padding-block:var(--hub-ds-space-2)}
 .ar-matriz-tabela tr > :first-child {width:1%;min-width:96px;padding-left:var(--hub-ds-space-4)}
 .ar-matriz-tabela tr > :last-child {padding-right:var(--hub-ds-space-3)}
-.ar-matriz-tabela tbody th {background:transparent;color:var(--hub-ds-text);font-weight:600}
-.ar-matriz-tabela tbody td {min-width:128px;height:1px}
-.ar-matriz-opcao,
-.ar-matriz-vazia {
-  display:flex;align-items:center;gap:var(--hub-ds-space-1);min-height:52px;margin:0;box-sizing:border-box;
-  padding:var(--hub-ds-space-1);border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-sm);
+/* Modelo fixo na rolagem horizontal. */
+.ar-matriz-tabela tbody th {position:sticky;left:0;z-index:1;background:var(--hub-ds-control);color:var(--hub-ds-text);font-weight:600}
+.ar-matriz-tabela tbody td {position:relative;min-width:128px;height:1px}
+.ar-matriz-opcao {
+  position:relative;display:grid;grid-template-columns:minmax(min-content,1fr);align-items:center;gap:var(--hub-ds-space-1);
+  box-sizing:border-box;min-height:52px;margin:0;padding:var(--hub-ds-space-2);
+  border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-sm);background:var(--hub-ds-control);cursor:pointer;
 }
-.ar-matriz-opcao {background:var(--hub-ds-control);cursor:pointer}
+.ar-matriz-vazia {
+  display:flex;align-items:center;justify-content:center;gap:var(--hub-ds-space-1);min-height:52px;margin:0;box-sizing:border-box;
+  padding:var(--hub-ds-space-1);border:1px dashed var(--hub-ds-border);border-radius:var(--hub-ds-radius-sm);color:var(--hub-ds-muted);
+}
 .ar-matriz-opcao + .ar-matriz-opcao {margin-top:var(--hub-ds-space-1)}
-.ar-matriz-opcao:has(input:checked) {background:var(--hub-ds-selected);border-color:var(--hub-ds-accent)}
+.ar-matriz-opcao:hover {border-color:var(--hub-ds-accent)}
+.ar-matriz-opcao:has(input:checked) {background:var(--hub-ds-selected);border-color:var(--hub-ds-accent);box-shadow:inset 3px 0 0 var(--hub-ds-accent)}
+.ar-matriz-opcao:has(input:disabled) {opacity:.6;cursor:not-allowed}
 .ar-matriz-opcao:focus-within {outline:2px solid var(--hub-ds-focus);outline-offset:1px}
-.ar-matriz-opcao input {flex:none;width:16px;height:16px;margin:0;accent-color:var(--hub-ds-accent);cursor:pointer}
-.ar-matriz-vazia {justify-content:center;border-style:dashed;color:var(--hub-ds-muted)}
-.ar-matriz-precos {display:flex;flex:1;justify-content:space-between;gap:var(--hub-ds-space-2)}
+.ar-matriz-precos {display:flex;justify-content:space-between;gap:var(--hub-ds-space-2)}
 .ar-matriz-preco {display:flex;flex-direction:column;font-size:var(--hub-ds-text-caption);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ar-matriz-preco small {color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption)}
-.ar-matriz-preco-desconto strong {color:var(--hub-ds-text);font-size:var(--hub-ds-text-label);font-weight:750}
+.ar-matriz-preco small {color:var(--hub-ds-muted);font-size:var(--hub-ds-text-caption);font-weight:var(--hub-ds-weight-regular)}
+/* Os dois preços têm o mesmo tamanho e cor; o com desconto se diferencia só pelo negrito. */
+.ar-matriz-preco > :is(strong,span) {color:var(--hub-ds-text);font-size:var(--hub-ds-text-heading)}
+.ar-matriz-preco > strong {font-weight:var(--hub-ds-weight-bold)}
+.ar-matriz-preco > span {font-weight:var(--hub-ds-weight-regular)}
 .ar-matriz-soltos {padding:var(--hub-ds-space-2) var(--hub-ds-space-4) var(--hub-ds-space-3);border-top:1px solid var(--hub-ds-border)}
 .ar-matriz-soltos h3 {margin:0 0 var(--hub-ds-space-2);color:var(--hub-ds-muted);font:650 var(--hub-ds-text-label) var(--hub-ds-font)}
 .ar-matriz-soltos-lista {display:grid;gap:var(--hub-ds-space-1)}
 .ar-matriz-soltos .ar-matriz-opcao + .ar-matriz-opcao {margin-top:0}
-.ar-matriz-descricao {flex:1 1 40%;min-width:0;overflow-wrap:anywhere;font:600 var(--hub-ds-text-label) var(--hub-ds-font)}
-.ar-matriz-soltos .ar-matriz-precos {flex:0 0 auto;min-width:220px;font:var(--hub-ds-text-label) var(--hub-ds-font)}
+.ar-matriz-descricao {min-width:0;overflow-wrap:anywhere;font:600 var(--hub-ds-text-label) var(--hub-ds-font)}
+.ar-matriz-soltos .ar-matriz-precos {min-width:220px;font:var(--hub-ds-text-label) var(--hub-ds-font)}
 /* Cartão em edição. */
 .ar-matriz-card-edicao {border:2px solid var(--hub-ds-accent)}
 .ar-matriz-formulario {min-width:0;margin:0;padding:0;border:0}
 .ar-matriz-cabecalho-edicao {flex-wrap:wrap;gap:var(--hub-ds-space-3)}
 .ar-matriz-acoes {display:flex;gap:var(--hub-ds-space-2);margin-left:auto}
 .ar-matriz-ac {display:flex;align-items:center;gap:var(--hub-ds-space-2);font:600 var(--hub-ds-text-label) var(--hub-ds-font);color:var(--hub-ds-muted)}
-.ar-matriz-contador {padding:var(--hub-ds-space-1) var(--hub-ds-space-2);border-radius:999px;background:var(--hub-ds-warning-bg);color:var(--hub-ds-warning-text);font:650 var(--hub-ds-text-label) var(--hub-ds-font)}
+.ar-matriz-contador {padding:var(--hub-ds-space-1) var(--hub-ds-space-2);border-radius:var(--hub-ds-radius-pill);background:var(--hub-ds-warning-bg);color:var(--hub-ds-warning-text);font:650 var(--hub-ds-text-label) var(--hub-ds-font)}
 .ar-matriz-contador[hidden] {display:none}
 .ar-matriz-erro {margin:0 var(--hub-ds-space-4) var(--hub-ds-space-3);padding:var(--hub-ds-space-2) var(--hub-ds-space-3);border:1px solid var(--hub-ds-danger-text);border-radius:var(--hub-ds-radius-sm);color:var(--hub-ds-danger-text);font:600 var(--hub-ds-text-label) var(--hub-ds-font)}
 .ar-matriz-grupo-dados {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--hub-ds-space-3);padding:0 var(--hub-ds-space-4) var(--hub-ds-space-3)}
@@ -57,25 +64,77 @@
 .ar-matriz-modelo {display:grid;gap:var(--hub-ds-space-1);width:150px}
 .ar-matriz-item {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--hub-ds-space-2);padding:var(--hub-ds-space-2);border:1px solid var(--hub-ds-border);border-radius:var(--hub-ds-radius-sm)}
 .ar-matriz-item + .ar-matriz-item {margin-top:var(--hub-ds-space-1)}
-.ar-matriz-rotulo {display:flex;flex-direction:column;gap:2px;min-width:0;margin:0;color:var(--hub-ds-muted);font:var(--hub-ds-text-caption) var(--hub-ds-font)}
+.ar-matriz-rotulo {display:flex;flex-direction:column;gap:var(--hub-ds-space-0);min-width:0;margin:0;color:var(--hub-ds-muted);font:var(--hub-ds-text-caption) var(--hub-ds-font)}
 .ar-matriz-rotulo-largo {grid-column:1 / -1}
-.ar-matriz-formulario .ar-matriz-campo {width:100%;min-width:0;min-height:32px;box-sizing:border-box;padding:var(--hub-ds-space-1) var(--hub-ds-space-2);font:var(--hub-ds-text-label) var(--hub-ds-font);color:var(--hub-ds-text)}
+.ar-matriz-formulario .ar-matriz-campo {width:100%;min-width:0;min-height:var(--hub-ds-button-height);box-sizing:border-box;padding:var(--hub-ds-space-1) var(--hub-ds-space-2);font:var(--hub-ds-text-body) var(--hub-ds-font);color:var(--hub-ds-text)}
 .ar-matriz-formulario .ar-matriz-ac .ar-matriz-campo {width:auto}
 .ar-matriz-formulario .ar-matriz-campo.ar-matriz-alterado {background:var(--hub-ds-warning-bg);border-color:var(--hub-ds-warning-text);font-weight:700}
 .ar-matriz-adicionar {width:100%;min-height:104px;border:1px dashed var(--hub-ds-border);border-radius:var(--hub-ds-radius-sm);background:transparent;color:var(--hub-ds-accent);font:600 var(--hub-ds-text-label) var(--hub-ds-font);cursor:pointer}
-.ar-matriz-remover {grid-column:1 / -1;justify-self:end;border:0;padding:0;background:transparent;color:var(--hub-ds-danger-text);font:600 var(--hub-ds-text-caption) var(--hub-ds-font);cursor:pointer}
+.ar-matriz-adicionar:hover {background:var(--hub-ds-subtle)}
+.ar-matriz-adicionar:disabled {opacity:.5;cursor:not-allowed}
+.ar-matriz-remover {grid-column:1 / -1;justify-self:end;min-height:var(--hub-ds-button-height);border:0;border-radius:var(--hub-ds-radius-sm);padding:0 var(--hub-ds-space-2);background:transparent;color:var(--hub-ds-danger-text);font:600 var(--hub-ds-text-caption) var(--hub-ds-font);cursor:pointer}
 :is(.ar-matriz-adicionar,.ar-matriz-remover):focus-visible {outline:2px solid var(--hub-ds-focus);outline-offset:1px}
 .ar-matriz-incluir {display:flex;flex-wrap:wrap;gap:var(--hub-ds-space-2);padding:var(--hub-ds-space-2) var(--hub-ds-space-4) var(--hub-ds-space-3)}
 .ar-matriz-soltos-edicao {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:var(--hub-ds-space-2)}
 .ar-matriz-soltos-edicao .ar-matriz-item + .ar-matriz-item {margin-top:0}
 /* Duas colunas só quando dois cartões de 3 validades cabem com os preços lado a lado. */
-@container (max-width:1359px){
+@container (max-width:1499px){
   .ar-matriz-grade {grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:600px){
-  .ar-matriz-soltos .ar-matriz-opcao {flex-wrap:wrap}
 }
 
 .ar-matriz-chips button[draggable="true"] { cursor: grab; }
 .ar-matriz-chips button.is-arrastando { opacity: .45; }
 .ar-matriz-chips button.is-alvo { outline: 2px dashed currentColor; outline-offset: 2px; }
+
+/* Consulta em matriz: validades em pílula, preços hierarquizados, modelo fixo na rolagem. */
+.ar-matriz-tabela thead th.ar-matriz-validade {text-align:center}
+.ar-matriz-faixa {color:var(--hub-ds-muted);font:650 var(--hub-ds-text-label) var(--hub-ds-font)}
+/* A célula inteira é o alvo de seleção; a caixa fica só para leitor de tela e teclado. */
+.ar-matriz-opcao input {position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.ar-matriz-opcao .ar-matriz-descricao {grid-column:1 / -1}
+.ar-matriz-opcao .ar-matriz-precos {grid-column:1 / -1;align-items:flex-end}
+.ar-matriz-preco:not(.ar-matriz-preco-desconto) {align-items:flex-end;text-align:right}
+/* Texto só para leitor de tela. */
+.ar-matriz-sr {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Em uma coluna as células ficam largas: os preços vão para o centro, e não para os cantos. */
+@container (max-width:1499px){
+  .ar-matriz-tabela .ar-matriz-precos {justify-content:center;gap:var(--hub-ds-space-5)}
+  .ar-matriz-tabela .ar-matriz-precos .ar-matriz-preco {align-items:center;text-align:center}
+}
+
+.ar-matriz-remover:hover {background:var(--hub-ds-danger-bg)}
+/* Abaixo de 16 px o iPhone amplia a tela ao focar o campo; a escala do Design System não tem esse valor. */
+@media (max-width:700px), (pointer:coarse){
+  .ar-matriz-formulario .ar-matriz-campo {font-size:16px}
+}
+/* Ações e nomes das colunas continuam à vista em grupos longos. */
+.ar-matriz-card-edicao {overflow:clip}
+.ar-matriz-cabecalho-edicao {position:sticky;top:var(--hub-topo,0px);z-index:4;border-bottom:1px solid var(--hub-ds-border);background:var(--hub-ds-control)}
+.ar-matriz-card-edicao .ar-matriz-rolagem {max-height:calc(100dvh - var(--hub-topo,0px) - 220px);overflow:auto}
+.ar-matriz-tabela-edicao thead th {position:sticky;top:0;z-index:2}
+.ar-matriz-tabela-edicao thead th:first-child {left:0;z-index:3}
+.ar-matriz-card-edicao :is(input,select,button) {scroll-margin-top:64px}
+/* Erro junto ao campo. A borda vence o destaque de campo alterado. */
+.ar-matriz-formulario .ar-matriz-campo[aria-invalid="true"] {border:2px solid var(--hub-ds-danger-text)}
+.ar-matriz-erro-campo {margin:var(--hub-ds-space-1) 0 0;color:var(--hub-ds-danger-text);font:var(--hub-ds-weight-semibold) var(--hub-ds-text-caption) var(--hub-ds-font);text-align:left}
+.ar-matriz-com-erro {min-width:0}
+.ar-matriz-celula-validade {display:none}
+/* Tela estreita: a tabela de edição vira um bloco por modelo, com as validades empilhadas. */
+@container (max-width:699px){
+  .ar-matriz-tabela-edicao,
+  .ar-matriz-tabela-edicao :is(thead,tbody,tr,th,td) {display:block}
+  .ar-matriz-tabela.ar-matriz-tabela-edicao :is(th,td) {width:auto;min-width:0;padding:var(--hub-ds-space-1) var(--hub-ds-space-3)}
+  .ar-matriz-cabecalho-edicao {gap:var(--hub-ds-space-2);padding-block:var(--hub-ds-space-2)}
+  .ar-matriz-card-edicao .ar-matriz-rolagem {max-height:none;overflow:visible}
+  .ar-matriz-tabela-edicao thead th {position:static}
+  .ar-matriz-card-edicao :is(input,select,button) {scroll-margin-top:calc(var(--hub-topo,0px) + 130px)}
+  .ar-matriz-tabela-edicao thead th:first-child {display:none}
+  .ar-matriz-tabela-edicao thead tr::before {content:'Validades';display:block;padding:var(--hub-ds-space-2) var(--hub-ds-space-3) 0;color:var(--hub-ds-muted);background:var(--hub-ds-subtle);font-weight:var(--hub-ds-weight-semibold)}
+  .ar-matriz-tabela-edicao thead th .ar-matriz-campo {min-width:0}
+  .ar-matriz-tabela.ar-matriz-tabela-edicao tbody th {position:static;background:var(--hub-ds-subtle);padding-block:var(--hub-ds-space-2)}
+  .ar-matriz-tabela-edicao tbody tr {border-top:1px solid var(--hub-ds-border)}
+  .ar-matriz-tabela-edicao .ar-matriz-modelo {width:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ar-matriz-tabela-edicao .ar-matriz-modelo .ar-matriz-remover {grid-column:1 / -1}
+  .ar-matriz-tabela-edicao .ar-matriz-celula-validade {display:block;margin-bottom:var(--hub-ds-space-1);color:var(--hub-ds-muted);font:var(--hub-ds-weight-semibold) var(--hub-ds-text-label) var(--hub-ds-font)}
+  .ar-matriz-tabela-edicao .ar-matriz-adicionar {min-height:var(--hub-ds-control-height)}
+}

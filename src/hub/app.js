@@ -11,8 +11,9 @@ import { ativarArrasteHome, juntarOrdem, ordenarPorChaves } from './homeOrdem.js
 import './centralVidro.css';
 import './produtosVidro.css';
 import './arProdutosMatriz.css';
+import { confirmarHub } from './hubConfirmDialog.js';
 import { renderCartaoEdicao, renderCartaoGrupo, textoAlteracoes, valorAlterado } from './arProdutosMatrizView.js';
-import { alterouSku, contarAlteracoes, criarRascunho, grupoDesatualizado, montarPayload, renomearValidade } from './arProdutosMatriz.js';
+import { alterouSku, contarAlteracoes, criarRascunho, focoAposRemover, grupoDesatualizado, montarPayload, renomearValidade } from './arProdutosMatriz.js';
 import './validacoesVidro.css';
 import './configModulosVidro.css';
 import './hubNativeSelects.js';
@@ -122,8 +123,6 @@ function obterPreferenciaSidebarFixado() {
     return false;
   }
 }
-
-const ROTULOS_ORDEM_GRUPOS_AR = { equipe: 'Ordem da equipe', asc: 'A–Z', desc: 'Z–A' };
 
 const state = {
   usuario: null,
@@ -329,7 +328,6 @@ const state = {
   alterandoStatusProdutos: false,
   filtrosListaAberto: false,
   produtosListaSelecionados: [],
-  ordenacaoGruposProdutos: 'equipe',
   ordemGrupos: null,
   salvandoOrdemGrupos: false,
   modalVisualizacaoProdutos: false,
@@ -869,7 +867,11 @@ async function entrarNoHub(event) {
 }
 
 async function sair() {
-  if (edicaoMatrizAlteradaAr() && !window.confirm('Há alterações não salvas na lista de produtos. Deseja sair e descartá-las?')) return;
+  if (edicaoMatrizAlteradaAr() && !await confirmarHub({
+    titulo: 'Sair sem salvar?',
+    mensagem: 'Há alterações não salvas na lista de produtos. Elas serão perdidas.',
+    confirmar: 'Sair e descartar', cancelar: 'Continuar editando', perigo: true
+  })) return;
 
   try {
     await sairDoHub();
@@ -12299,26 +12301,21 @@ function renderListaProdutosAr() {
           </label>
           <div class="ar-products-toolbar-actions">
             ${state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update') ? '<button class="hub-ds-button ar-matriz-novo-grupo" type="button" onclick="iniciarNovoGrupoMatrizProdutosAr()">Novo grupo</button>' : ''}
-            <div class="ar-products-filter-menu">
+            <div class="ar-products-filter-menu" onkeydown="tratarTecladoFiltrosListaAr(event)">
               <button
-                class="secondary-btn ar-products-filter-btn ${totalFiltrosAtivos ? 'has-active-filters' : ''}"
+                class="secondary-btn hub-ds-icon-button ar-products-filter-btn ${totalFiltrosAtivos ? 'has-active-filters' : ''}"
                 type="button"
                 onclick="alternarFiltrosListaProdutosAr()"
                 aria-label="${escapeAttr(rotuloBotaoFiltros)}"
+                aria-haspopup="dialog"
+                aria-controls="ar-products-filtros"
                 aria-expanded="${state.ar.filtrosListaAberto ? 'true' : 'false'}"
                 title="${escapeAttr(rotuloBotaoFiltros)}"
               >
-                <i class="ar-products-filter-icon" data-lucide="filter" aria-hidden="true"></i>Filtros${totalFiltrosAtivos ? ` (${totalFiltrosAtivos})` : ''}
+                <i class="ar-products-filter-icon" data-lucide="filter" aria-hidden="true"></i>
               </button>
               ${state.ar.filtrosListaAberto ? renderDropdownFiltrosListaProdutosAr() : ''}
             </div>
-            <details class="ar-products-sort-menu">
-              <summary class="secondary-btn ar-products-settings-btn" aria-label="Ordenar grupos" title="Ordenar grupos"><span data-produtos-ordem>${ROTULOS_ORDEM_GRUPOS_AR[state.ar.ordenacaoGruposProdutos]}</span></summary>
-              <div class="ar-products-sort-dropdown" role="group" aria-label="Ordenar grupos de produtos">
-                <span>Ordem dos grupos</span>
-                ${Object.entries(ROTULOS_ORDEM_GRUPOS_AR).map(([modo, rotulo]) => `<button type="button" data-ordem="${modo}" class="${state.ar.ordenacaoGruposProdutos === modo ? 'is-selected' : ''}" aria-pressed="${state.ar.ordenacaoGruposProdutos === modo}" onclick="definirOrdenacaoGruposProdutosAr('${modo}')">${rotulo}</button>`).join('')}
-              </div>
-            </details>
           </div>
         </div>
       <div id="ar_produtos_lista_resultado">
@@ -12482,7 +12479,8 @@ function renderCartaoEdicaoMatrizAr() {
     alteracoes: contarAlteracoes(edicao.original, edicao.rascunho),
     salvando: edicao.salvando,
     opcoes: obterOpcoesEdicaoMatrizAr(edicao),
-    erro: edicao.erro
+    erro: edicao.erro,
+    alvo: edicao.alvo
   }, { escapeHtml, escapeAttr });
 }
 
@@ -12494,12 +12492,39 @@ function edicaoMatrizAlteradaAr() {
 }
 
 // Devolve false quando há gravação em curso ou o usuário prefere continuar editando.
-function descartarEdicaoMatrizAr(pergunta) {
-  if (state.ar.edicaoMatriz?.salvando) return false;
-  if (edicaoMatrizAlteradaAr() && !window.confirm(pergunta)) return false;
+async function descartarEdicaoMatrizAr(mensagem) {
+  const edicao = state.ar.edicaoMatriz;
+  if (edicao?.salvando) return false;
+  if (edicaoMatrizAlteradaAr()) {
+    const descartar = await confirmarHub({
+      titulo: 'Descartar alterações?', mensagem,
+      confirmar: 'Descartar', cancelar: 'Continuar editando', perigo: true
+    });
+    // A edição pode ter mudado enquanto a pergunta estava aberta.
+    if (!descartar || state.ar.edicaoMatriz !== edicao) return false;
+  }
 
   state.ar.edicaoMatriz = null;
   return true;
+}
+
+// O cartão do grupo volta à consulta: devolve o foco ao Editar dele, ou à barra se ele não estiver visível.
+function focarGrupoMatrizAr(nomeGrupo) {
+  const editar = Array.from(document.querySelectorAll('.ar-matriz-editar'))
+    .find(botao => botao.dataset.group === nomeGrupo);
+
+  (editar || document.querySelector('.ar-matriz-novo-grupo'))?.focus();
+}
+
+// Ao corrigir o campo apontado, a mensagem some.
+function limparErroCampoMatrizAr(elemento) {
+  if (!elemento.getAttribute('aria-invalid')) return;
+
+  elemento.removeAttribute('aria-invalid');
+  elemento.removeAttribute('aria-describedby');
+  document.getElementById('ar-matriz-erro-campo')?.remove();
+  state.ar.edicaoMatriz.erro = '';
+  state.ar.edicaoMatriz.alvo = null;
 }
 
 function focarEdicaoMatrizAr(seletor = '') {
@@ -12510,14 +12535,14 @@ function focarEdicaoMatrizAr(seletor = '') {
   campo?.focus({ preventScroll: !seletor });
 }
 
-function abrirEdicaoMatrizAr(dados) {
+async function abrirEdicaoMatrizAr(dados) {
   if (!pode('painel_ar.produtos', 'update') || state.ar.listaStatusProdutos !== 'ativo') {
     definirMensagemListaProdutosAr('Seu usuário não possui permissão para editar produtos.');
     atualizarListaProdutosDomAr();
     return;
   }
 
-  if (!descartarEdicaoMatrizAr('Existem alterações não salvas. Deseja descartá-las?')) return;
+  if (!await descartarEdicaoMatrizAr('As alterações não salvas do grupo aberto serão perdidas.')) return;
 
   // O cartão em edição não tem caixas de seleção: os produtos dele saem da seleção.
   const idsEmEdicao = new Set((dados.produtos || []).map(produto => produto.id));
@@ -12552,11 +12577,13 @@ function iniciarNovoGrupoMatrizProdutosAr() {
   abrirEdicaoMatrizAr({ nome: '', novo: true });
 }
 
-function cancelarEdicaoMatrizProdutosAr() {
-  if (!descartarEdicaoMatrizAr('Deseja cancelar e descartar as alterações deste grupo?')) return;
+async function cancelarEdicaoMatrizProdutosAr() {
+  const original = state.ar.edicaoMatriz?.original;
+  if (!await descartarEdicaoMatrizAr('As alterações deste grupo serão perdidas.')) return;
 
   definirMensagemListaProdutosAr('');
   atualizarListaProdutosDomAr();
+  focarGrupoMatrizAr(original?.nome);
 }
 
 // Digitar atualiza o rascunho e o contador sem redesenhar o cartão, para não perder o foco.
@@ -12589,6 +12616,7 @@ function alterarCampoMatrizProdutosAr(elemento) {
   if (!alvo) return;
 
   alvo[campo] = elemento.value;
+  limparErroCampoMatrizAr(elemento);
   if (original !== undefined) elemento.classList.toggle('ar-matriz-alterado', valorAlterado(campo, original, elemento.value));
   atualizarContadorEdicaoMatrizAr();
 }
@@ -12598,13 +12626,15 @@ function renomearValidadeMatrizProdutosAr(elemento) {
   if (!edicao || edicao.salvando) return;
 
   const indice = Number(elemento.dataset.coluna);
+  limparErroCampoMatrizAr(elemento);
   const erro = renomearValidade(edicao.rascunho, indice, elemento.value, obterOpcoesEdicaoMatrizAr(edicao).validades);
 
   const validade = edicao.rascunho.validades[indice];
   elemento.value = validade;
+  document.querySelectorAll(`[data-celula-coluna="${indice}"]`).forEach(titulo => { titulo.textContent = validade; });
   elemento.classList.toggle('ar-matriz-alterado', !edicao.original.validades.includes(validade)
     && edicao.rascunho.linhas.some(linha => linha.celulas[validade]?.some(item => item.id)));
-  if (erro) window.alert(erro);
+  if (erro) window.hubToast?.error(erro);
   atualizarContadorEdicaoMatrizAr();
 }
 
@@ -12662,25 +12692,36 @@ window.addEventListener('beforeunload', event => {
   event.returnValue = '';
 });
 
-function removerLinhaMatrizAr(linha) {
-  alterarEstruturaEdicaoMatrizAr(rascunho => {
-    const itens = Object.values(rascunho.linhas[linha].celulas).flat();
-    if (itens.length && !window.confirm('Remover a linha e os produtos novos dela?')) return '';
+// Pergunta antes de remover produtos novos; recusar deixa tudo como está.
+async function confirmarRemocaoMatrizAr(temProdutos, titulo, mensagem) {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando) return false;
+  if (!temProdutos) return true;
 
+  const remover = await confirmarHub({ titulo, mensagem, confirmar: 'Remover', perigo: true });
+  return remover && state.ar.edicaoMatriz === edicao;
+}
+
+async function removerLinhaMatrizAr(linha) {
+  const temProdutos = Object.values(state.ar.edicaoMatriz?.rascunho.linhas[linha]?.celulas || {}).flat().length > 0;
+  if (!await confirmarRemocaoMatrizAr(temProdutos, 'Remover a linha?', 'Os produtos novos dela também serão removidos.')) return;
+
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
     rascunho.linhas.splice(linha, 1);
-    return '';
+    return focoAposRemover(rascunho, 'linha', linha);
   });
 }
 
-function removerValidadeMatrizAr(coluna) {
+async function removerValidadeMatrizAr(coluna) {
+  const rascunhoAtual = state.ar.edicaoMatriz?.rascunho;
+  const temProdutos = Boolean(rascunhoAtual?.linhas.some(linha => linha.celulas[rascunhoAtual.validades[coluna]]?.length));
+  if (!await confirmarRemocaoMatrizAr(temProdutos, 'Remover a coluna?', 'Os produtos novos dela também serão removidos.')) return;
+
   alterarEstruturaEdicaoMatrizAr(rascunho => {
     const validade = rascunho.validades[coluna];
-    const temItens = rascunho.linhas.some(linha => linha.celulas[validade]?.length);
-    if (temItens && !window.confirm('Remover a coluna e os produtos novos dela?')) return '';
-
     rascunho.linhas.forEach(linha => delete linha.celulas[validade]);
     rascunho.validades.splice(coluna, 1);
-    return '';
+    return focoAposRemover(rascunho, 'validade', coluna);
   });
 }
 
@@ -12692,10 +12733,14 @@ async function salvarEdicaoMatrizProdutosAr() {
     // Não traz o usuário de volta caso ele já tenha saído da tela.
     if (document.getElementById('ar_produtos_lista_resultado')) atualizarListaProdutosDomAr();
   };
-  const falhar = mensagem => {
+  // Só move o foco se o redesenho o deixou solto, sem tirá-lo de onde a pessoa está.
+  const focoSolto = () => !document.activeElement || document.activeElement === document.body;
+  const falhar = (mensagem, alvo = null) => {
     edicao.salvando = false;
     edicao.erro = mensagem;
+    edicao.alvo = alvo;
     redesenhar();
+    if (focoSolto()) focarEdicaoMatrizAr(alvo ? '[aria-invalid="true"]' : '[data-salvar]');
   };
 
   if (!pode('painel_ar.produtos', 'update')) {
@@ -12704,16 +12749,21 @@ async function salvarEdicaoMatrizProdutosAr() {
   }
 
   // Perguntado antes da conferência, para nada se interpor entre ela e a gravação.
-  if (
-    alterouSku(edicao.original, edicao.rascunho)
-    && !window.confirm('A alteração de SKU será usada nos próximos links gerados. Deseja continuar?')
-  ) return;
+  if (alterouSku(edicao.original, edicao.rascunho)) {
+    const seguir = await confirmarHub({
+      titulo: 'Alterar SKU?',
+      mensagem: 'O novo SKU será usado nos próximos links gerados.',
+      confirmar: 'Salvar alterações', cancelar: 'Voltar'
+    });
+    if (!seguir || state.ar.edicaoMatriz !== edicao || edicao.salvando) return;
+  }
 
   // A sessão pode ter sido encerrada enquanto a resposta não chegava.
   const abandonada = () => state.ar.edicaoMatriz !== edicao;
 
   edicao.salvando = true;
   edicao.erro = '';
+  edicao.alvo = null;
   definirMensagemListaProdutosAr('');
   redesenhar();
 
@@ -12742,13 +12792,13 @@ async function salvarEdicaoMatrizProdutosAr() {
     return;
   }
 
-  const { erro, ...payload } = montarPayload(edicao.original, edicao.rascunho, {
+  const { erro, alvo, ...payload } = montarPayload(edicao.original, edicao.rascunho, {
     produtos: state.ar.produtos,
     grupos: [...state.ar.produtos, ...state.ar.produtosInativos].map(obterGrupoProdutoListaAr)
   });
 
   if (erro) {
-    falhar(erro);
+    falhar(erro, alvo);
     return;
   }
 
@@ -12775,6 +12825,7 @@ async function salvarEdicaoMatrizProdutosAr() {
 
     definirMensagemListaProdutosAr('Grupo salvo com sucesso.', 'sucesso');
     redesenhar();
+    if (focoSolto()) focarGrupoMatrizAr(payload.grupo);
   } catch (erroGravacao) {
     falhar(erroGravacao.message || 'Não foi possível salvar o grupo de produtos.');
   }
@@ -12804,57 +12855,33 @@ function renderMensagemListaProdutosAr() {
 }
 
 function renderDropdownFiltrosListaProdutosAr() {
-  const grupos = ordenarNomesGruposProdutosAr(obterOpcoesFiltroListaProdutosAr('grupo'));
   const acs = obterOpcoesFiltroListaProdutosAr('ac');
 
   return `
-    <div class="ar-products-filter-dropdown">
+    <div class="ar-products-filter-dropdown" id="ar-products-filtros" role="dialog" aria-label="Filtros da lista de produtos" tabindex="-1">
       <div class="ar-products-filter-content">
-       <fieldset class="ar-products-filter-group">
-        <legend>Grupo do produto</legend>
-        <small>Selecione um ou mais grupos para filtrar.</small>
-        <div class="ar-products-filter-group-options">
-          ${grupos.map(grupo => {
-            const selecionado = (state.ar.listaGrupos || []).includes(grupo);
+        <label class="hub-ds-field">
+          <span>Status do produto</span>
+          <select class="hub-ds-input" id="ar-products-filtro-status" onchange="alterarStatusListaProdutosAr(this.value)">
+            <option value="ativo" ${state.ar.listaStatusProdutos === 'ativo' ? 'selected' : ''}>Ativos</option>
+            <option value="inativo" ${state.ar.listaStatusProdutos === 'inativo' ? 'selected' : ''}>Inativos</option>
+          </select>
+        </label>
 
-            return `
-              <label class="ar-products-filter-group-option">
-                <input
-                  type="checkbox"
-                  value="${escapeAttr(grupo)}"
-                  ${selecionado ? 'checked' : ''}
-                  onchange="alternarFiltroGrupoListaProdutosAr(this.value, this.checked)"
-                >
-                <span>${escapeHtml(grupo)}</span>
-              </label>
-            `;
-          }).join('')}
-        </div>
-       </fieldset>
-
-      <label class="ar-products-filter-ac">
-        <span>Status do produto</span>
-        <select onchange="alterarStatusListaProdutosAr(this.value)">
-          <option value="ativo" ${state.ar.listaStatusProdutos === 'ativo' ? 'selected' : ''}>Ativos</option>
-          <option value="inativo" ${state.ar.listaStatusProdutos === 'inativo' ? 'selected' : ''}>Inativos</option>
-        </select>
-      </label>
-
-      <label class="ar-products-filter-ac">
-        <span>AC</span>
-        <select onchange="alterarFiltroListaProdutosAr('ac', this.value)">
-          <option value="">Todas</option>
-          ${acs.map(ac => `<option value="${escapeAttr(ac)}" ${state.ar.listaAc === ac ? 'selected' : ''}>${escapeHtml(ac)}</option>`).join('')}
-        </select>
-      </label>
+        <label class="hub-ds-field">
+          <span>AC</span>
+          <select class="hub-ds-input" onchange="alterarFiltroListaProdutosAr('ac', this.value)">
+            <option value="">Todas</option>
+            ${acs.map(ac => `<option value="${escapeAttr(ac)}" ${state.ar.listaAc === ac ? 'selected' : ''}>${escapeHtml(ac)}</option>`).join('')}
+          </select>
+        </label>
       </div>
 
       <div class="ar-products-filter-footer">
-        <button class="secondary-btn ar-products-clear-filters" type="button" onclick="limparFiltrosListaProdutosAr()">Limpar filtros</button>
-        <button class="save-btn ar-products-apply-filters" type="button" onclick="aplicarFiltrosListaProdutosAr()">Aplicar</button>
+        <button class="hub-ds-button" type="button" onclick="limparFiltrosListaProdutosAr()">Limpar filtros</button>
+        <button class="hub-ds-button hub-ds-button--primary" type="button" onclick="fecharFiltrosListaProdutosAr()">Concluir</button>
       </div>
-      </div>
-    </details>
+    </div>
   `;
 }
 
@@ -12930,8 +12957,8 @@ function obterOpcoesFiltroListaProdutosAr(tipo) {
 }
 
 function contarFiltrosListaProdutosAr() {
-  return (state.ar.listaGrupos || []).length + (state.ar.listaAc ? 1 : 0)
-    + (state.ar.listaStatusProdutos === 'inativo' ? 1 : 0);
+  // Os grupos são filtrados pelos botões acima da matriz e não entram na contagem do menu.
+  return (state.ar.listaAc ? 1 : 0) + (state.ar.listaStatusProdutos === 'inativo' ? 1 : 0);
 }
 
 function obterProdutosBaseListaProdutosAr() {
@@ -12980,10 +13007,7 @@ function agruparProdutosListaAr(produtos) {
 
 // Cartões, botões e filtro usam a mesma ordem.
 function ordenarNomesGruposProdutosAr(nomes) {
-  const modo = state.ar.ordenacaoGruposProdutos;
-  if (modo === 'equipe') return ordenarGrupos(nomes, state.ar.ordemGrupos || []);
-  const alfabeticos = ordenarGrupos(nomes);
-  return modo === 'desc' ? alfabeticos.reverse() : alfabeticos;
+  return ordenarGrupos(nomes, state.ar.ordemGrupos || []);
 }
 
 function renderOpcoesProdutosAr() {
@@ -13443,7 +13467,6 @@ function atualizarListaProdutosDomAr() {
   resultado.innerHTML = renderTabelaProdutosAr();
   atualizarSelecaoProdutosAr();
   document.getElementById('produtos-total').textContent = produtosFiltradosAr().length;
-  document.querySelector('[data-produtos-ordem]').textContent = state.ar.ordenacaoGruposProdutos === 'desc' ? 'Z–A' : 'A–Z';
 
   aplicarIconesLucideHub(resultado);
 }
@@ -13452,18 +13475,44 @@ function fecharFiltrosListaAoClicarForaAr(event) {
   if (!state.ar.filtrosListaAberto || state.ar.aba !== 'produtos') return;
   if (event.target.closest('.ar-products-filter-menu')) return;
 
+  removerFiltrosListaProdutosAr();
+}
+
+// Fecha sem redesenhar a tela, para não tirar o foco de onde a pessoa clicou.
+function removerFiltrosListaProdutosAr() {
   state.ar.filtrosListaAberto = false;
-  renderPainelAr();
+  document.querySelector('.ar-products-filter-dropdown')?.remove();
+  document.querySelector('.ar-products-filter-btn')?.setAttribute('aria-expanded', 'false');
+}
+
+function fecharFiltrosListaProdutosAr() {
+  removerFiltrosListaProdutosAr();
+  document.querySelector('.ar-products-filter-btn')?.focus();
 }
 
 function alternarFiltrosListaProdutosAr() {
-  state.ar.filtrosListaAberto = !state.ar.filtrosListaAberto;
-  renderPainelAr();
+  if (state.ar.filtrosListaAberto) {
+    fecharFiltrosListaProdutosAr();
+    return;
+  }
+
+  state.ar.filtrosListaAberto = true;
+  renderListaComFocoNoFiltroAr();
 }
 
-function aplicarFiltrosListaProdutosAr() {
-  state.ar.filtrosListaAberto = false;
+function tratarTecladoFiltrosListaAr(event) {
+  if (event.key !== 'Escape' || !state.ar.filtrosListaAberto) return;
+
+  // O Esc global recolhe o menu lateral; aqui ele só fecha os filtros.
+  event.preventDefault();
+  event.stopPropagation();
+  fecharFiltrosListaProdutosAr();
+}
+
+// Redesenha a tela e devolve o foco ao menu de filtros, se ele continuar aberto.
+function renderListaComFocoNoFiltroAr() {
   renderPainelAr();
+  if (state.ar.filtrosListaAberto) document.getElementById('ar-products-filtro-status')?.focus();
 }
 
 function alterarFiltroListaProdutosAr(tipo, valor) {
@@ -13471,14 +13520,15 @@ function alterarFiltroListaProdutosAr(tipo, valor) {
     state.ar.listaAc = valor;
   }
 
-  renderPainelAr();
+  atualizarListaProdutosDomAr();
+  atualizarIndicadorFiltrosListaProdutosAr();
 }
 
 async function alterarStatusListaProdutosAr(status) {
   if (!['ativo', 'inativo'].includes(status) || state.ar.listaStatusProdutos === status) return;
 
-  if (!descartarEdicaoMatrizAr('Existem alterações não salvas. Deseja descartá-las e trocar o status?')) {
-    renderPainelAr();
+  if (!await descartarEdicaoMatrizAr('Trocar o status descarta as alterações não salvas.')) {
+    renderListaComFocoNoFiltroAr();
     return;
   }
 
@@ -13488,12 +13538,12 @@ async function alterarStatusListaProdutosAr(status) {
   state.ar.tipoMensagemProdutosLista = '';
 
   if (status !== 'inativo' || state.ar.produtosInativosCarregados) {
-    renderPainelAr();
+    renderListaComFocoNoFiltroAr();
     return;
   }
 
   state.ar.produtosInativosCarregando = true;
-  renderPainelAr();
+  renderListaComFocoNoFiltroAr();
 
   try {
     const response = await chamarApi('getArProductsByStatus', { status: 'inativo' });
@@ -13505,7 +13555,7 @@ async function alterarStatusListaProdutosAr(status) {
     state.ar.tipoMensagemProdutosLista = 'erro';
   } finally {
     state.ar.produtosInativosCarregando = false;
-    renderPainelAr();
+    renderListaComFocoNoFiltroAr();
   }
 }
 
@@ -13524,10 +13574,17 @@ function alternarFiltroGrupoListaProdutosAr(grupo, selecionado) {
 }
 
 function limparFiltrosListaProdutosAr() {
-  state.ar.listaGrupos = [];
   state.ar.listaAc = '';
-  state.ar.listaStatusProdutos = 'ativo';
-  renderPainelAr();
+
+  // A seleção de inativos não vale para a lista de ativos.
+  if (state.ar.listaStatusProdutos === 'inativo') {
+    state.ar.listaStatusProdutos = 'ativo';
+    state.ar.produtosListaSelecionados = [];
+    state.ar.mensagemProdutosLista = '';
+    state.ar.tipoMensagemProdutosLista = '';
+  }
+
+  renderListaComFocoNoFiltroAr();
 }
 
 async function alterarStatusProdutosSelecionadosAr(status) {
@@ -13691,23 +13748,8 @@ async function copiarVisualizacaoProdutosClienteAr() {
   }
 }
 
-function definirOrdenacaoGruposProdutosAr(ordem) {
-  if (!ROTULOS_ORDEM_GRUPOS_AR[ordem]) return;
-  state.ar.ordenacaoGruposProdutos = ordem;
-  document.querySelector('.ar-products-sort-menu')?.removeAttribute('open');
-  document.querySelectorAll('.ar-products-sort-dropdown button').forEach(botao => {
-    const selecionado = botao.dataset.ordem === ordem;
-    botao.classList.toggle('is-selected', selecionado);
-    botao.setAttribute('aria-pressed', String(selecionado));
-  });
-  const rotulo = document.querySelector('[data-produtos-ordem]');
-  if (rotulo) rotulo.textContent = ROTULOS_ORDEM_GRUPOS_AR[ordem];
-  atualizarListaProdutosDomAr();
-}
-
 function podeArrastarGruposProdutosAr() {
-  return state.ar.ordenacaoGruposProdutos === 'equipe'
-    && Array.isArray(state.ar.ordemGrupos)
+  return Array.isArray(state.ar.ordemGrupos)
     && !state.ar.salvandoOrdemGrupos
     && pode('painel_ar.produtos', 'update');
 }
@@ -17269,7 +17311,6 @@ Object.assign(window, {
   aplicarLoteGlobalPermissoesPerfil,
   salvarPermissoesPerfilAdmin,
   alterarFiltroListaProdutosAr,
-  alternarFiltroGrupoListaProdutosAr,
   alterarStatusListaProdutosAr,
   alterarStatusProdutosSelecionadosAr,
   executarAcaoParceirosIndicacaoAdmin,
@@ -17301,7 +17342,8 @@ Object.assign(window, {
   alternarFiltrosSenhas,
   limparFiltrosSenhas,
   alternarFiltrosListaProdutosAr,
-  aplicarFiltrosListaProdutosAr,
+  fecharFiltrosListaProdutosAr,
+  tratarTecladoFiltrosListaAr,
   aplicarBuscaParceirosIndicacaoAdmin,
   navegarMenuSidebarHub,
   alternarFavoritoLink,
@@ -17329,7 +17371,6 @@ Object.assign(window, {
   removerLinhaMatrizAr,
   removerValidadeMatrizAr,
   alternarTema,
-  definirOrdenacaoGruposProdutosAr,
   abrirVisualizacaoProdutosClienteAr,
   alternarCheckboxPermissaoUsuarioGrupo,
   descartarAlteracoesPermissoesUsuarioAdmin,
