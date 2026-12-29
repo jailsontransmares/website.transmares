@@ -1,3 +1,4 @@
+import { lerPreco } from './arPrecos.js';
 import { instalarCascataHub } from './menuCascata.js';
 import { atualizarMenuLateral } from './menuLateral.js';
 import './style.css';
@@ -15346,54 +15347,7 @@ function formatarMoedaProdutoAr(valor) {
 }
 
 function parseMoedaAr(valor) {
-  if (valor === '' || valor == null) {
-    return null;
-  }
-
-  let texto = String(valor)
-    .trim()
-    .replace(/[^\d,.-]/g, '');
-
-  if (!texto) {
-    return null;
-  }
-
-  const negativo = texto.includes('-');
-  texto = texto.replace(/-/g, '');
-
-  const temVirgula = texto.includes(',');
-  const temPonto = texto.includes('.');
-
-  let normalizado = texto;
-
-  if (temVirgula && temPonto) {
-    const ultimaVirgula = texto.lastIndexOf(',');
-    const ultimoPonto = texto.lastIndexOf('.');
-
-    if (ultimaVirgula > ultimoPonto) {
-      normalizado = texto.replace(/\./g, '').replace(',', '.');
-    } else {
-      normalizado = texto.replace(/,/g, '');
-    }
-  } else if (temVirgula) {
-    normalizado = texto.replace(/\./g, '').replace(',', '.');
-  } else if (temPonto) {
-    const partes = texto.split('.');
-    const ultimaParte = partes[partes.length - 1];
-
-    if (ultimaParte.length <= 2) {
-      normalizado = texto.replace(/,/g, '');
-    } else {
-      normalizado = texto.replace(/\./g, '');
-    }
-  } else if (/^\d+$/.test(texto) && texto.length > 3) {
-    normalizado = String(Number(texto) / 100);
-  }
-
-  const numero = Number(normalizado);
-  const valorFinal = negativo ? -numero : numero;
-
-  return Number.isNaN(valorFinal) ? null : valorFinal;
+  return lerPreco(valor);
 }
 
 function formatarMoedaNumeroAr(valor) {
