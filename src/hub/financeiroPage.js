@@ -191,92 +191,9 @@ function renderSeletorEmpresa({ empresas, empresaId, escapeHtml, escapeAttr }) {
   `;
 }
 
-function obterFaixaNavegacaoFinanceiro() {
-  const largura = typeof window === 'undefined' ? 1280 : window.innerWidth;
-  if (largura <= 480) return 'compact';
-  if (largura <= 760) return 'mobile';
-  if (largura <= 1000) return 'tablet';
-  return 'desktop';
-}
-
-const LIMITES_SUBNAVEGACAO_FINANCEIRO = {
-  compact: 2,
-  mobile: 3,
-  tablet: 4
-};
-
 function submoduloFinanceiroAtivo(state, secao, aba) {
   const chave = `home.financeiro.${secao}.${aba}`;
   return state.submoduleEnabled ? state.submoduleEnabled(chave) : true;
-}
-
-function distribuirNavegacaoFinanceiro(itens, limites = {}) {
-  const faixa = obterFaixaNavegacaoFinanceiro();
-  const limite = limites[faixa] || itens.length;
-  return {
-    principais: itens.slice(0, limite),
-    secundarias: itens.slice(limite)
-  };
-}
-
-function renderMaisFinanceiro({ itens, ativoId, renderItem, id }) {
-  if (!itens.length) return '';
-
-  const ativo = itens.some(item => item.id === ativoId);
-
-  return `
-      <div class="hub-responsive-more">
-      <button
-        class="hub-responsive-more-trigger ${ativo ? 'is-active' : ''}"
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded="false"
-        aria-controls="${id}"
-        data-fin-more-trigger
-      >
-        <span>Mais</span><span aria-hidden="true">⌄</span>
-      </button>
-      <div id="${id}" class="hub-responsive-more-menu" role="menu" aria-label="Mais opções" hidden>
-        ${itens.map(item => renderItem(item, 'hub-responsive-more-item').replace('<button ', '<button role="menuitem" ')).join('')}
-      </div>
-    </div>
-  `;
-}
-
-function renderNavegacao({ secoes, secaoAtiva, escapeHtml, escapeAttr }) {
-  const abreviacoes = {
-    dashboard: 'Resumo',
-    lancamentos: 'Lançar',
-    conciliacao: 'Conciliar',
-    cartoes: 'Cartões',
-    relatorios: 'Relatórios',
-    cadastros: 'Cadastros',
-    configuracoes: 'Ajustes'
-  };
-  const renderTab = (secao, classe = '') => `
-    <button
-      class="fin-section-tab hub-module-nav-item ${classe} ${secao.id === secaoAtiva ? 'is-active' : ''}"
-      type="button"
-      data-fin-route="${escapeAttr(secao.id)}"
-      aria-label="${escapeAttr(secao.nome)}"
-      title="${escapeAttr(secao.nome)}"
-      ${secao.id === secaoAtiva ? 'aria-current="page"' : ''}
-    >
-      <span class="fin-section-tab-label hub-module-nav-label">${escapeHtml(secao.nome)}</span>
-      <span class="fin-section-tab-short hub-module-nav-short" aria-hidden="true">${escapeHtml(abreviacoes[secao.id] || secao.nome)}</span>
-    </button>
-  `;
-  const { principais, secundarias } = distribuirNavegacaoFinanceiro(secoes, {
-    ...LIMITES_SUBNAVEGACAO_FINANCEIRO,
-    desktop: secoes.length
-  });
-
-  return `
-    <nav class="fin-section-tabs hub-module-nav" aria-label="Navegação do Financeiro">
-      ${principais.map(secao => renderTab(secao)).join('')}
-      ${renderMaisFinanceiro({ itens: secundarias, ativoId: secaoAtiva, renderItem: renderTab, id: 'fin-section-more-menu' })}
-    </nav>
-  `;
 }
 
 function renderMetricaCadastro(label, valor) {
@@ -394,97 +311,6 @@ function renderLinhaResumo(label, valor, detalhe = '') {
       <strong>${valor}</strong>
       ${detalhe ? `<small>${detalhe}</small>` : ''}
     </div>
-  `;
-}
-
-function renderCadastrosTabs({ state }) {
-  const renderTab = (aba, classe = '') => `
-    <button
-      class="fin-subtab hub-subnav-item ${classe} ${state.cadastroAba === aba.id ? 'is-active active' : ''}"
-      role="tab"
-      type="button"
-      data-fin-cadastro-tab="${aba.id}"
-      aria-selected="${state.cadastroAba === aba.id}"
-    >
-      ${aba.nome}
-    </button>
-  `;
-  const abasAtivas = FINANCEIRO_CADASTRO_ABAS.filter(aba => submoduloFinanceiroAtivo(state, 'cadastros', aba.id));
-  const { principais, secundarias } = distribuirNavegacaoFinanceiro(abasAtivas, {
-    ...LIMITES_SUBNAVEGACAO_FINANCEIRO,
-    desktop: abasAtivas.length
-  });
-
-  return `
-    <nav class="fin-subtabs hub-subnav hub-responsive-subnav" role="tablist" aria-label="Cadastros financeiros">
-      ${principais.map(aba => renderTab(aba)).join('')}
-      ${renderMaisFinanceiro({ itens: secundarias, ativoId: state.cadastroAba, renderItem: renderTab, id: 'fin-cadastros-more-menu' })}
-    </nav>
-  `;
-}
-
-function renderLancamentosTabs({ state }) {
-  const abreviacoes = {
-    titulos: 'Tít.',
-    receber: 'Receber',
-    pagar: 'Pagar',
-    parcelas: 'Parcel.',
-    recorrentes: 'Recorr.',
-    rateios: 'Rateios',
-    baixas: 'Baixas'
-  };
-
-  const renderTab = (aba, classe = '') => `
-    <button
-      class="fin-lancamento-tab hub-subnav-item ${classe} ${state.lancamentoAba === aba.id ? 'is-active' : ''}"
-      role="tab"
-      type="button"
-      data-fin-lancamento-tab="${aba.id}"
-      aria-selected="${state.lancamentoAba === aba.id}"
-      aria-label="${aba.nome}"
-      title="${aba.nome}"
-    >
-      <span class="fin-lancamento-tab-label">${aba.nome}</span>
-      <span class="fin-lancamento-tab-short" aria-hidden="true">${abreviacoes[aba.id] || aba.nome}</span>
-    </button>
-  `;
-  const abasAtivas = FINANCEIRO_LANCAMENTO_ABAS.filter(aba => submoduloFinanceiroAtivo(state, 'lancamentos', aba.id));
-  const { principais, secundarias } = distribuirNavegacaoFinanceiro(abasAtivas, {
-    ...LIMITES_SUBNAVEGACAO_FINANCEIRO,
-    desktop: abasAtivas.length
-  });
-
-  return `
-    <nav class="fin-lancamento-tabs hub-subnav hub-responsive-subnav" role="tablist" aria-label="Lançamentos financeiros">
-      ${principais.map(aba => renderTab(aba)).join('')}
-      ${renderMaisFinanceiro({ itens: secundarias, ativoId: state.lancamentoAba, renderItem: renderTab, id: 'fin-lancamentos-more-menu' })}
-    </nav>
-  `;
-}
-
-function renderConfiguracoesTabs({ state }) {
-  const renderTab = (aba, classe = '') => `
-    <button
-      class="fin-subtab hub-subnav-item ${classe} ${state.configuracaoAba === aba.id ? 'is-active active' : ''}"
-      role="tab"
-      type="button"
-      data-fin-config-tab="${aba.id}"
-      aria-selected="${state.configuracaoAba === aba.id}"
-    >
-      ${aba.nome}
-    </button>
-  `;
-  const abasAtivas = FINANCEIRO_CONFIG_ABAS.filter(aba => submoduloFinanceiroAtivo(state, 'configuracoes', aba.id));
-  const { principais, secundarias } = distribuirNavegacaoFinanceiro(abasAtivas, {
-    ...LIMITES_SUBNAVEGACAO_FINANCEIRO,
-    desktop: abasAtivas.length
-  });
-
-  return `
-    <nav class="fin-subtabs hub-subnav hub-responsive-subnav" role="tablist" aria-label="Configuracoes financeiras">
-      ${principais.map(aba => renderTab(aba)).join('')}
-      ${renderMaisFinanceiro({ itens: secundarias, ativoId: state.configuracaoAba, renderItem: renderTab, id: 'fin-configuracoes-more-menu' })}
-    </nav>
   `;
 }
 
@@ -872,7 +698,6 @@ function renderCadastros({ state, escapeHtml, escapeAttr }) {
           <div class="fin-operational-toolbar">
             <div>
               <span class="ar-eyebrow">Cadastros</span>
-              ${renderCadastrosTabs({ state })}
               <strong>${escapeHtml(aba.nome)}</strong>
               <p>${escapeHtml(aba.descricao)}</p>
             </div>
@@ -1223,7 +1048,6 @@ function renderLancamentos({ state, escapeHtml, escapeAttr }) {
   return `
     <div class="fin-cadastros-layout">
       <div class="fin-lancamentos-toolbar">
-        ${renderLancamentosTabs({ state })}
         <div class="fin-toolbar-actions">
           <button class="save-btn" type="button" data-fin-action="open-lancamento-modal" ${operacional.loading ? 'disabled' : ''}>
             + Incluir
@@ -2250,7 +2074,6 @@ function renderConfiguracoes({ state, escapeHtml, escapeAttr }) {
         : `
           <div class="fin-subarea-header">
             <span class="ar-eyebrow">Configurações</span>
-            ${renderConfiguracoesTabs({ state })}
             <strong>${escapeHtml(aba.nome)}</strong>
           </div>
           ${conteudo[aba.id]()}
@@ -2373,12 +2196,6 @@ export function renderFinanceiroPagina({
               })}
             </div>
             <p>${escapeHtml(secao.descricao)}</p>
-            ${renderNavegacao({
-              secoes: secoesPermitidas,
-              secaoAtiva: secao.id,
-              escapeHtml,
-              escapeAttr
-            })}
           </div>
         </div>
         ${secao.id === 'cadastros'

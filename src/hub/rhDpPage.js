@@ -320,10 +320,6 @@ export function criarRhDpController({
     modal: criarEstadoModal()
   };
 
-  let menuMaisRhDpAberto = null;
-  let faixaNavegacaoRhDp = '';
-  let listenersMenuRhDpConfigurados = false;
-  let resizeNavegacaoRhDpConfigurado = false;
   function mostrarToastRhDp(mensagem) {
     window.hubToast?.success(mensagem);
   }
@@ -481,116 +477,6 @@ export function criarRhDpController({
     return `${obterRotaColaboradores()}/${modo === 'edit' ? 'editar' : 'visualizar'}/${id}`;
   }
 
-  function obterFaixaNavegacaoRhDp() {
-    const largura = typeof window === 'undefined' ? 1280 : window.innerWidth;
-    if (largura <= 480) return 'compact';
-    if (largura <= 760) return 'mobile';
-    if (largura <= 1000) return 'tablet';
-    return 'desktop';
-  }
-
-  function fecharMenuMaisRhDp() {
-    if (!menuMaisRhDpAberto) return;
-    fecharMenuAcaoGlobal(menuMaisRhDpAberto.menu);
-    menuMaisRhDpAberto.menu.hidden = true;
-    menuMaisRhDpAberto.trigger.setAttribute('aria-expanded', 'false');
-    menuMaisRhDpAberto = null;
-  }
-
-  function renderMaisRhDp(itens, ativo) {
-    if (!itens.length) return '';
-    return `
-      <div class="hub-responsive-more">
-        <button class="hub-responsive-more-trigger ${ativo ? 'is-active' : ''}" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="rh-module-more-menu" data-rh-more-trigger>
-          <span>Mais</span><span aria-hidden="true">⌄</span>
-        </button>
-        <div id="rh-module-more-menu" class="hub-responsive-more-menu" role="menu" aria-label="Mais opções" hidden>
-          ${itens.map(([id, nome]) => `<button class="hub-responsive-more-item" role="menuitem" type="button" onclick="hubRhDpAbrirSecao('${id}')">${nome}</button>`).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  function configurarMenusMaisRhDp() {
-    if (listenersMenuRhDpConfigurados) return;
-    document.addEventListener('click', event => {
-      if (!menuMaisRhDpAberto) return;
-      if (menuMaisRhDpAberto.trigger.contains(event.target) || menuMaisRhDpAberto.menu.contains(event.target)) return;
-      fecharMenuMaisRhDp();
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !menuMaisRhDpAberto) return;
-      event.preventDefault();
-      const trigger = menuMaisRhDpAberto.trigger;
-      fecharMenuMaisRhDp();
-      trigger.focus();
-    });
-    listenersMenuRhDpConfigurados = true;
-  }
-
-  function conectarMenuMaisRhDp() {
-    configurarMenusMaisRhDp();
-    document.querySelectorAll('[data-rh-more-trigger]').forEach(trigger => {
-      trigger.addEventListener('click', event => {
-        event.preventDefault();
-        event.stopPropagation();
-        const menu = document.getElementById(trigger.getAttribute('aria-controls') || '');
-        if (!menu) return;
-        const abrir = menu.hidden;
-        fecharMenuMaisRhDp();
-        if (!abrir) return;
-        menu.hidden = false;
-        trigger.setAttribute('aria-expanded', 'true');
-        menuMaisRhDpAberto = { menu, trigger };
-        abrirMenuAcaoGlobal(trigger, menu, { minWidth: 190, maxWidth: 320, gap: 6, flipVertical: true });
-      });
-      const menu = document.getElementById(trigger.getAttribute('aria-controls') || '');
-      menu?.querySelectorAll('[role="menuitem"]').forEach(item => item.addEventListener('click', fecharMenuMaisRhDp));
-    });
-  }
-
-  function configurarResizeNavegacaoRhDp() {
-    if (resizeNavegacaoRhDpConfigurado || typeof window === 'undefined') return;
-    faixaNavegacaoRhDp = obterFaixaNavegacaoRhDp();
-    window.addEventListener('resize', () => {
-      const novaFaixa = obterFaixaNavegacaoRhDp();
-      if (novaFaixa === faixaNavegacaoRhDp) return;
-      faixaNavegacaoRhDp = novaFaixa;
-
-      const partesRota = obterPartesRota?.() || [];
-      if (partesRota[0] !== 'rh-dp') return;
-
-      const navegacaoAtual = document
-        .getElementById('app')
-        ?.querySelector('.rh-module-tabs[aria-label="Menu do RH e DP"]');
-      if (!navegacaoAtual) return;
-
-      fecharMenuMaisRhDp();
-      const template = document.createElement('template');
-      template.innerHTML = renderMenuRhDp().trim();
-      const novaNavegacao = template.content.firstElementChild;
-      if (!novaNavegacao) return;
-
-      navegacaoAtual.replaceWith(novaNavegacao);
-      conectarMenuMaisRhDp();
-    });
-    resizeNavegacaoRhDpConfigurado = true;
-  }
-
-  function renderMenuRhDp() {
-    const itens = [
-      ['dashboard', 'Dashboard', podeVerDashboard(), 'rh_dp.dashboard'],
-      ['colaboradores', 'Colaboradores', podeVer(), 'rh_dp.colaboradores'],
-      ['demandas', 'Demandas à contabilidade', podeVerDemandas(), 'rh_dp.demandas_contabilidade'],
-      ['fechamentos', 'Fechamento mensal', podeVerFechamentos(), 'rh_dp.fechamentos']
-    ].filter(([, , permitido, submodulo]) => permitido && submoduleEnabled(submodulo));
-    const faixa = obterFaixaNavegacaoRhDp();
-    const limite = faixa === 'compact' ? 2 : faixa === 'mobile' ? 3 : faixa === 'tablet' ? 4 : itens.length;
-    const principais = itens.slice(0, limite);
-    const secundarias = itens.slice(limite);
-    return `<nav class="module-tabs rh-module-tabs hub-module-nav" role="group" aria-label="Menu do RH e DP">${principais.map(([id, nome]) => `<button type="button" class="hub-module-nav-item ${state.secao === id ? 'active is-active' : ''}" onclick="hubRhDpAbrirSecao('${id}')">${nome}</button>`).join('')}${renderMaisRhDp(secundarias, secundarias.some(([id]) => id === state.secao))}</nav>`;
-  }
-
   function renderMetricasRhDp(itens, acoes = '') {
     return `<div class="rh-metrics-bar"><div class="rh-metric-pills" role="group" aria-label="Indicadores da área">${itens.map(({ id, label, shortLabel, value, tone = '' }) => `<span class="rh-metric-pill ${tone ? `is-${tone}` : ''}"><span class="rh-metric-label">${label}</span><span class="rh-metric-short" aria-hidden="true">${shortLabel || label.slice(0, 1)}</span><strong>${value}</strong></span>`).join('')}</div>${acoes ? `<div class="rh-metrics-actions">${acoes}</div>` : ''}</div>`;
   }
@@ -629,7 +515,6 @@ export function criarRhDpController({
     return `
       <section class="admin-panel rh-panel">
         <div class="admin-panel-header rh-panel-header">
-          ${renderMenuRhDp()}
           <div>
             <h2>Férias</h2>
             <p>Controle de períodos planejados e férias gozadas.</p>
@@ -698,7 +583,6 @@ export function criarRhDpController({
     return `
       <section class="admin-panel rh-panel">
         <div class="admin-panel-header rh-panel-header">
-          ${renderMenuRhDp()}
           <div>
             <h2>Afastamentos e ocorrências</h2>
             <p>Registro, acompanhamento de retorno e providências internas.</p>
@@ -803,7 +687,6 @@ export function criarRhDpController({
     return `
       <section class="admin-panel rh-panel">
         <div class="admin-panel-header rh-panel-header">
-          ${renderMenuRhDp()}
           <div>
             <h2>Demandas à contabilidade</h2>
             <p>Controle de solicitações, prazos, retornos e divergências.</p>
@@ -867,7 +750,6 @@ export function criarRhDpController({
     return `
       <section class="admin-panel rh-panel">
         <div class="admin-panel-header rh-panel-header">
-          ${renderMenuRhDp()}
           <div>
             <h2>Fechamento mensal</h2>
             <p>Competências, eventos enviados, retorno e conferência com a contabilidade.</p>
@@ -959,7 +841,6 @@ export function criarRhDpController({
     return `
       <section class="admin-panel rh-panel">
         <div class="admin-panel-header rh-panel-header">
-          ${renderMenuRhDp()}
           <div>
             <h2>Desligamentos</h2>
             <p>Controle do processo interno, comunicação e checklist de saída.</p>
@@ -1022,7 +903,7 @@ export function criarRhDpController({
   function renderDashboard() {
     const ativos = state.colaboradores.filter(item => item.status === 'ativo').length;
     const pendencias = state.demandas.filter(item => !['concluido','cancelado'].includes(item.status)).length + state.competencias.flatMap(item => item.rh_eventos_competencia || []).filter(item => ['pendente','enviado','divergencia'].includes(item.status)).length;
-    return `<section class="admin-panel rh-panel"><div class="admin-panel-header rh-panel-header"><div><h2>Dashboard RH & DP</h2><p>Indicadores operacionais obtidos apenas dos registros aos quais seu perfil possui acesso.</p></div>${renderMenuRhDp()}</div>${renderMetricasRhDp([
+    return `<section class="admin-panel rh-panel"><div class="admin-panel-header rh-panel-header"><div><h2>Dashboard RH & DP</h2><p>Indicadores operacionais obtidos apenas dos registros aos quais seu perfil possui acesso.</p></div></div>${renderMetricasRhDp([
       { label: 'Colaboradores ativos', shortLabel: 'C', value: ativos, tone: 'success' },
       { label: 'Pendências', shortLabel: 'P', value: pendencias, tone: pendencias ? 'danger' : 'success' }
     ])}</section>`;
@@ -1138,7 +1019,6 @@ export function criarRhDpController({
       `
       : `
         ${state.secao === 'dashboard' ? renderDashboard() : state.secao === 'demandas' ? renderDemandas() : state.secao === 'fechamentos' ? renderFechamentos() : state.modal.aberto ? `${renderModal()}${renderModalFerias()}${renderModalAfastamento()}${renderModalDesligamento()}` : `
-        ${renderMenuRhDp()}
         <section class="admin-panel hub-ds-panel rhv-panel">
           <div class="rhv-top">
             <h2><i data-lucide="users-round" aria-hidden="true"></i>Colaboradores</h2>
@@ -1154,7 +1034,6 @@ export function criarRhDpController({
         </section>`}
       `;
 
-    fecharMenuMaisRhDp();
     limparMenusAcoesGlobais();
     document.getElementById('app').innerHTML = renderShell({
       tituloPagina: 'RH & DP',
@@ -1163,8 +1042,6 @@ export function criarRhDpController({
       conteudo
     });
     conectarEventos();
-    conectarMenuMaisRhDp();
-    configurarResizeNavegacaoRhDp();
   }
 
   function conectarEventos() {
@@ -2025,7 +1902,6 @@ export function criarRhDpController({
       : state.modal.colaborador.nome_completo || (state.modal.loading ? 'Carregando cadastro...' : state.modal.modo === 'edit' ? 'Editar colaborador' : 'Visualizar colaborador');
     if (!possuiAbaAnotacoes()) state.modal.aba = 'cadastro';
     return `
-      ${readonly ? renderMenuRhDp() : ''}
       <section class="hub-ds-panel rh-collaborator-screen ${readonly ? '' : 'is-editing'}" role="region" aria-label="${escapeAttr(titulo)}">
           ${renderHubRecordHeader({
             onBack: 'hubRhDpFecharCadastro()',

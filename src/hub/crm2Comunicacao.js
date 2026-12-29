@@ -108,14 +108,7 @@ Object.assign(window, {
 observarContextoAcessoHub(() => { permissionsComm(); if (currentCommRoute().active) window.crm2ComunicacaoMount?.(); });
 permissionsComm();
 
-function installCommSettingsNav() {
-  const target = document.querySelector('.crm2-comunicacao-page, .crm2-comm-detail-page, .crm2-comm-editor-page');
-  if (!target || target.querySelector('[data-crm2-settings-nav]')) return;
-  target.insertAdjacentHTML('afterbegin', `<nav class="crm2-settings-nav" data-crm2-settings-nav aria-label="Configurações do CRM 2.0"><button class="active" type="button" onclick="crm2ComunicacaoOpenSettingsTab('communication')">Comunicação</button><button type="button" onclick="crm2ComunicacaoOpenSettingsTab('automations')">Automações</button></nav>`);
-}
-
 function installCommDetailActions() {
-  installCommSettingsNav();
   const target = document.querySelector('.crm2-comm-detail-page');
   const route = currentCommRoute();
   const template = templateComm(route.id);

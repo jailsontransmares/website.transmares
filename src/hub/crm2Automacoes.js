@@ -102,13 +102,3 @@ window.crm2AutomacoesOpenSettings = function () {
   navigateAuto();
 };
 
-function installAutoSettingsNav() {
-  const target = document.querySelector('.crm2-automacoes-page, .crm2-auto-detail-page, .crm2-auto-editor-page, .crm2-auto-logs');
-  if (!target || target.querySelector('[data-crm2-settings-nav]')) return;
-  target.insertAdjacentHTML('afterbegin', `<nav class="crm2-settings-nav" data-crm2-settings-nav aria-label="Configurações do CRM 2.0"><button type="button" onclick="crm2ComunicacaoOpenSettingsTab('communication')">Comunicação</button><button class="active" type="button" onclick="crm2AutomacoesOpenSettings()">Automações</button></nav>`);
-}
-
-if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body) {
-  const automationObserver = new MutationObserver(installAutoSettingsNav);
-  automationObserver.observe(document.body, { childList: true, subtree: true });
-}

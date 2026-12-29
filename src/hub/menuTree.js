@@ -6,6 +6,39 @@ import { HOME_SUBMODULES } from './homeSubmodules.js';
 
 export const HUB_MENU_TREE_VERSION = '2026-07-menu-v1';
 
+// Abas internas de cada tela, mostradas na cascata da barra superior (o menu lateral as ignora).
+// Vêm de HOME_SUBMODULES para não haver duas listas das mesmas telas.
+const GRUPOS_COM_PAGINA = new Set(['painel_ar.crm_2', 'operacoes.corretora.simulador_saude']);
+
+function abaDoSubmodulo(item) {
+  const filhas = HOME_SUBMODULES.filter(filho => filho.group === item.key).map(abaDoSubmodulo);
+  const aba = { id: `aba-${item.key}`, label: item.label, route: item.route, submodulo: item.key, aba: true };
+  if (item.key === 'painel_ar.validacoes') return { ...aba, abas: ABAS_VALIDACOES };
+  if (!filhas.length) return aba;
+  if (GRUPOS_COM_PAGINA.has(item.key)) filhas.unshift({ ...aba, id: `${aba.id}-visao`, label: 'Visão geral' });
+  return { ...aba, abas: filhas };
+}
+
+const ABAS_VALIDACOES = [
+  ['emitir', 'Pendentes', 'emitir_recibo'],
+  ['consultar', 'Recibos emitidos', 'view'],
+  ['importacao', 'Importar', 'importar']
+].map(([id, label, action]) => ({
+  id: `aba-validacoes-${id}`,
+  label,
+  route: `/painel-ar#validacoes/${id}`,
+  permission: { resource: 'painel_ar.validacoes', action },
+  aba: true
+}));
+
+function abasDoModulo(modulo) {
+  return HOME_SUBMODULES.filter(item => item.parent === modulo && !item.group).map(abaDoSubmodulo);
+}
+
+function abasDaTela(chave) {
+  return abaDoSubmodulo(HOME_SUBMODULES.find(item => item.key === chave)).abas || [];
+}
+
 export const HUB_MENU_TREE = [
   {
     id: 'inicio',
@@ -30,6 +63,7 @@ export const HUB_MENU_TREE = [
     route: '/central-senhas',
     legacyRoute: '/central-senhas',
     moduleId: 'central-senhas',
+    abas: abasDoModulo('central-senhas'),
     permission: { resource: 'central_senhas', action: 'view' },
     status: 'active'
   },
@@ -58,7 +92,8 @@ export const HUB_MENU_TREE = [
             type: 'route',
             route: item.route,
             permission: { resource: item.permission, action: 'view' },
-            status: 'active'
+            status: 'active',
+            abas: abaDoSubmodulo(item).abas
           }))
       },
       {
@@ -67,6 +102,7 @@ export const HUB_MENU_TREE = [
         type: 'route',
         route: '/operacoes/corretora/simulador-saude',
         moduleId: 'simulador-saude',
+        abas: abasDaTela('operacoes.corretora.simulador_saude'),
         permission: { resource: 'simulador_saude', action: 'view' },
         status: 'active'
       },
@@ -120,6 +156,7 @@ export const HUB_MENU_TREE = [
     type: 'route',
     route: '/financeiro/dashboard',
     moduleId: 'financeiro',
+    abas: abasDoModulo('financeiro'),
     permission: { resource: 'financeiro', action: 'view' },
     status: 'active',
     note: 'Fundação técnica preparada. A exibição depende da ativação controlada e de permissão explícita.'
@@ -130,6 +167,7 @@ export const HUB_MENU_TREE = [
     type: 'route',
     route: '/rh-dp/colaboradores',
     moduleId: 'rh-dp',
+    abas: abasDoModulo('rh-dp'),
     permission: { resource: 'rh_dp', action: 'view' },
     status: 'active',
     note: 'Cadastro pessoal de colaboradores ativo. As demais rotinas serão liberadas nas próximas fases.'
@@ -178,7 +216,7 @@ export const HUB_MENU_TREE = [
                 type: 'route',
                 route: '/admin/sistema/logs-integracoes/auditoria',
                 permission: { resource: 'admin', action: 'view' },
-                status: 'planned',
+                status: 'active',
                 note: 'Submódulo reservado para auditoria administrativa, separado dos logs operacionais.'
               }
             ]

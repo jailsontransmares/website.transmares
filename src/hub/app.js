@@ -64,6 +64,7 @@ import {
 import { HUB_MENU_TREE } from './menuTree.js';
 import { HOME_SUBMODULE_GROUPS, HOME_SUBMODULES } from './homeSubmodules.js';
 import { HUB_ADMIN_ROUTE_TABS, HUB_ROUTE_ALIASES, obterBaseHub, obterRotaAdminPorAba } from './routeConfig.js';
+import { montarBarra, encontrarNoBarra, renderItensBarra } from './barraGrupos.js';
 import { resolveCrm2CadastroTab } from './crm2CadastroRoute.js';
 import { renderCrm2CadastroPagination } from './crm2CadastroUi.js';
 import { renderHubDataTable } from './hubDataTable.js';
@@ -1249,28 +1250,42 @@ function renderCabecalhoVidro(breadcrumb, classes = 'hub-ds-header', acoes = '')
       </div>
       ${renderHubUserBox()}
     </header>
+    ${renderBarraGrupos()}
   `;
 }
 
+let nosBarraGrupos = [];
+
+function abaPermitida(item) {
+  if (!item.aba) return true;
+  if (item.permission) return pode(item.permission.resource, item.permission.action);
+  const submodulo = HOME_SUBMODULES.find(candidato => candidato.key === item.submodulo);
+  if (!submodulo) return true;
+  if (!submoduloHomeEstaAtivo(submodulo)) return false;
+  // Links também aparecem para quem só gerencia links.
+  if (submodulo.key === 'central_senhas.links' && podeAcessarGerenciamentoLinks()) return true;
+  return !submodulo.permission || pode(submodulo.permission, 'view');
+}
+
+function renderBarraGrupos() {
+  nosBarraGrupos = montarBarra(filtrarMenuHub(), {
+    rota: normalizarRotaComparacaoHub(obterRotaRelativaAtualHub()).replace(/^\/+/, ''),
+    normalizar: caminho => normalizarRotaComparacaoHub(caminho).replace(/^\/+/, ''),
+    href: obterCaminhoMenuHub,
+    permitido: abaPermitida
+  });
+  if (!nosBarraGrupos.length) return '';
+  return `<nav class="hub-ds-nav hub-barra-grupos no-print" aria-label="Grupos e abas">${renderItensBarra(nosBarraGrupos)}</nav>`;
+}
+
 function renderItensCascataHub(id) {
-  const grupo = encontrarItemMenuHub(id);
-  return grupo?.children.map(item => {
-    const filhos = item.children.filter(filho => ['active', 'alias-required'].includes(filho.status));
-    if (filhos.length === 1 && filhos[0].label === item.label) item = filhos[0];
-    if (item.type === 'group') {
-      return `<button type="button" role="menuitem" data-hub-nav-grupo="${escapeAttr(item.id)}" aria-haspopup="menu" aria-expanded="false">${escapeHtml(item.label)}</button>`;
-    }
-    if (!['active', 'alias-required'].includes(item.status || 'active')) {
-      return `<button type="button" role="menuitem" disabled>${escapeHtml(item.label)} · Em breve</button>`;
-    }
-    return `<a role="menuitem" data-hub-nav-rota href="${escapeAttr(obterCaminhoMenuHub(item))}" ${itemMenuEstaAtivoHub(item) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
-  }).join('');
+  return renderItensBarra(encontrarNoBarra(nosBarraGrupos, id)?.filhos, { menuitem: true });
 }
 
 document.getElementById('app').addEventListener('click', event => {
   if (event.defaultPrevented) return;
   const botao = event.target.closest('[data-config-modulos], a[data-hub-nav-rota]');
-  const tela = botao?.closest('.tm-home, .hub-vidro-operacional');
+  const tela = botao?.closest('.tm-home, .hub-vidro-operacional, .hub-barra-grupos');
   if (!tela) return;
 
   if (botao.matches('[data-config-modulos]')) {
@@ -2889,15 +2904,6 @@ function fecharDetalheLogIntegracaoAdmin() {
   renderAdministracao();
 }
 
-function renderLogsAdminSubmoduleTabs(abaAtual) {
-  return `
-    <div class="module-tabs admin-logs-submodule-tabs" role="tablist" aria-label="Logs e auditoria">
-      <button class="${abaAtual === 'logs-integracoes' ? 'active' : ''}" type="button" role="tab" aria-selected="${abaAtual === 'logs-integracoes'}" onclick="selecionarAbaAdmin('logs-integracoes')">Logs</button>
-      <button class="${abaAtual === 'auditoria' ? 'active' : ''}" type="button" role="tab" aria-selected="${abaAtual === 'auditoria'}" onclick="selecionarAbaAdmin('auditoria')">Auditoria</button>
-    </div>
-  `;
-}
-
 function renderDropdownFiltroLogsAdmin(campo, rotulo, opcoes, valorAtual) {
   const id = `admin-log-filter-${campo}`;
   const opcaoAtual = opcoes.find(opcao => opcao.value === valorAtual) || opcoes[0];
@@ -3024,7 +3030,6 @@ function renderLogsIntegracoesAdmin() {
         <div>
           <h2>Logs de Integrações</h2>
           <p>Execuções, webhooks, sincronizações e falhas operacionais das integrações do Hub.</p>
-          ${renderLogsAdminSubmoduleTabs('logs-integracoes')}
         </div>
         <button class="secondary-btn" type="button" onclick="carregarLogsIntegracoesAdmin()" ${state.admin.logsIntegracoesLoading ? 'disabled' : ''}>Atualizar</button>
       </div>
@@ -3118,7 +3123,6 @@ function renderAuditoriaAdminFutura() {
         <div>
           <h2>Auditoria</h2>
           <p>Registro de ações administrativas e alterações sensíveis realizadas por usuários.</p>
-          ${renderLogsAdminSubmoduleTabs('auditoria')}
         </div>
       </div>
       <div class="admin-future-state">
@@ -8032,12 +8036,6 @@ function renderCentralSenhas() {
             <h2>Central de Senhas</h2>
             <p>${podeGerenciar ? 'Listagem e cadastro de acessos.' : 'Consulte os acessos disponíveis.'}</p>
           </div>
-          ${pode('central_senhas', 'view') || podeGerenciar || podeLinks ? `
-            <div class="module-tabs" role="group" aria-label="Visualização da Central de Senhas">
-              <button class="${state.passwords.aba !== 'links' ? 'active' : ''}" type="button" onclick="selecionarAbaSenhas('acessos')">Senhas Salvas</button>
-              <button class="${state.passwords.aba === 'links' ? 'active' : ''}" type="button" onclick="selecionarAbaSenhas('links')">Links Úteis</button>
-            </div>
-          ` : ''}
         </div>
 
         ${state.passwords.aba === 'links' ? renderToolbarLinks(podeGerenciar, podeCriarLink) : ''}
@@ -9081,7 +9079,7 @@ function renderCrm2CadastroUnificado() {
     : tipo === 'vinculos'
       ? (typeof window.crm2VinculosRender === 'function' ? window.crm2VinculosRender() : '<section class="admin-panel crm2-pessoas-page"><div class="hub-loading" role="status">Carregando Vínculos...</div></section>')
       : renderCrm2PessoasFisicasPhase2();
-  return `<div class="crm2-cadastro-module"><nav class="crm2-cadastro-tabs" role="tablist" aria-label="Tipos de cadastro CRM 2.0">${tabs.map(([key, label]) => `<button id="crm2-cadastro-tab-${key}" class="crm2-cadastro-tab${tipo === key ? ' is-active' : ''}" type="button" role="tab" aria-selected="${tipo === key}" aria-controls="crm2-cadastro-tabpanel" onclick="navegarParaCrm2Cadastro('${key}')" onkeydown="if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();const tabs=[...this.parentElement.querySelectorAll('[role=tab]')];const direction=event.key==='ArrowRight'?1:-1;const next=tabs[(tabs.indexOf(this)+direction+tabs.length)%tabs.length];next.focus();next.click();}">${label}</button>`).join('')}</nav><div id="crm2-cadastro-tabpanel" role="tabpanel" aria-labelledby="crm2-cadastro-tab-${tipo}">${content}</div></div>`;
+  return `<div class="crm2-cadastro-module"><div id="crm2-cadastro-tabpanel">${content}</div></div>`;
 }
 
 function navegarParaCrm2Cadastro(tipo) {
@@ -10921,7 +10919,6 @@ function renderValidacoesAr() {
     <section class="ar-validacoes hub-ds-panel">
       <header class="val-top">
         <h1><i data-lucide="clipboard-list" aria-hidden="true"></i>Validações</h1>
-        ${renderSubnavValidacoesAr()}
         <div class="val-actions">
           ${validacoes.aba === 'emitir' ? `
             ${pode('painel_ar.validacoes', 'importar') ? '<button class="hub-ds-button ar-validacoes-action-with-icon" type="button" onclick="abrirModalLancamentoManualValidacoesAr()"><i data-lucide="plus" aria-hidden="true"></i><span>Lançamento</span></button>' : ''}
@@ -10934,23 +10931,6 @@ function renderValidacoesAr() {
       ${renderConteudoValidacoesAr()}
     </section>
   `;
-}
-
-function renderSubnavValidacoesAr() {
-  const validacoes = state.ar.validacoes;
-  const podeEmitir = pode('painel_ar.validacoes', 'emitir_recibo');
-  const podeImportar = pode('painel_ar.validacoes', 'importar');
-  const itens = [
-    ['emitir', 'Pendentes', podeEmitir],
-    ['consultar', 'Recibos emitidos', true],
-    ['importacao', 'Importar', podeImportar]
-  ];
-  return `<nav class="val-tabs" aria-label="Validações">
-    ${itens.filter(([, , permitido]) => permitido).map(([id, nome]) => `
-      <button type="button" aria-pressed="${validacoes.aba === id}" onclick="selecionarSubabaValidacoesAr('${id}')">
-        ${nome}${id === 'emitir' ? `<span class="hub-ds-count">${validacoes.pendentes.length}</span>` : ''}
-      </button>`).join('')}
-  </nav>`;
 }
 
 function renderConteudoValidacoesAr() {
@@ -14422,6 +14402,7 @@ async function emitirReciboValidacoesAr() {
 
     state.ar.validacoes.selecionados = [];
     state.ar.validacoes.aba = 'consultar';
+    atualizarHashHub('validacoes/consultar', { replace: true });
     state.ar.validacoes.message = 'Recibo emitido com sucesso.';
     await carregarValidacoesAr(true);
   } catch (erro) {
@@ -14819,6 +14800,7 @@ async function importarRepasseValidacoesAr() {
     repasse.resumo = null;
     repasse.loading = false;
     state.ar.validacoes.aba = 'emitir';
+    atualizarHashHub('validacoes/emitir', { replace: true });
     await carregarValidacoesAr(true);
   } catch (erro) {
     repasse.loading = false;
@@ -16590,7 +16572,6 @@ const renderAdministracaoHubPhase1 = function() {
   const perfis = state.admin.aba === 'perfis';
   const usuarios = state.admin.aba === 'usuarios';
   if ((perfis || usuarios || state.admin.aba === 'parceiros-indicacao') && podeAcessarAbaAdmin(state.admin.aba)) {
-    const grupos = encontrarItemMenuHub('administracao')?.children || [];
     const modo = state.admin.parceiroModal?.aberto && state.admin.parceiroModal.modo;
     const cadastro = { label: usuarios ? 'Usuários' : perfis ? 'Perfis de Acesso' : 'Parceiros de indicação', path: montarCaminhoHub('administracao') + '/cadastros/' + state.admin.aba };
     const breadcrumb = [{ label: 'HUB', path: montarCaminhoHub() }, { label: 'Administração', path: montarCaminhoHub('administracao') }, cadastro];
@@ -16604,9 +16585,6 @@ const renderAdministracaoHubPhase1 = function() {
     montarTelaOperacionalVidro({
       classe: 'hub-vidro-admin',
       breadcrumb,
-      menu: `<nav class="hub-ds-nav" aria-label="Administração">
-        ${grupos.map(grupo => `<button type="button" data-hub-nav-grupo="${escapeAttr(grupo.id)}" aria-haspopup="menu" aria-expanded="false" ${grupo.id === 'administracao-cadastros' ? 'aria-current="true"' : ''}>${escapeHtml(grupo.label)}</button>`).join('')}
-      </nav>`,
       conteudo: usuarios ? renderUsuariosAdmin() : perfis ? renderPerfisAdmin() : renderParceirosIndicacaoAdmin()
     });
     if ((perfis || usuarios) && document.querySelector('.profile-permissions')) {
@@ -16699,12 +16677,6 @@ const renderCentralSenhasHubPhase1 = function() {
         <div class="admin-panel-header">
           <div class="central-title"><i data-lucide="key-round" aria-hidden="true"></i><h2>${escapeHtml(titulo)}</h2>
           </div>
-          ${podeAcessos || podeLinks ? `
-            <div class="module-tabs" role="group" aria-label="Visualização da Central de Senhas">
-              ${podeAcessos ? `<button class="${state.passwords.aba !== 'links' ? 'active' : ''}" type="button" onclick="selecionarAbaSenhas('acessos')">Senhas Salvas</button>` : ''}
-              ${podeLinks ? `<button class="${state.passwords.aba === 'links' ? 'active' : ''}" type="button" onclick="selecionarAbaSenhas('links')">Links Úteis</button>` : ''}
-            </div>
-          ` : ''}
       ${state.passwords.aba === 'acessos' && pode('central_senhas', 'create') ? '<button class="add-small-btn password-manager-add" type="button" onclick="abrirCadastroSeguradora(\'\')"><i data-lucide="plus" aria-hidden="true"></i> Adicionar acesso</button>' : ''}
         </div>
 

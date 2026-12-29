@@ -755,11 +755,6 @@ function renderOppList() {
         <article class="crm2-opp-summary-metric is-green"><span class="crm2-opp-summary-metric-icon"><i data-lucide="check-circle-2" aria-hidden="true"></i></span><span><strong>${validatedCount}</strong><small>pedido validado</small></span></article>
       </div>
       <div class="crm2-opp-header-actions">
-        <nav class="crm2-opp-module-nav" aria-label="Módulos CRM 2.0">
-          <button class="secondary-btn" type="button" onclick="navegarParaCrm2Cadastro('pf')">Cadastro</button>
-          <button class="secondary-btn" type="button" onclick="navegarParaCrm2PedidosRota()">Pedidos</button>
-          <button class="secondary-btn" type="button" onclick="navegarParaCrm2ComunicacaoRota()">Configurações</button>
-        </nav>
         ${crm2OportunidadesState.canCreate ? '<button class="save-btn crm2-opp-new-btn" type="button" onclick="crm2OportunidadesOpenCreate()"><i data-lucide="plus" aria-hidden="true"></i><span>Nova oportunidade</span></button>' : ''}
       </div>
       ${renderOppFilters()}
