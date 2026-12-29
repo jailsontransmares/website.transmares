@@ -8,6 +8,8 @@ import './homeVidro.css';
 import { ativarArrasteHome, juntarOrdem, ordenarPorChaves } from './homeOrdem.js';
 import './centralVidro.css';
 import './produtosVidro.css';
+import './arProdutosMatriz.css';
+import { renderCartaoGrupo } from './arProdutosMatrizView.js';
 import './validacoesVidro.css';
 import './configModulosVidro.css';
 import './hubNativeSelects.js';
@@ -12321,9 +12323,6 @@ function renderListaProdutosAr() {
                 <button type="button" class="${state.ar.ordenacaoGruposProdutos === 'desc' ? 'is-selected' : ''}" aria-pressed="${state.ar.ordenacaoGruposProdutos === 'desc'}" onclick="definirOrdenacaoGruposProdutosAr('desc')">Z–A</button>
               </div>
             </details>
-            <button class="secondary-btn ar-products-toggle-btn" type="button" onclick="alternarTodosGruposProdutosAr()">
-              <i data-lucide="chevron-down" aria-hidden="true"></i><span>Expandir todos</span>
-            </button>
           </div>
         </div>
       <div id="ar_produtos_lista_resultado">
@@ -12390,123 +12389,57 @@ function renderTabelaProdutosAr() {
   if (!produtos.length) {
     return `
       ${renderMensagemListaProdutosAr()}
+      ${renderChipsGruposProdutosAr()}
       <p class="quick-link-empty">Nenhum produto encontrado.</p>
     `;
   }
 
-  const grupos = agruparProdutosListaAr(produtos);
-  const podeEditarProdutos = state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update');
+  const selecionados = new Set(state.ar.produtosListaSelecionados);
+  const podeEditar = state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update');
 
   return `
     ${renderMensagemListaProdutosAr()}
-    <div class="ar-products-table-wrap hub-ds-compact-table" tabindex="0" role="region" aria-label="Lista de produtos">
-      <div class="ar-products-table produtos-colunas" role="table" aria-label="Colunas de produtos" style="${obterEstiloLargurasColunasProdutosAr()}">
-              <div class="ar-products-row ar-products-head hub-ds-compact-head" role="row">
-                ${renderCabecalhoColunaProdutosAr('', 0, produtos.every(p => state.ar.produtosListaSelecionados.includes(p.id)))}
-                ${renderCabecalhoColunaProdutosAr('Descrição do produto', 1)}
-                ${renderCabecalhoColunaProdutosAr('Com desconto', 2)}
-                ${renderCabecalhoColunaProdutosAr('Padrão', 3)}
-                ${renderCabecalhoColunaProdutosAr('SKU', 4)}
-              </div>
-      </div>
-      ${grupos.map(grupo => {
-        const emEdicao = state.ar.edicaoProdutosGrupo?.nome === grupo.nome;
-
-        return `
-        <div class="ar-products-group-shell hub-ds-group">
-          <details
-            class="ar-products-group hub-ds-group-items ${obterClasseGrupoProdutosAr(grupo.nome)}"
-            data-group="${escapeAttr(grupo.nome)}"
-            ${(state.ar.gruposProdutosExpandidos?.[grupo.nome] ?? true) ? 'open' : ''}
-            ontoggle="registrarEstadoGrupoProdutosAr(this); atualizarBotaoToggleTodosProdutosAr()"
-          >
-            <summary><span>${escapeHtml(grupo.nome)}</span><small class="hub-ds-count">${grupo.produtos.length}</small></summary>
-            <div class="ar-products-table" role="table" aria-label="Produtos ${escapeAttr(grupo.nome)}" style="${obterEstiloLargurasColunasProdutosAr()}">
-      ${grupo.produtos.map(produto => {
-                const temPrecoComDesconto = parseMoedaAr(produto.preco_com_desconto) != null;
-                const selecionado = state.ar.produtosListaSelecionados.includes(produto.id);
-                const rascunho = state.ar.edicaoProdutosGrupo?.rascunho?.[produto.id];
-                return `
-                  <article class="ar-products-row hub-ds-compact-row ${emEdicao ? 'is-editing' : ''}" role="row">
-                    <span class="ar-products-select-cell">
-                      <input type="checkbox" data-produto-id="${escapeAttr(produto.id)}" aria-label="Selecionar ${escapeAttr(produto.descricao_comercial || produto.produto || 'Produto')}" ${selecionado ? 'checked' : ''} onchange="alternarProdutoListaSelecionadoAr('${escapeAttr(produto.id)}')">
-                    </span>
-                    ${emEdicao && rascunho ? `
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'descricao_comercial', rascunho.descricao_comercial, 'Descrição do produto')}
-                      </span>
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'preco_com_desconto', rascunho.preco_com_desconto, 'Valor com desconto', 'decimal')}
-                      </span>
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'preco_sem_desconto', rascunho.preco_sem_desconto, 'Valor padrão', 'decimal')}
-                      </span>
-                      <span class="ar-products-edit-cell">
-                        ${renderCampoEdicaoProdutoGrupoAr(produto.id, 'product_id', rascunho.product_id, 'SKU')}
-                      </span>
-                    ` : `
-                      <span>${escapeHtml(produto.descricao_comercial || produto.produto || 'Produto')}</span>
-                      <span>${escapeHtml(temPrecoComDesconto ? formatarMoedaProdutoAr(produto.preco_com_desconto) : '--')}</span>
-                      <span>${escapeHtml(formatarMoedaProdutoAr(produto.preco_sem_desconto))}</span>
-                      <span>${escapeHtml(produto.product_id || '-')}</span>
-                    `}
-                  </article>
-                `;
-              }).join('')}
-              ${state.ar.novoProdutoGrupo?.grupo === grupo.nome ? renderLinhaNovoProdutoGrupoAr(grupo) : ''}
-            </div>
-          </details>
-          <div class="ar-products-group-actions hub-ds-group-actions" data-group="${escapeAttr(grupo.nome)}">
-            ${state.ar.novoProdutoGrupo?.grupo === grupo.nome ? `
-              <button
-                class="ar-products-group-action-btn ar-products-group-cancel-btn"
-                type="button"
-                onclick="cancelarNovoProdutoGrupoAr()"
-                ${state.ar.novoProdutoGrupo.salvando ? 'disabled' : ''}
-              >Cancelar</button>
-              <button
-                class="ar-products-group-action-btn ar-products-group-save-btn"
-                type="button"
-                onclick="salvarNovoProdutoGrupoAr()"
-                ${state.ar.novoProdutoGrupo.salvando ? 'disabled' : ''}
-              >${state.ar.novoProdutoGrupo.salvando ? 'Salvando...' : 'Salvar'}</button>
-            ` : emEdicao ? `
-              <button
-                class="ar-products-group-action-btn ar-products-group-cancel-btn"
-                type="button"
-                onclick="cancelarEdicaoGrupoProdutosAr()"
-                ${state.ar.edicaoProdutosGrupo.salvando ? 'disabled' : ''}
-              >Cancelar</button>
-              <button
-                class="ar-products-group-action-btn ar-products-group-save-btn"
-                type="button"
-                onclick="salvarEdicaoGrupoProdutosAr()"
-                ${!state.ar.edicaoProdutosGrupo.alterado || state.ar.edicaoProdutosGrupo.salvando ? 'disabled' : ''}
-              >${state.ar.edicaoProdutosGrupo.salvando ? 'Salvando...' : 'Salvar'}</button>
-            ` : podeEditarProdutos ? `
-              <button
-                class="ar-products-group-action-btn ar-products-group-add-btn"
-                type="button"
-                data-group="${escapeAttr(grupo.nome)}"
-                aria-label="Adicionar produto ao grupo ${escapeAttr(grupo.nome)}"
-                onclick="iniciarNovoProdutoGrupoAr(this.dataset.group)"
-                ${state.ar.novoProdutoGrupo || state.ar.edicaoProdutosGrupo?.nome ? 'disabled' : ''}
-              ><i data-lucide="plus" aria-hidden="true"></i><span>Adicionar</span></button>
-              <button
-                class="ar-products-group-action-btn ar-products-group-edit-btn"
-                type="button"
-                data-group="${escapeAttr(grupo.nome)}"
-                aria-label="Editar produtos do grupo ${escapeAttr(grupo.nome)}"
-                onclick="iniciarEdicaoGrupoProdutosAr(this.dataset.group)"
-                ${state.ar.novoProdutoGrupo ? 'disabled' : ''}
-              >Editar</button>
-            ` : ''}
-          </div>
-        </div>
-      `;
-      }).join('')}
+    ${renderChipsGruposProdutosAr()}
+    <div class="ar-matriz-grade">
+      ${agruparProdutosListaAr(produtos).map(grupo => renderCartaoGrupo(
+        { nome: grupo.nome, produtos: grupo.produtos, selecionados, podeEditar },
+        { escapeHtml, escapeAttr, moeda: formatarMoedaProdutoAr }
+      )).join('')}
     </div>
   `;
+}
+
+function renderChipsGruposProdutosAr() {
+  const selecionados = state.ar.listaGrupos || [];
+  const chip = (rotulo, grupo, ativo) => `<button class="hub-ds-button hub-ds-button--sm ${ativo ? 'hub-ds-button--primary' : ''}" type="button" data-group="${escapeAttr(grupo)}" aria-pressed="${ativo}" onclick="alternarChipGrupoProdutosAr(this.dataset.group)">${escapeHtml(rotulo)}</button>`;
+
+  return `
+    <div class="ar-matriz-chips" role="group" aria-label="Filtrar por grupo">
+      ${chip('Todos', '', !selecionados.length)}
+      ${obterOpcoesFiltroListaProdutosAr('grupo').map(grupo => chip(grupo, grupo, selecionados.includes(grupo))).join('')}
+    </div>
+  `;
+}
+
+// Chip vazio é o "Todos".
+function alternarChipGrupoProdutosAr(grupo) {
+  if (grupo) {
+    alternarFiltroGrupoListaProdutosAr(grupo, !(state.ar.listaGrupos || []).includes(grupo));
+  } else {
+    state.ar.listaGrupos = [];
+    atualizarListaProdutosDomAr();
+    atualizarIndicadorFiltrosListaProdutosAr();
+  }
+
+  Array.from(document.querySelectorAll('.ar-matriz-chips button'))
+    .find(botao => botao.dataset.group === grupo)?.focus();
+}
+
+// Ponto de entrada da edição em matriz.
+function iniciarEdicaoMatrizProdutosAr() {
+  state.ar.mensagemProdutosLista = 'A edição em matriz ainda não está disponível.';
+  state.ar.tipoMensagemProdutosLista = 'erro';
+  atualizarListaProdutosDomAr();
 }
 
 const LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR = [56, 300, 158, 154, 180];
@@ -13764,24 +13697,11 @@ function atualizarListaProdutosDomAr() {
     return;
   }
 
-  const expansaoGrupos = new Map(
-    Array.from(resultado.querySelectorAll('.ar-products-group[data-group]'))
-      .map(grupo => [grupo.dataset.group, grupo.open])
-  );
-
   resultado.innerHTML = renderTabelaProdutosAr();
   atualizarSelecaoProdutosAr();
   document.getElementById('produtos-total').textContent = produtosFiltradosAr().length;
   document.querySelector('[data-produtos-ordem]').textContent = state.ar.ordenacaoGruposProdutos === 'desc' ? 'Z–A' : 'A–Z';
 
-  resultado.querySelectorAll('.ar-products-group[data-group]').forEach(grupo => {
-    if (state.ar.novoProdutoGrupo?.grupo === grupo.dataset.group || state.ar.edicaoProdutosGrupo?.nome === grupo.dataset.group) {
-      grupo.open = true;
-    } else if (expansaoGrupos.has(grupo.dataset.group)) {
-      grupo.open = expansaoGrupos.get(grupo.dataset.group);
-    }
-  });
-  atualizarBotaoToggleTodosProdutosAr();
   aplicarIconesLucideHub(resultado);
 }
 
@@ -17680,6 +17600,8 @@ Object.assign(window, {
   ordenarPendentesValidacoesAr,
   alternarValidacaoSelecionadaAr,
   alternarProdutoListaSelecionadoAr,
+  alternarChipGrupoProdutosAr,
+  iniciarEdicaoMatrizProdutosAr,
   alternarTema,
   alternarTodosGruposProdutosAr,
   atualizarBotaoToggleTodosProdutosAr,
