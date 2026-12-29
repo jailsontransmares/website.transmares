@@ -14,6 +14,10 @@
 .hub-layout .central-vidro .password-manager-search {flex:1;min-width:0}
 .hub-layout .central-vidro .password-manager-filter-button {display:grid;place-items:center;width:var(--hub-ds-button-height);min-width:var(--hub-ds-button-height);height:var(--hub-ds-button-height) !important;min-height:var(--hub-ds-button-height) !important;padding:0;border-radius:var(--hub-ds-radius-sm)}
 
+.central-vidro .password-manager-filter-menu {margin-left:auto}
+.hub-layout .central-vidro .password-manager-filter-button {position:relative}
+.central-vidro .password-manager-filter-button.is-active::after {content:'';position:absolute;top:var(--hub-ds-space-1);right:var(--hub-ds-space-1);width:var(--hub-ds-space-2);height:var(--hub-ds-space-2);border-radius:var(--hub-ds-radius-pill);background:var(--hub-ds-accent)}
+
 .hub-layout .central-vidro .password-manager-modal-backdrop {padding:var(--hub-ds-space-3);inset:0;background:var(--hub-ds-backdrop);backdrop-filter:blur(5px);place-items:center}
 .hub-layout .central-vidro .password-manager-batch-modal {
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:0;

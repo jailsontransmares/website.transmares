@@ -8078,19 +8078,19 @@ function renderToolbarSenhas(gestor) {
               <option value="">Todas as seguradoras</option>
               ${state.passwords.seguradoras.map(item => `<option value="${escapeAttr(item.id)}" ${filtros.seguradoraId === item.id ? 'selected' : ''}>${escapeHtml(item.nome)}</option>`).join('')}
             </select></label>
-            ${gestor ? `<label><span>Status dos acessos</span><select class="config-input" onchange="alterarFiltroSenha('status', this.value)">
+            ${gestor ? `<label><span>Status dos acessos</span><select class="config-input" data-clearable="false" onchange="alterarFiltroSenha('status', this.value)">
               <option value="ativo" ${filtros.status === 'ativo' ? 'selected' : ''}>Ativos</option>
               <option value="" ${filtros.status === '' ? 'selected' : ''}>Todos os status</option>
               <option value="inativo" ${filtros.status === 'inativo' ? 'selected' : ''}>Inativos</option>
             </select></label>` : ''}
-            ${pode('central_senhas', 'update') ? `<label><span>Status das seguradoras</span><select class="config-input" onchange="alterarFiltroSenha('statusSeguradora', this.value)">
+            ${pode('central_senhas', 'update') ? `<label><span>Status das seguradoras</span><select class="config-input" data-clearable="false" onchange="alterarFiltroSenha('statusSeguradora', this.value)">
               <option value="ativo" ${filtros.statusSeguradora === 'ativo' ? 'selected' : ''}>Ativas</option>
               <option value="todos" ${filtros.statusSeguradora === 'todos' ? 'selected' : ''}>Todas</option>
               <option value="inativo" ${filtros.statusSeguradora === 'inativo' ? 'selected' : ''}>Inativas</option>
             </select></label>` : ''}
             <div class="password-manager-filter-actions">
               <button class="secondary-btn" type="button" onclick="limparFiltrosSenhas()" ${totalFiltrosAtivos ? '' : 'disabled'}>Limpar filtros</button>
-              <button class="save-btn" type="button" onclick="alternarFiltrosSenhas(false)">Fechar</button>
+              <button class="secondary-btn" type="button" onclick="alternarFiltrosSenhas(false)">Fechar</button>
             </div>
           </div>
         ` : ''}
@@ -8649,13 +8649,24 @@ window.addEventListener('keydown', event => {
 
 function fecharFiltrosSenhasAoClicarFora(event) {
   if (!state.passwords.filtrosAbertos || state.passwords.aba !== 'acessos') return;
-  if (event.target.closest('.password-manager-filter-menu')) return;
+  // As opções das listas suspensas ficam no body, fora do menu.
+  if (event.target.closest('.password-manager-filter-menu, [data-hub-native-select-menu]')) return;
   state.passwords.filtrosAbertos = false;
   renderCentralSenhas();
 }
 
+// Fecha sem redesenhar a tela, para não perder o foco que acabou de sair.
+document.addEventListener('focusin', event => {
+  if (!state.passwords.filtrosAbertos) return;
+  if (event.target.closest('.password-manager-filter-menu, [data-hub-native-select-menu]')) return;
+  state.passwords.filtrosAbertos = false;
+  document.querySelector('.password-manager-filter-popover')?.remove();
+  document.querySelector('.password-manager-filter-button')?.setAttribute('aria-expanded', 'false');
+});
+
 function limparFiltrosSenhas() {
-  state.passwords.filtros = { seguradoraId: '', grupo: '', status: 'ativo', statusSeguradora: 'ativo' };
+  // O grupo é escolhido nos botões fora do menu, então continua.
+  state.passwords.filtros = { seguradoraId: '', grupo: state.passwords.filtros.grupo, status: 'ativo', statusSeguradora: 'ativo' };
   recarregarMantendoFocoNosFiltros();
 }
 

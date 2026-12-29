@@ -2439,6 +2439,27 @@ body.dark .integration-log-status-success {
   width: 100%;
 }
 
+/* A caixa é o invólucro. O gatilho herda as classes do select, então as regras
+   de campo de cada tela não podem aplicar preenchimento ou altura de novo. */
+.hub-native-select-shell {
+  padding-block: 0 !important;
+}
+
+.hub-native-select-shell > .hub-native-select-trigger {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+/* O texto não passa por baixo do botão de limpar. */
+.hub-native-select-shell:has(> .hub-native-select-clear:not([hidden])) {
+  padding-right: var(--hub-ds-space-6) !important;
+}
+
 .hub-native-select-shell > .hub-native-select-trigger:disabled {
   cursor: not-allowed;
 }
@@ -7232,14 +7253,6 @@ body.dark .password-row h3 {
 }
 
 /* Central de Senhas: layout hierárquico isolado do restante do Hub. */
-.password-manager .password-manager-toolbar {
-  grid-template-columns: minmax(240px, 1fr) auto auto;
-}
-
-.password-manager .password-manager-toolbar:not(.is-manager) {
-  grid-template-columns: minmax(240px, 1fr) auto;
-}
-
 .password-manager .password-manager-filter-menu {
   position: relative;
 }
@@ -7273,25 +7286,11 @@ body.dark .password-row h3 {
   width: 19px;
 }
 
-.password-manager .password-manager-filter-button span {
-  align-items: center;
-  background: var(--hub-ds-accent);
-  border-radius: var(--hub-ds-radius-pill);
-  color: var(--hub-ds-on-accent);
-  display: inline-flex;
-  font-size: var(--hub-ds-text-caption);
-  font-weight: 750;
-  height: 18px;
-  justify-content: center;
-  min-width: 18px;
-  padding: 0 var(--hub-ds-space-1);
-}
-
 .password-manager .password-manager-filter-popover {
   background: var(--hub-ds-control);
   border: 1px solid var(--hub-ds-border);
   border-radius: var(--hub-ds-radius-md);
-  box-shadow: var(--hub-ds-shadow-raised);
+  box-shadow: var(--hub-ds-shadow-floating);
   display: grid;
   gap: var(--hub-ds-space-2);
   padding: var(--hub-ds-space-3);
@@ -7315,9 +7314,10 @@ body.dark .password-row h3 {
 
 .password-manager .password-manager-filter-popover .config-input {
   font-size: var(--hub-ds-text-caption);
-  min-height: 34px;
+  border-radius: var(--hub-ds-radius-sm);
+  min-height: var(--hub-ds-button-height);
   min-width: 0;
-  padding: var(--hub-ds-space-2) var(--hub-ds-space-2);
+  padding: 0 var(--hub-ds-space-2);
   width: 100%;
 }
 
@@ -7332,9 +7332,20 @@ body.dark .password-row h3 {
 
 .password-manager .password-manager-filter-actions button {
   font-size: var(--hub-ds-text-caption);
-  min-height: 32px;
+  min-height: var(--hub-ds-button-height);
   padding-left: var(--hub-ds-space-2);
   padding-right: var(--hub-ds-space-2);
+}
+
+.password-manager .password-manager-filter-popover .hub-native-select-clear {
+  flex-basis: var(--hub-ds-button-height);
+  height: var(--hub-ds-button-height);
+  right: 0;
+  width: var(--hub-ds-button-height);
+}
+
+.password-manager .password-manager-filter-popover .hub-native-select-shell:has(> .hub-native-select-clear:not([hidden])) {
+  padding-right: var(--hub-ds-button-height) !important;
 }
 
 .password-manager .password-manager-search {
@@ -8056,30 +8067,6 @@ body.dark .password-row h3 {
   }
 }
 
-@media (max-width: 720px) {
-  .password-manager .password-manager-toolbar,
-  .password-manager .password-manager-toolbar:not(.is-manager) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .password-manager .password-manager-search {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .password-manager .password-manager-filter-menu {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .password-manager .password-manager-add {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
-  }
-
-}
-
 @media (max-width: 520px) {
   .password-manager .password-manager-batch-modal .modal-inline-grid {
     grid-template-columns: 1fr;
@@ -8134,59 +8121,10 @@ body.dark .password-row h3 {
   color: var(--hub-ds-danger-text);
 }
 
-@media (max-width: 1100px) {
-  .password-manager .password-manager-toolbar.is-manager {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .password-manager .password-manager-toolbar:not(.is-manager) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .password-manager .password-manager-search {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .password-manager .password-manager-filter-menu {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .password-manager .password-manager-add {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
-  }
-}
-
 @media (max-width: 640px) {
-  .password-manager .password-manager-toolbar,
-  .password-manager .password-manager-toolbar:not(.is-manager) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .password-manager .password-manager-toolbar {
     padding: var(--hub-ds-space-3);
   }
-
-  .password-manager .password-manager-search {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .password-manager .password-manager-filter-menu {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .password-manager .password-manager-filter-button {
-    width: 100%;
-  }
-
-  .password-manager .password-manager-add {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
-  }
-
 }
 
 .audit-list {
