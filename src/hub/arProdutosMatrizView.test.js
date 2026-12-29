@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderCartaoGrupo } from './arProdutosMatrizView.js';
+import { criarRascunho } from './arProdutosMatriz.js';
+import { renderCartaoEdicao, renderCartaoGrupo } from './arProdutosMatrizView.js';
 
 const escapeHtml = texto => String(texto || '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -103,4 +104,110 @@ test('Editar só aparece para quem pode editar e respeita o bloqueio', () => {
   assert.match(render(), /data-group="e-CPF"[^>]*onclick="iniciarEdicaoMatrizProdutosAr\(this\.dataset\.group\)"/);
   assert.doesNotMatch(render({ podeEditar: false }), /Editar/);
   assert.match(render({ bloqueado: true }), /iniciarEdicaoMatrizProdutosAr\(this\.dataset\.group\)" disabled/);
+});
+
+const opcoes = { modelos: ['A1', 'A3'], midias: ['Arquivo', 'Token'], validades: ['1 ano', '2 anos'], acs: ['AC Um'] };
+
+const renderEdicao = ({ produtos = [produto({ ac: 'AC Um' })], novo = false, ajustar, ...estado } = {}) => {
+  const dados = { nome: novo ? '' : 'e-CPF', produtos, novo };
+  const original = criarRascunho(dados);
+  const rascunho = criarRascunho(dados);
+  ajustar?.(rascunho);
+  return renderCartaoEdicao(rascunho, { original, alteracoes: 0, salvando: false, opcoes, ...estado }, helpers);
+};
+
+test('o rótulo da linha é editável, com datalist de modelo e mídia', () => {
+  const html = renderEdicao();
+
+  assert.match(html, /<input[^>]*list="ar-matriz-lista-modelos"[^>]*value="A1"/);
+  assert.match(html, /<input[^>]*list="ar-matriz-lista-midias"[^>]*value="Arquivo"/);
+  assert.match(html, /<datalist id="ar-matriz-lista-modelos"><option value="A1">/);
+  assert.match(html, /<datalist id="ar-matriz-lista-midias">/);
+});
+
+test('célula vazia tem "Adicionar produto" e há "Adicionar modelo" e "Adicionar validade"', () => {
+  const html = renderEdicao({
+    produtos: [produto(), produto({ id: 'p2', modelo: 'A3', midia: 'Token', validade: '2 anos' })]
+  });
+
+  assert.equal(html.match(/>\+ Adicionar produto</g).length, 2);
+  assert.match(html, />\+ Adicionar modelo</);
+  assert.match(html, />\+ Adicionar validade</);
+});
+
+test('só validade nova tem o nome editável', () => {
+  assert.doesNotMatch(renderEdicao(), /list="ar-matriz-lista-validades"/);
+  assert.match(
+    renderEdicao({ ajustar: rascunho => rascunho.validades.push('') }),
+    /<input[^>]*list="ar-matriz-lista-validades"[^>]*value=""/
+  );
+});
+
+test('só produto novo pode ser removido do rascunho', () => {
+  assert.doesNotMatch(renderEdicao(), /removerProdutoMatrizAr/);
+  assert.match(
+    renderEdicao({ ajustar: rascunho => rascunho.linhas[0].celulas['1 ano'].push({ id: null }) }),
+    /removerProdutoMatrizAr/
+  );
+});
+
+test('grupo novo pede nome, AC e os dois códigos de link', () => {
+  const html = renderEdicao({ produtos: [], novo: true });
+
+  ['nome', 'ac', 'grupoComDesconto', 'grupoSemDesconto'].forEach(campo => {
+    assert.match(html, new RegExp('<input[^>]*data-tipo="grupo"[^>]*data-campo="' + campo + '"'));
+  });
+  assert.match(html, />\+ Adicionar modelo</);
+});
+
+test('AC vira seletor só quando o grupo tem mais de uma', () => {
+  assert.doesNotMatch(renderEdicao(), /<select/);
+  assert.match(
+    renderEdicao({ opcoes: { ...opcoes, acs: ['AC Um', 'AC Dois'] } }),
+    /<select[^>]*data-campo="ac"[\s\S]*<option value="AC Um" selected>[\s\S]*<option value="AC Dois">/
+  );
+});
+
+test('Salvar fica desabilitado sem alterações e durante a gravação', () => {
+  const salvar = html => html.match(/<button[^>]*data-salvar[^>]*>/)[0];
+
+  assert.match(salvar(renderEdicao()), /\sdisabled/);
+  assert.doesNotMatch(salvar(renderEdicao({ alteracoes: 2 })), /\sdisabled/);
+  assert.match(salvar(renderEdicao({ alteracoes: 2, salvando: true })), /\sdisabled/);
+  assert.match(renderEdicao({ alteracoes: 1 }), />1 alteração não salva</);
+  assert.match(renderEdicao({ alteracoes: 3 }), />3 alterações não salvas</);
+  assert.match(renderEdicao({ salvando: true }), /<fieldset[^>]*\sdisabled/);
+});
+
+test('campo alterado fica destacado', () => {
+  const html = renderEdicao({
+    ajustar: rascunho => { rascunho.linhas[0].celulas['1 ano'][0].preco_com_desconto = '99,00'; }
+  });
+
+  assert.match(html, /class="[^"]*ar-matriz-alterado"[^>]*data-campo="preco_com_desconto"/);
+  assert.doesNotMatch(html, /class="[^"]*ar-matriz-alterado"[^>]*data-campo="preco_sem_desconto"/);
+});
+
+test('produto sem classificação mostra modelo, mídia e validade', () => {
+  const html = renderEdicao({ produtos: [produto({ modelo: '', midia: '', validade: '' })] });
+
+  assert.match(html, /Sem classificação/);
+  ['modelo', 'midia', 'validade'].forEach(campo => {
+    assert.match(html, new RegExp('data-tipo="solto"[^>]*data-campo="' + campo + '"'));
+  });
+});
+
+test('a edição escapa o texto e mostra o erro', () => {
+  const malicioso = '"><img src=x onerror=alert(1)>';
+  const html = renderEdicao({
+    produtos: [
+      produto({ descricao_comercial: malicioso, product_id: malicioso, modelo: malicioso, midia: malicioso, validade: malicioso, ac: malicioso }),
+      produto({ id: 'p2', descricao_comercial: malicioso, modelo: '' })
+    ],
+    opcoes: { modelos: [malicioso], midias: [malicioso], validades: [malicioso], acs: [malicioso, 'AC'] },
+    erro: malicioso
+  });
+
+  assert.doesNotMatch(html, /<img/);
+  assert.match(html, /role="alert">&quot;&gt;&lt;img/);
 });

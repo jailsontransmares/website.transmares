@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload } from './arProdutosMatriz.js';
+import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload, renomearValidade } from './arProdutosMatriz.js';
 
 const p = (id, midia, validade, extra = {}) => ({
   id, modelo: 'A3', midia, validade, ac: 'AC X', tipo_certificado: 'e-CPF',
@@ -208,4 +208,25 @@ test('limita a 200 produtos por gravação', () => {
     { chave: `n${i}`, modelo: 'A3', midia: `M${i}`, celulas: { '1 ano': [novoItem({ product_id: `N${i}` })] } }
   ));
   assert.match(montarPayload(original, atual, ctx([])).erro, /200/);
+});
+
+test('renomearValidade move as células no próprio rascunho e usa a grafia já cadastrada', () => {
+  const { atual } = editar([p('a', 'Token', '1 ano')]);
+  atual.validades.push('');
+  const linha = atual.linhas[0];
+  linha.celulas[''] = [novoItem()];
+
+  assert.equal(renomearValidade(atual, 1, ' 2 Anos ', ['2 anos']), '');
+  assert.deepEqual(atual.validades, ['1 ano', '2 anos']);
+  assert.equal(atual.linhas[0], linha);
+  assert.equal(linha.celulas['2 anos'].length, 1);
+  assert.equal('' in linha.celulas, false);
+});
+
+test('renomearValidade recusa nome de outra coluna sem mexer no rascunho', () => {
+  const { atual } = editar([p('a', 'Token', '1 ano')]);
+  atual.validades.push('');
+
+  assert.match(renomearValidade(atual, 1, '1 ANO'), /já existe/);
+  assert.deepEqual(atual.validades, ['1 ano', '']);
 });

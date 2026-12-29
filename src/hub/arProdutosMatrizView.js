@@ -1,4 +1,4 @@
-import { montarMatriz } from './arProdutosMatriz.js';
+import { montarMatriz, parseValor } from './arProdutosMatriz.js';
 
 const VALIDADES_PARA_CARTAO_LARGO = 4;
 
@@ -60,6 +60,170 @@ export function renderCartaoGrupo({ nome, produtos, selecionados, podeEditar, bl
       </header>
       ${tabela}
       ${soltos}
+    </article>
+  `;
+}
+
+export function valorAlterado(campo, antes, depois) {
+  const [a, b] = [antes, depois].map(valor => String(valor ?? '').trim());
+
+  if (a === b) return false;
+
+  return !(campo.startsWith('preco_') && Object.is(parseValor(a), parseValor(b)));
+}
+
+export const textoAlteracoes = total => (total === 1 ? '1 alteração não salva' : `${total} alterações não salvas`);
+
+// HTML do cartão de um grupo em edição. Os campos apontam para o rascunho por índice.
+export function renderCartaoEdicao(rascunho, { original, alteracoes, salvando, opcoes, erro = '' }, { escapeHtml, escapeAttr }) {
+  const { validades, linhas, semClassificacao, novo } = rascunho;
+  const originais = new Map([
+    ...original.linhas.flatMap(linha => Object.values(linha.celulas).flat()),
+    ...original.semClassificacao
+  ].map(item => [item.id, item]));
+  const linhasOriginais = new Map(original.linhas.map(linha => [linha.chave, linha]));
+
+  const atributos = dados => Object.entries(dados)
+    .map(([nome, valor]) => `data-${nome}="${escapeAttr(String(valor))}"`).join(' ');
+
+  const entrada = ({ campo, valor, antes, dados, extra = '' }) => {
+    const alterado = antes !== undefined && valorAlterado(campo, antes, valor);
+    const anterior = antes === undefined ? '' : ` data-original="${escapeAttr(antes)}"`;
+
+    return `<input class="hub-ds-input ar-matriz-campo${alterado ? ' ar-matriz-alterado' : ''}" type="text" autocomplete="off" ${extra} value="${escapeAttr(valor || '')}" ${atributos({ ...dados, campo })}${anterior} oninput="alterarCampoMatrizProdutosAr(this)">`;
+  };
+
+  const rotulado = (rotulo, opcoesEntrada, classe = '') => `
+    <label class="ar-matriz-rotulo${classe}"><span>${rotulo}</span>${entrada(opcoesEntrada)}</label>
+  `;
+
+  const lista = (id, valores) => `<datalist id="ar-matriz-lista-${id}">${valores.map(valor => `<option value="${escapeAttr(valor)}">`).join('')}</datalist>`;
+
+  const camposItem = (item, dados) => {
+    const antes = originais.get(item.id);
+    const campo = (rotulo, nome, extra, classe) => rotulado(rotulo, {
+      campo: nome, valor: item[nome], antes: antes?.[nome], dados, extra
+    }, classe);
+
+    return `
+      ${campo('Descrição', 'descricao_comercial', 'maxlength="300"', ' ar-matriz-rotulo-largo')}
+      ${campo('Com desconto', 'preco_com_desconto', 'inputmode="decimal"')}
+      ${campo('Padrão', 'preco_sem_desconto', 'inputmode="decimal"')}
+      ${campo('SKU', 'product_id', 'maxlength="100"')}
+    `;
+  };
+
+  const celula = (linha, i, validade, j) => {
+    const itens = linha.celulas[validade] || [];
+
+    if (!itens.length) {
+      return `<td><button class="ar-matriz-adicionar" type="button" data-adicionar="${i}-${j}" onclick="adicionarProdutoMatrizAr(${i}, ${j})">+ Adicionar produto</button></td>`;
+    }
+
+    return `<td>${itens.map((item, k) => `
+      <div class="ar-matriz-item">
+        ${camposItem(item, { tipo: 'item', linha: i, coluna: j, item: k })}
+        ${item.id ? '' : `<button class="ar-matriz-remover" type="button" onclick="removerProdutoMatrizAr(${i}, ${j}, ${k})">Remover</button>`}
+      </div>
+    `).join('')}</td>`;
+  };
+
+  const cabecalhoValidade = (validade, j) => (original.validades.includes(validade)
+    ? `<th scope="col">${escapeHtml(validade)}</th>`
+    : `<th scope="col"><input class="hub-ds-input ar-matriz-campo" type="text" autocomplete="off" list="ar-matriz-lista-validades" placeholder="Validade, ex.: 1 ano" aria-label="Nome da nova validade" value="${escapeAttr(validade)}" data-coluna="${j}" onchange="renomearValidadeMatrizProdutosAr(this)"></th>`);
+
+  const linhaTabela = (linha, i) => {
+    const antes = linhasOriginais.get(linha.chave);
+    const campo = (nome, rotulo, datalist) => entrada({
+      campo: nome,
+      valor: linha[nome],
+      antes: antes?.[nome],
+      dados: { tipo: 'linha', linha: i },
+      extra: `list="ar-matriz-lista-${datalist}" placeholder="${rotulo}" aria-label="${rotulo}"`
+    });
+
+    return `
+      <tr>
+        <th scope="row"><div class="ar-matriz-modelo">${campo('modelo', 'Modelo', 'modelos')}${campo('midia', 'Mídia', 'midias')}</div></th>
+        ${validades.map((validade, j) => celula(linha, i, validade, j)).join('')}
+      </tr>
+    `;
+  };
+
+  const soltos = semClassificacao.length ? `
+    <div class="ar-matriz-soltos">
+      <h3>Sem classificação</h3>
+      <div class="ar-matriz-soltos-edicao">
+        ${semClassificacao.map((item, k) => {
+          const dados = { tipo: 'solto', solto: k };
+          const posicao = (rotulo, nome, datalist) => rotulado(rotulo, {
+            campo: nome, valor: item[nome], antes: originais.get(item.id)?.[nome], dados, extra: `list="ar-matriz-lista-${datalist}"`
+          });
+
+          return `
+            <div class="ar-matriz-item">
+              ${posicao('Modelo', 'modelo', 'modelos')}
+              ${posicao('Mídia', 'midia', 'midias')}
+              ${posicao('Validade', 'validade', 'validades')}
+              ${camposItem(item, dados)}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  const campoGrupo = (rotulo, campo, extra = '') => rotulado(rotulo, {
+    campo, valor: rascunho[campo], dados: { tipo: 'grupo' }, extra
+  });
+
+  let ac;
+  if (opcoes.acs.length > 1 && !novo) {
+    ac = `<label class="ar-matriz-ac">AC para novos produtos <select class="hub-ds-input ar-matriz-campo" data-tipo="grupo" data-campo="ac" onchange="alterarCampoMatrizProdutosAr(this)">${opcoes.acs.map(valor => `<option value="${escapeAttr(valor)}"${valor === rascunho.ac ? ' selected' : ''}>${escapeHtml(valor)}</option>`).join('')}</select></label>`;
+  } else if (!novo && original.ac) {
+    ac = `<span class="ar-matriz-ac">AC: ${escapeHtml(original.ac)}</span>`;
+  } else {
+    ac = '';
+  }
+
+  const dadosGrupo = novo || (!original.ac && opcoes.acs.length <= 1) ? `
+    <div class="ar-matriz-grupo-dados">
+      ${novo ? campoGrupo('Nome do grupo', 'nome') : ''}
+      ${campoGrupo('AC', 'ac', 'list="ar-matriz-lista-acs"')}
+      ${novo ? campoGrupo('Código do grupo com desconto (opcional)', 'grupoComDesconto') : ''}
+      ${novo ? campoGrupo('Código do grupo sem desconto (opcional)', 'grupoSemDesconto') : ''}
+    </div>
+  ` : '';
+
+  const titulo = novo ? 'Novo grupo' : `Editando ${rascunho.nome}`;
+
+  return `
+    <article class="ar-matriz-card ar-matriz-card-larga ar-matriz-card-edicao">
+      <fieldset class="ar-matriz-formulario" aria-label="${escapeAttr(titulo)}"${salvando ? ' disabled' : ''}>
+        <header class="ar-matriz-cabecalho ar-matriz-cabecalho-edicao">
+          <h2>${escapeHtml(titulo)}</h2>
+          ${ac}
+          <span class="ar-matriz-contador" role="status" data-alteracoes${alteracoes ? '' : ' hidden'}>${textoAlteracoes(alteracoes)}</span>
+          <span class="ar-matriz-acoes">
+            <button class="hub-ds-button" type="button" onclick="cancelarEdicaoMatrizProdutosAr()">Cancelar</button>
+            <button class="hub-ds-button hub-ds-button--primary" type="button" data-salvar onclick="salvarEdicaoMatrizProdutosAr()"${!alteracoes || salvando ? ' disabled' : ''}>${salvando ? 'Salvando...' : 'Salvar alterações'}</button>
+          </span>
+        </header>
+        ${erro ? `<p class="ar-matriz-erro" role="alert">${escapeHtml(erro)}</p>` : ''}
+        ${dadosGrupo}
+        <div class="ar-matriz-rolagem">
+          <table class="ar-matriz-tabela ar-matriz-tabela-edicao" aria-label="${escapeAttr(titulo)}">
+            <thead><tr><th scope="col">Modelo</th>${validades.map(cabecalhoValidade).join('')}</tr></thead>
+            <tbody>${linhas.map(linhaTabela).join('')}</tbody>
+          </table>
+        </div>
+        <div class="ar-matriz-incluir">
+          <button class="hub-ds-button hub-ds-button--sm" type="button" onclick="adicionarModeloMatrizAr()">+ Adicionar modelo</button>
+          <button class="hub-ds-button hub-ds-button--sm" type="button" onclick="adicionarValidadeMatrizAr()">+ Adicionar validade</button>
+        </div>
+        ${soltos}
+      </fieldset>
+      ${lista('modelos', opcoes.modelos)}${lista('midias', opcoes.midias)}${lista('validades', opcoes.validades)}${lista('acs', opcoes.acs)}
     </article>
   `;
 }

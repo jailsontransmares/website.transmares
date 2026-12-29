@@ -9,7 +9,8 @@ import { ativarArrasteHome, juntarOrdem, ordenarPorChaves } from './homeOrdem.js
 import './centralVidro.css';
 import './produtosVidro.css';
 import './arProdutosMatriz.css';
-import { renderCartaoGrupo } from './arProdutosMatrizView.js';
+import { renderCartaoEdicao, renderCartaoGrupo, textoAlteracoes, valorAlterado } from './arProdutosMatrizView.js';
+import { contarAlteracoes, criarRascunho, montarPayload, renomearValidade } from './arProdutosMatriz.js';
 import './validacoesVidro.css';
 import './configModulosVidro.css';
 import './hubNativeSelects.js';
@@ -331,6 +332,7 @@ const state = {
   redimensionamentoColunaProdutos: null,
   modalVisualizacaoProdutos: false,
   novoProdutoGrupo: null,
+  edicaoMatriz: null,
   mensagemProdutosLista: '',
   tipoMensagemProdutosLista: '',
   edicaoProdutosGrupo: {
@@ -12302,6 +12304,7 @@ function renderListaProdutosAr() {
             <input type="search" value="${escapeAttr(state.ar.busca)}" class="hub-ds-input" placeholder="Buscar produto, AC ou SKU" aria-label="Buscar por descrição, AC, modelo, validade ou SKU" oninput="alterarBuscaAr(this.value)">
           </label>
           <div class="ar-products-toolbar-actions">
+            ${state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update') ? '<button class="hub-ds-button ar-matriz-novo-grupo" type="button" onclick="iniciarNovoGrupoMatrizProdutosAr()">Novo grupo</button>' : ''}
             <div class="ar-products-filter-menu">
               <button
                 class="secondary-btn ar-products-filter-btn ${totalFiltrosAtivos ? 'has-active-filters' : ''}"
@@ -12385,8 +12388,11 @@ function renderTabelaProdutosAr() {
   }
 
   const produtos = produtosFiltradosAr();
+  const podeEditar = state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update');
+  // O cartão em edição fica fora da busca e dos filtros, para o rascunho não sumir.
+  const edicao = podeEditar ? state.ar.edicaoMatriz : null;
 
-  if (!produtos.length) {
+  if (!produtos.length && !edicao) {
     return `
       ${renderMensagemListaProdutosAr()}
       ${renderChipsGruposProdutosAr()}
@@ -12395,15 +12401,16 @@ function renderTabelaProdutosAr() {
   }
 
   const selecionados = new Set(state.ar.produtosListaSelecionados);
-  const podeEditar = state.ar.listaStatusProdutos === 'ativo' && pode('painel_ar.produtos', 'update');
+  const selecionaveis = produtosSelecionaveisAr();
 
   return `
     ${renderMensagemListaProdutosAr()}
-    ${renderChipsGruposProdutosAr(produtos.every(produto => selecionados.has(produto.id)))}
+    ${renderChipsGruposProdutosAr(selecionaveis.length ? selecionaveis.every(produto => selecionados.has(produto.id)) : undefined)}
     <div class="ar-matriz-area">
       <div class="ar-matriz-grade">
-        ${agruparProdutosListaAr(produtos).map(grupo => renderCartaoGrupo(
-          { nome: grupo.nome, produtos: grupo.produtos, selecionados, podeEditar },
+        ${edicao ? renderCartaoEdicaoMatrizAr() : ''}
+        ${agruparProdutosListaAr(produtos).filter(grupo => !edicao || edicao.original.novo || grupo.nome !== edicao.original.nome).map(grupo => renderCartaoGrupo(
+          { nome: grupo.nome, produtos: grupo.produtos, selecionados, podeEditar, bloqueado: Boolean(edicao) },
           { escapeHtml, escapeAttr, moeda: formatarMoedaProdutoAr }
         )).join('')}
       </div>
@@ -12442,11 +12449,280 @@ function alternarChipGrupoProdutosAr(grupo) {
     .find(botao => botao.dataset.group === grupo)?.focus();
 }
 
-// Ponto de entrada da edição em matriz.
-function iniciarEdicaoMatrizProdutosAr() {
-  state.ar.mensagemProdutosLista = 'A edição em matriz ainda não está disponível.';
-  state.ar.tipoMensagemProdutosLista = 'erro';
+// Com a edição aberta, os produtos do cartão em edição não têm caixa de seleção.
+function produtosSelecionaveisAr() {
+  const edicao = state.ar.listaStatusProdutos === 'ativo' ? state.ar.edicaoMatriz : null;
+  const produtos = produtosFiltradosAr();
+
+  if (!edicao || edicao.original.novo) return produtos;
+
+  return produtos.filter(produto => obterGrupoProdutoListaAr(produto) !== edicao.original.nome);
+}
+
+function definirMensagemListaProdutosAr(mensagem, tipo = 'erro') {
+  state.ar.mensagemProdutosLista = mensagem;
+  state.ar.tipoMensagemProdutosLista = mensagem ? tipo : '';
+}
+
+const valoresUnicosProdutosAr = (produtos, campo) => [...new Set(produtos.map(produto => String(produto[campo] || '').trim()).filter(Boolean))]
+  .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+
+function obterOpcoesEdicaoMatrizAr(edicao) {
+  const todos = state.ar.produtos;
+  const doGrupo = edicao.original.novo
+    ? todos
+    : todos.filter(produto => obterGrupoProdutoListaAr(produto) === edicao.original.nome);
+
+  return {
+    modelos: valoresUnicosProdutosAr(todos, 'modelo'),
+    midias: valoresUnicosProdutosAr(todos, 'midia'),
+    validades: valoresUnicosProdutosAr(todos, 'validade'),
+    acs: valoresUnicosProdutosAr(doGrupo, 'ac')
+  };
+}
+
+function renderCartaoEdicaoMatrizAr() {
+  const edicao = state.ar.edicaoMatriz;
+
+  return renderCartaoEdicao(edicao.rascunho, {
+    original: edicao.original,
+    alteracoes: contarAlteracoes(edicao.original, edicao.rascunho),
+    salvando: edicao.salvando,
+    opcoes: obterOpcoesEdicaoMatrizAr(edicao),
+    erro: edicao.erro
+  }, { escapeHtml, escapeAttr });
+}
+
+// Inclui o que não conta como alteração, como o nome de um grupo ainda sem produtos.
+function edicaoMatrizAlteradaAr() {
+  const edicao = state.ar.edicaoMatriz;
+
+  return Boolean(edicao) && JSON.stringify(edicao.original) !== JSON.stringify(edicao.rascunho);
+}
+
+// Devolve false quando há gravação em curso ou o usuário prefere continuar editando.
+function descartarEdicaoMatrizAr(pergunta) {
+  if (state.ar.edicaoMatriz?.salvando) return false;
+  if (edicaoMatrizAlteradaAr() && !window.confirm(pergunta)) return false;
+
+  state.ar.edicaoMatriz = null;
+  return true;
+}
+
+function focarEdicaoMatrizAr(seletor = '') {
+  const cartao = document.querySelector('.ar-matriz-card-edicao');
+  const campo = cartao?.querySelector(seletor || '.ar-matriz-campo');
+
+  if (!seletor) cartao?.scrollIntoView({ block: 'start' });
+  campo?.focus({ preventScroll: !seletor });
+}
+
+function abrirEdicaoMatrizAr(dados) {
+  if (!pode('painel_ar.produtos', 'update') || state.ar.listaStatusProdutos !== 'ativo') {
+    definirMensagemListaProdutosAr('Seu usuário não possui permissão para editar produtos.');
+    atualizarListaProdutosDomAr();
+    return;
+  }
+
+  if (!descartarEdicaoMatrizAr('Existem alterações não salvas. Deseja descartá-las?')) return;
+
+  const original = criarRascunho(dados);
+  const rascunho = criarRascunho(dados);
+  state.ar.edicaoMatriz = { original, rascunho, salvando: false, erro: '' };
+  definirMensagemListaProdutosAr('');
   atualizarListaProdutosDomAr();
+  focarEdicaoMatrizAr();
+}
+
+function iniciarEdicaoMatrizProdutosAr(nomeGrupo) {
+  const edicao = state.ar.edicaoMatriz;
+
+  if (edicao && !edicao.original.novo && edicao.original.nome === nomeGrupo) return;
+
+  // O rascunho traz o grupo inteiro, mesmo com busca ou filtro ativos.
+  abrirEdicaoMatrizAr({
+    nome: nomeGrupo,
+    produtos: state.ar.produtos.filter(produto => obterGrupoProdutoListaAr(produto) === nomeGrupo)
+  });
+}
+
+function iniciarNovoGrupoMatrizProdutosAr() {
+  if (state.ar.edicaoMatriz?.original.novo) {
+    focarEdicaoMatrizAr();
+    return;
+  }
+
+  abrirEdicaoMatrizAr({ nome: '', novo: true });
+}
+
+function cancelarEdicaoMatrizProdutosAr() {
+  if (!descartarEdicaoMatrizAr('Deseja cancelar e descartar as alterações deste grupo?')) return;
+
+  definirMensagemListaProdutosAr('');
+  atualizarListaProdutosDomAr();
+}
+
+// Digitar atualiza o rascunho e o contador sem redesenhar o cartão, para não perder o foco.
+function atualizarContadorEdicaoMatrizAr() {
+  const edicao = state.ar.edicaoMatriz;
+  const total = contarAlteracoes(edicao.original, edicao.rascunho);
+  const contador = document.querySelector('.ar-matriz-card-edicao [data-alteracoes]');
+  const salvar = document.querySelector('.ar-matriz-card-edicao [data-salvar]');
+
+  if (contador) {
+    contador.textContent = textoAlteracoes(total);
+    contador.hidden = !total;
+  }
+  if (salvar) salvar.disabled = !total || edicao.salvando;
+}
+
+function alterarCampoMatrizProdutosAr(elemento) {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando) return;
+
+  const { tipo, linha, coluna, item, solto, campo, original } = elemento.dataset;
+  const { rascunho } = edicao;
+  const alvo = {
+    grupo: () => rascunho,
+    linha: () => rascunho.linhas[linha],
+    solto: () => rascunho.semClassificacao[solto],
+    item: () => rascunho.linhas[linha]?.celulas[rascunho.validades[coluna]]?.[item]
+  }[tipo]?.();
+
+  if (!alvo) return;
+
+  alvo[campo] = elemento.value;
+  if (original !== undefined) elemento.classList.toggle('ar-matriz-alterado', valorAlterado(campo, original, elemento.value));
+  atualizarContadorEdicaoMatrizAr();
+}
+
+function renomearValidadeMatrizProdutosAr(elemento) {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando) return;
+
+  const indice = Number(elemento.dataset.coluna);
+  const erro = renomearValidade(edicao.rascunho, indice, elemento.value, obterOpcoesEdicaoMatrizAr(edicao).validades);
+
+  elemento.value = edicao.rascunho.validades[indice];
+  if (erro) window.alert(erro);
+  atualizarContadorEdicaoMatrizAr();
+}
+
+function alterarEstruturaEdicaoMatrizAr(alterar) {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando) return;
+
+  const seletor = alterar(edicao.rascunho);
+  atualizarListaProdutosDomAr();
+  if (seletor) focarEdicaoMatrizAr(seletor);
+}
+
+function adicionarProdutoMatrizAr(linha, coluna) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const { celulas } = rascunho.linhas[linha];
+    (celulas[rascunho.validades[coluna]] ||= []).push({
+      id: null, descricao_comercial: '', product_id: '', preco_com_desconto: '', preco_sem_desconto: ''
+    });
+
+    return `[data-tipo="item"][data-linha="${linha}"][data-coluna="${coluna}"]`;
+  });
+}
+
+function removerProdutoMatrizAr(linha, coluna, item) {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    const { celulas } = rascunho.linhas[linha];
+    const validade = rascunho.validades[coluna];
+    celulas[validade].splice(item, 1);
+    if (!celulas[validade].length) delete celulas[validade];
+
+    return `[data-adicionar="${linha}-${coluna}"]`;
+  });
+}
+
+function adicionarModeloMatrizAr() {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    rascunho.linhas.push({ chave: '', modelo: '', midia: '', celulas: {} });
+
+    return `[data-tipo="linha"][data-linha="${rascunho.linhas.length - 1}"]`;
+  });
+}
+
+function adicionarValidadeMatrizAr() {
+  alterarEstruturaEdicaoMatrizAr(rascunho => {
+    // Só cabe uma coluna sem nome, porque os produtos são guardados pelo nome da validade.
+    if (!rascunho.validades.includes('')) rascunho.validades.push('');
+
+    return `input[data-coluna="${rascunho.validades.indexOf('')}"]:not([data-tipo])`;
+  });
+}
+
+async function salvarEdicaoMatrizProdutosAr() {
+  const edicao = state.ar.edicaoMatriz;
+  if (!edicao || edicao.salvando || !contarAlteracoes(edicao.original, edicao.rascunho)) return;
+
+  const redesenhar = () => {
+    // Não traz o usuário de volta caso ele já tenha saído da tela.
+    if (document.getElementById('ar_produtos_lista_resultado')) atualizarListaProdutosDomAr();
+  };
+  const falhar = mensagem => {
+    edicao.salvando = false;
+    edicao.erro = mensagem;
+    redesenhar();
+  };
+
+  if (!pode('painel_ar.produtos', 'update')) {
+    falhar('Seu usuário não possui permissão para editar produtos.');
+    return;
+  }
+
+  const { erro, ...payload } = montarPayload(edicao.original, edicao.rascunho, {
+    produtos: state.ar.produtos,
+    grupos: [...state.ar.produtos, ...state.ar.produtosInativos].map(obterGrupoProdutoListaAr)
+  });
+
+  if (erro) {
+    falhar(erro);
+    return;
+  }
+
+  const skuAtual = new Map(state.ar.produtos.map(produto => [produto.id, String(produto.product_id || '').trim()]));
+
+  if (
+    payload.atualizar.some(produto => produto.product_id !== skuAtual.get(produto.id))
+    && !window.confirm('A alteração de SKU será usada nos próximos links gerados. Deseja continuar?')
+  ) {
+    return;
+  }
+
+  edicao.salvando = true;
+  edicao.erro = '';
+  definirMensagemListaProdutosAr('');
+  redesenhar();
+
+  try {
+    const response = await chamarApi('saveArProductGroup', payload);
+
+    if (!response.ok) {
+      throw new Error(obterMensagemApi(response, 'Não foi possível salvar o grupo de produtos.'));
+    }
+
+    const salvos = Array.isArray(response.data?.produtos) ? response.data.produtos : [];
+    const porId = new Map(state.ar.produtos.map(produto => [produto.id, produto]));
+    salvos.forEach(produto => porId.set(produto.id, { ...porId.get(produto.id), ...produto }));
+    state.ar.produtos = [...porId.values()]
+      .sort((a, b) => String(a.descricao_comercial || '').localeCompare(String(b.descricao_comercial || ''), 'pt-BR'));
+    state.ar.edicaoMatriz = null;
+
+    // Grupo novo não fica escondido por um filtro de grupo ativo.
+    if (payload.novo && state.ar.listaGrupos?.length) {
+      state.ar.listaGrupos = [...state.ar.listaGrupos, payload.grupo];
+    }
+
+    definirMensagemListaProdutosAr('Grupo salvo com sucesso.', 'sucesso');
+    redesenhar();
+  } catch (erroGravacao) {
+    falhar(erroGravacao.message || 'Não foi possível salvar o grupo de produtos.');
+  }
 }
 
 const LARGURAS_PADRAO_COLUNAS_PRODUTOS_AR = [56, 300, 158, 154, 180];
@@ -12480,7 +12756,7 @@ function obterEstiloLargurasColunasProdutosAr() {
 document.getElementById('app').addEventListener('change', event => {
   if (!event.target.matches('[data-selecionar-produtos]') || state.ar.aba !== 'produtos') return;
   const ids = new Set(state.ar.produtosListaSelecionados);
-  for (const produto of produtosFiltradosAr()) {
+  for (const produto of produtosSelecionaveisAr()) {
     if (event.target.checked) ids.add(produto.id);
     else ids.delete(produto.id);
   }
@@ -13741,6 +14017,11 @@ function alterarFiltroListaProdutosAr(tipo, valor) {
 async function alterarStatusListaProdutosAr(status) {
   if (!['ativo', 'inativo'].includes(status) || state.ar.listaStatusProdutos === status) return;
 
+  if (!descartarEdicaoMatrizAr('Existem alterações não salvas. Deseja descartá-las e trocar o status?')) {
+    renderPainelAr();
+    return;
+  }
+
   state.ar.listaStatusProdutos = status;
   state.ar.produtosListaSelecionados = [];
   state.ar.mensagemProdutosLista = '';
@@ -13796,6 +14077,17 @@ async function alterarStatusProdutosSelecionadosAr(status) {
   if (!pode('painel_ar.produtos', 'update')) {
     state.ar.mensagemProdutosLista = 'Seu usuário não possui permissão para alterar o status dos produtos.';
     state.ar.tipoMensagemProdutosLista = 'erro';
+    renderPainelAr();
+    return;
+  }
+
+  const rascunho = state.ar.edicaoMatriz?.original;
+  const emEdicao = rascunho && !rascunho.novo && state.ar.produtos.some(produto => (
+    produtoIds.includes(produto.id) && obterGrupoProdutoListaAr(produto) === rascunho.nome
+  ));
+
+  if (emEdicao) {
+    definirMensagemListaProdutosAr('Salve ou cancele a edição antes de inativar produtos do grupo em edição.');
     renderPainelAr();
     return;
   }
@@ -17611,6 +17903,15 @@ Object.assign(window, {
   alternarProdutoListaSelecionadoAr,
   alternarChipGrupoProdutosAr,
   iniciarEdicaoMatrizProdutosAr,
+  iniciarNovoGrupoMatrizProdutosAr,
+  cancelarEdicaoMatrizProdutosAr,
+  salvarEdicaoMatrizProdutosAr,
+  alterarCampoMatrizProdutosAr,
+  renomearValidadeMatrizProdutosAr,
+  adicionarProdutoMatrizAr,
+  removerProdutoMatrizAr,
+  adicionarModeloMatrizAr,
+  adicionarValidadeMatrizAr,
   alternarTema,
   alternarTodosGruposProdutosAr,
   atualizarBotaoToggleTodosProdutosAr,

@@ -134,6 +134,28 @@ export function criarRascunho({ nome, produtos = [], novo = false }) {
   };
 }
 
+// Dá nome a uma coluna de validade, movendo os produtos sem recriar as linhas.
+export function renomearValidade(rascunho, indice, nome, conhecidas = []) {
+  const atual = rascunho.validades[indice];
+  const digitado = limpar(nome);
+  const novo = conhecidas.find(validade => normalizar(validade) === normalizar(digitado)) || digitado;
+
+  if (rascunho.validades.some((validade, i) => i !== indice && normalizar(validade) === normalizar(novo))) {
+    return novo ? `A validade ${novo} já existe no grupo.` : 'Já há uma validade sem nome.';
+  }
+
+  if (novo !== atual) {
+    rascunho.linhas.forEach(({ celulas }) => {
+      if (!celulas[atual]) return;
+      celulas[novo] = celulas[atual];
+      delete celulas[atual];
+    });
+    rascunho.validades[indice] = novo;
+  }
+
+  return '';
+}
+
 const itemEmBranco = item => !item.id && [
   item.descricao_comercial, item.product_id, item.preco_com_desconto, item.preco_sem_desconto
 ].every(valor => !limpar(valor));
