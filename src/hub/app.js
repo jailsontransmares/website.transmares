@@ -5,6 +5,7 @@ import './design-system.css';
 import './vidroOperational.css';
 import './perfisVidro.css';
 import './homeVidro.css';
+import { ativarArrasteHome, juntarOrdem, ordenarPorChaves } from './homeOrdem.js';
 import './centralVidro.css';
 import './produtosVidro.css';
 import './validacoesVidro.css';
@@ -1082,15 +1083,60 @@ function abrirPersonalizacaoHome() {
   dialog.querySelector('.tm-personalizar-busca').focus();
 }
 
+// Um cartão por módulo, com os atalhos escolhidos dentro dele.
+function renderCartoesModulosHome(itens) {
+  const grupos = new Map();
+  itens.forEach(item => {
+    const id = item.submodulo?.parent || item.chave;
+    const grupo = grupos.get(id) || { id, nome: item.pai || item.titulo, modulo: null, atalhos: [] };
+    if (item.submodulo) grupo.atalhos.push(item);
+    else grupo.modulo = item;
+    grupos.set(id, grupo);
+  });
+  const icones = { 'painel-ar': 'badge-check', 'operacoes-corretora': 'workflow' };
+
+  const ordem = state.homePreferencias?._ordem || {};
+  const arrastavel = state.homePreferencias ? 'draggable="true"' : '';
+
+  return ordenarPorChaves([...grupos.values()], ordem.modulos, grupo => grupo.id).map(({ id, nome, modulo, atalhos }) => {
+    const titulo = `<i data-lucide="${icones[id] || obterIconeMenuHub({ id })}" aria-hidden="true"></i><span>${escapeHtml(modulo?.titulo || nome)}</span>`;
+    return `
+      <section class="tm-modulo" data-grupo="${escapeAttr(id)}" ${arrastavel}>
+        <h2>${modulo
+          ? `<a href="${escapeAttr(montarCaminhoHub(modulo.chave))}" data-modulo="${escapeAttr(modulo.chave)}" draggable="false">${titulo}</a>`
+          : `<span class="tm-modulo-titulo">${titulo}</span>`}</h2>
+        ${atalhos.length ? `<ul>${ordenarPorChaves(atalhos, ordem.atalhos).map(item => `
+          <li ${arrastavel}><a draggable="false" href="${escapeAttr(`${obterBaseHub(window.location.pathname)}${item.submodulo.route}`)}" data-submodulo="${escapeAttr(item.chave)}">${escapeHtml(item.titulo)}<i data-lucide="chevron-right" aria-hidden="true"></i></a></li>`).join('')}</ul>` : ''}
+      </section>
+    `;
+  }).join('');
+}
+
+async function salvarOrdemHome({ modulos, atalhos }) {
+  const anterior = state.homePreferencias;
+  const escolhas = {
+    ...anterior,
+    _ordem: {
+      modulos: juntarOrdem(modulos, anterior._ordem?.modulos),
+      atalhos: juntarOrdem(atalhos, anterior._ordem?.atalhos)
+    }
+  };
+  state.homePreferencias = escolhas;
+  const response = await chamarApi('saveHomePreferences', { escolhas });
+  if (response.ok || state.homePreferencias !== escolhas) return;
+  state.homePreferencias = anterior;
+  const grade = document.querySelector('.tm-home .tm-grid');
+  if (!grade) return;
+  renderHomeVidro();
+  document.querySelector('.tm-home .tm-grid').insertAdjacentHTML('afterend',
+    `<p class="tm-vazio" role="alert">${escapeHtml(obterMensagemApi(response, 'Não foi possível salvar a ordem.'))}</p>`);
+}
+
 function renderHomeVidro() {
   const nome = state.usuario?.nome?.trim();
   const primeiroNome = nome && !nome.includes('@') ? nome.split(/\s+/)[0] : '';
   const inicio = HUB_MENU_TREE.find(item => item.id === 'inicio');
-  const links = obterCartoesHome().map(item => item.submodulo ? `
-    <a class="hub-ds-entry-card" href="${escapeAttr(`${obterBaseHub(window.location.pathname)}${item.submodulo.route}`)}" data-submodulo="${escapeAttr(item.chave)}">${escapeHtml(item.titulo)}<small>${escapeHtml(item.pai)}</small></a>
-  ` : `
-    <a class="hub-ds-entry-card" href="${escapeAttr(montarCaminhoHub(item.chave))}" data-modulo="${escapeAttr(item.chave)}">${escapeHtml(item.titulo)}</a>
-  `).join('');
+  const cartoes = renderCartoesModulosHome(obterCartoesHome());
 
   const muralRecolhido = sessionStorage.getItem('tm-mural-recolhido') === '1';
   const app = document.getElementById('app');
@@ -1104,8 +1150,8 @@ function renderHomeVidro() {
         <div class="tm-conteudo">
           <h1 class="hub-ds-title">${primeiroNome ? `Olá, ${escapeHtml(primeiroNome)}.` : 'Olá!'}</h1>
           <nav class="tm-links quick-links-list" aria-label="Links rápidos">${renderFavoritos()}</nav>
-          <div class="tm-grid hub-ds-entry-grid" id="modulos">${links}</div>
-          ${links ? '' : '<p class="tm-vazio" role="status">Nenhum módulo na sua Home.</p>'}
+          <div class="tm-grid hub-ds-entry-grid" id="modulos">${cartoes}</div>
+          ${cartoes ? '' : '<p class="tm-vazio" role="status">Nenhum módulo na sua Home.</p>'}
         </div>
         <aside class="tm-mural${muralRecolhido ? ' is-recolhido' : ''}" aria-labelledby="tm-mural-titulo">
           <div class="tm-mural-topo">
@@ -1130,6 +1176,9 @@ function renderHomeVidro() {
     event.currentTarget.textContent = recolhido ? 'Mostrar' : 'Ocultar';
     sessionStorage.setItem('tm-mural-recolhido', recolhido ? '1' : '0');
   });
+  if (state.homePreferencias) {
+    ativarArrasteHome(home.querySelector('.tm-grid'), { aoSoltar: salvarOrdemHome, aoCancelar: renderHomeVidro });
+  }
   const abrirCartao = ({ modulo, submodulo }) => (submodulo ? navegarParaSubmoduloHome(submodulo) : abrirModulo(modulo));
   home.querySelector('.tm-grid').addEventListener('keydown', event => {
     if (event.key === ' ' && (event.target.dataset.modulo || event.target.dataset.submodulo)) {
