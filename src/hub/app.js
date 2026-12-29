@@ -10,7 +10,7 @@ import './centralVidro.css';
 import './produtosVidro.css';
 import './arProdutosMatriz.css';
 import { renderCartaoEdicao, renderCartaoGrupo, textoAlteracoes, valorAlterado } from './arProdutosMatrizView.js';
-import { contarAlteracoes, criarRascunho, grupoDesatualizado, montarPayload, renomearValidade } from './arProdutosMatriz.js';
+import { alterouSku, contarAlteracoes, criarRascunho, grupoDesatualizado, montarPayload, renomearValidade } from './arProdutosMatriz.js';
 import './validacoesVidro.css';
 import './configModulosVidro.css';
 import './hubNativeSelects.js';
@@ -12696,6 +12696,12 @@ async function salvarEdicaoMatrizProdutosAr() {
     return;
   }
 
+  // Perguntado antes da conferência, para nada se interpor entre ela e a gravação.
+  if (
+    alterouSku(edicao.original, edicao.rascunho)
+    && !window.confirm('A alteração de SKU será usada nos próximos links gerados. Deseja continuar?')
+  ) return;
+
   // A sessão pode ter sido encerrada enquanto a resposta não chegava.
   const abandonada = () => state.ar.edicaoMatriz !== edicao;
 
@@ -12705,16 +12711,19 @@ async function salvarEdicaoMatrizProdutosAr() {
   redesenhar();
 
   // A gravação vai para produção: só segue se o rascunho partiu dos dados atuais.
+  const falhaConferencia = 'Não foi possível conferir os dados atuais. Tente salvar novamente.';
+
   try {
-    const atual = await chamarApi('getArData');
+    const atual = await chamarApi('getArData', { estrito: true });
 
     if (!atual.ok || !Array.isArray(atual.data?.produtos)) {
-      throw new Error(obterMensagemApi(atual, 'Não foi possível conferir os dados atuais. Tente salvar novamente.'));
+      falhar(falhaConferencia);
+      return;
     }
     if (abandonada()) return;
     state.ar.produtos = atual.data.produtos;
-  } catch (erroConferencia) {
-    falhar(erroConferencia.message || 'Não foi possível conferir os dados atuais. Tente salvar novamente.');
+  } catch {
+    falhar(falhaConferencia);
     return;
   }
 
@@ -12733,17 +12742,6 @@ async function salvarEdicaoMatrizProdutosAr() {
 
   if (erro) {
     falhar(erro);
-    return;
-  }
-
-  const skuAtual = new Map(state.ar.produtos.map(produto => [produto.id, String(produto.product_id || '').trim()]));
-
-  if (
-    payload.atualizar.some(produto => produto.product_id !== skuAtual.get(produto.id))
-    && !window.confirm('A alteração de SKU será usada nos próximos links gerados. Deseja continuar?')
-  ) {
-    edicao.salvando = false;
-    redesenhar();
     return;
   }
 

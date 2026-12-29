@@ -26,11 +26,12 @@ function montarLinkProduto({ produto, parceiro, grupo }) {
   return `${urlBase}?${params.toString()}`;
 }
 
-export async function carregarProdutosAR() {
-  return carregarProdutosARPorStatus('ativo');
+export async function carregarProdutosAR(opcoes) {
+  return carregarProdutosARPorStatus('ativo', opcoes);
 }
 
-export async function carregarProdutosARPorStatus(status) {
+// Com `estrito`, a falha de leitura é lançada em vez de virar lista vazia.
+export async function carregarProdutosARPorStatus(status, { estrito = false } = {}) {
   if (!['ativo', 'inativo'].includes(status)) {
     throw new Error('Status de produto inválido.');
   }
@@ -44,7 +45,7 @@ export async function carregarProdutosARPorStatus(status) {
 
   if (error) {
     console.error('Erro ao carregar produtos AR:', error);
-    if (status === 'inativo') throw new Error(error.message || 'Não foi possível carregar os produtos inativos.');
+    if (estrito || status === 'inativo') throw new Error(error.message || 'Não foi possível carregar os produtos.');
     return [];
   }
 
@@ -86,9 +87,9 @@ export async function carregarParceirosAtivos() {
   return data || [];
 }
 
-export async function carregarDadosAR() {
+export async function carregarDadosAR(opcoes) {
   const [produtos, parceiros] = await Promise.all([
-    carregarProdutosAR(),
+    carregarProdutosAR(opcoes),
     carregarParceirosAtivos()
   ]);
 

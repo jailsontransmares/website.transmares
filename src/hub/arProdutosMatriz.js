@@ -14,13 +14,13 @@ export function parseValor(valor) {
 
   let texto = original
     .replace(/\s/g, '')
-    .replace(/R\$/gi, '')
-    .replace(/[^\d,.-]/g, '');
-
-  if (!texto || !/\d/.test(texto)) return Number.NaN;
+    .replace(/R\$/gi, '');
 
   const negativo = texto.startsWith('-');
-  texto = texto.replace(/-/g, '');
+  if (negativo) texto = texto.slice(1);
+
+  // Qualquer outro caractere é erro de digitação e não pode virar outro preço.
+  if (!/^[\d.,]*\d[\d.,]*$/.test(texto)) return Number.NaN;
 
   const ultimaVirgula = texto.lastIndexOf(',');
   const ultimoPonto = texto.lastIndexOf('.');
@@ -46,7 +46,7 @@ export function parseValor(valor) {
 
   const numero = Number(texto);
 
-  if (!Number.isFinite(numero)) return Number.NaN;
+  if (!Number.isFinite(numero) || Number(numero.toFixed(2)) !== numero) return Number.NaN;
 
   return negativo ? -numero : numero;
 }
@@ -198,6 +198,13 @@ function camposAlterados(antes, depois) {
     ...['descricao_comercial', 'product_id', 'modelo', 'midia', 'validade'].filter(campo => antes[campo] !== depois[campo]),
     ...['preco_com_desconto', 'preco_sem_desconto'].filter(campo => !mesmoPreco(antes[campo], depois[campo]))
   ];
+}
+
+// Troca de SKU em produto já cadastrado muda os próximos links gerados.
+export function alterouSku(original, atual) {
+  const antes = porId(listarItens(original));
+
+  return listarItens(atual).some(item => antes.has(item.id) && antes.get(item.id).product_id !== item.product_id);
 }
 
 export function contarAlteracoes(original, atual) {
@@ -376,8 +383,14 @@ export function montarPayload(original, atual, { produtos = [], grupos = [] } = 
         grupo_com_desconto: limpar(atual.grupoComDesconto),
         grupo_sem_desconto: limpar(atual.grupoSemDesconto)
       });
-    } else if (!anterior || camposAlterados(anterior, item).length) {
-      atualizar.push({ id, ...dados, modelo, midia, validade });
+    } else {
+      const alterados = anterior ? camposAlterados(anterior, item) : ['modelo', 'midia', 'validade'];
+
+      if (!anterior || alterados.length) {
+        // Posição só vai se o usuário a mudou: outra grafia agrupada na mesma linha ou coluna fica como está.
+        const posicao = ['modelo', 'midia', 'validade'].filter(campo => alterados.includes(campo));
+        atualizar.push({ id, ...dados, ...Object.fromEntries(posicao.map(campo => [campo, item[campo]])) });
+      }
     }
   });
 

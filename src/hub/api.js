@@ -142,7 +142,7 @@ export async function chamarApi(action, payload = {}) {
     }
 
     if (action === 'getArData') {
-      const dados = await carregarDadosAR();
+      const dados = await carregarDadosAR({ estrito: payload.estrito === true });
       return { ok: true, data: dados };
     }
 

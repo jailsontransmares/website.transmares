@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload, renomearValidade, grupoDesatualizado } from './arProdutosMatriz.js';
+import { parseValor, mesesDaValidade, montarMatriz, criarRascunho, contarAlteracoes, montarPayload, renomearValidade, grupoDesatualizado, alterouSku } from './arProdutosMatriz.js';
 
 const p = (id, midia, validade, extra = {}) => ({
   id, modelo: 'A3', midia, validade, ac: 'AC X', tipo_certificado: 'e-CPF',
@@ -23,6 +23,20 @@ test('interpreta valores em texto', () => {
   assert.equal(parseValor('1.234'), 1234);
   assert.equal(parseValor(''), null);
   assert.ok(Number.isNaN(parseValor('abc')));
+});
+
+test('aceita as formas válidas de valor', () => {
+  const validos = [
+    ['1.234,56', 1234.56], ['1234.56', 1234.56], ['1.000', 1000], ['99,9', 99.9],
+    ['', null], ['R$ 100,00', 100], ['-1', -1]
+  ];
+  validos.forEach(([texto, valor]) => assert.equal(parseValor(texto), valor, texto));
+});
+
+test('recusa erros de digitação em vez de gravar outro preço', () => {
+  ['1O0,00', '10-5', '12 ou 13', '100,999', '100,00-', '--5', 'R$', 'US$ 10'].forEach(texto => {
+    assert.ok(Number.isNaN(parseValor(texto)), texto);
+  });
 });
 
 test('ordena validades por duração', () => {
@@ -81,8 +95,7 @@ test('só produtos alterados vão para atualizar', () => {
   item(atual).descricao_comercial = 'Outra';
   assert.deepEqual(montarPayload(original, atual, ctx(produtos)).atualizar, [{
     id: '1', descricao_comercial: 'Outra', product_id: 'SKU-1',
-    preco_com_desconto: 80, preco_sem_desconto: 120,
-    modelo: 'A3', midia: 'Token', validade: '1 ano'
+    preco_com_desconto: 80, preco_sem_desconto: 120
   }]);
   assert.equal(contarAlteracoes(original, atual), 2);
 });
@@ -94,6 +107,7 @@ test('renomear a mídia da linha atualiza todos os produtos dela', () => {
   const r = montarPayload(original, atual, ctx(produtos));
   assert.equal(r.erro, '');
   assert.deepEqual(r.atualizar.map(x => x.midia), ['Token USB', 'Token USB']);
+  assert.equal(r.atualizar.some(x => 'modelo' in x || 'validade' in x), false);
   assert.equal(contarAlteracoes(original, atual), 1);
 });
 
@@ -150,6 +164,29 @@ test('valida preços, SKU e descrição', () => {
   assert.match(erro(x => { x.descricao_comercial = ''; }), /precisam ter uma descrição/);
   assert.match(erro(x => { x.descricao_comercial = 'a'.repeat(301); }), /300 caracteres/);
   assert.match(erro(x => { x.product_id = 'a'.repeat(101); }), /100 caracteres/);
+});
+
+test('não reescreve a grafia que foi agrupada na mesma linha e coluna', () => {
+  const produtos = [p('1', 'Cartão', '1 ano'), p('2', 'cartao', '2 Anos'), p('3', 'Cartão', '2 anos', { ac: 'AC B' })];
+  const { original, atual } = editar(produtos);
+  atual.linhas[0].celulas['2 Anos'][0].preco_com_desconto = '80';
+  const r = montarPayload(original, atual, ctx(produtos));
+  assert.equal(r.erro, '');
+  assert.deepEqual(r.atualizar.map(x => Object.keys(x)), [[
+    'id', 'descricao_comercial', 'product_id', 'preco_com_desconto', 'preco_sem_desconto'
+  ]]);
+});
+
+test('alterouSku só acusa troca de SKU em produto já cadastrado', () => {
+  const produtos = [p('1', 'Token', '1 ano'), p('2', '', '', { modelo: null })];
+  const { original, atual } = editar(produtos);
+  atual.validades.push('2 anos');
+  atual.linhas[0].celulas['2 anos'] = [novoItem()];
+  item(atual).preco_com_desconto = '80';
+  item(atual).product_id = ' SKU-1 ';
+  assert.equal(alterouSku(original, atual), false);
+  atual.semClassificacao[0].product_id = 'SKU-X';
+  assert.equal(alterouSku(original, atual), true);
 });
 
 test('produto novo em célula vazia vai para criar', () => {
